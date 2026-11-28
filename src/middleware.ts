@@ -40,7 +40,8 @@ async function registrarAcesso(codigo: string) {
   try {
     await fetch(`${url}/rest/v1/rpc/registrar_acesso_qr`, {
       method: "POST",
-      headers: { apikey: chave, Authorization: `Bearer ${chave}`, "Content-Type": "application/json" },
+      // Chaves novas (sb_secret_...) vão só no apikey; as antigas (JWT, começam com "eyJ") também no Authorization.
+      headers: { apikey: chave, ...(chave.startsWith("eyJ") ? { Authorization: `Bearer ${chave}` } : {}), "Content-Type": "application/json" },
       body: JSON.stringify({ p_codigo: codigo }),
     });
   } catch {
