@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { categorias, regioes } from "@/lib/dados";
+import { OpcoesCategoria, OpcoesRegiao } from "./OpcoesCatalogo";
 import { enviar } from "@/lib/enviar";
 import { Cartao, estiloBotao, estiloBotaoClaro, estiloCampo } from "./ui";
 
@@ -14,8 +14,8 @@ export function PublicarVaga() {
   const [f, setF] = useState({
     quem: "",
     titulo: "",
-    categoria: categorias[0].slug,
-    regiao: regioes[0].slug,
+    categoria: "",
+    regiao: "",
     quando: "",
     valor: "",
     unidade: "por diária",
@@ -26,7 +26,7 @@ export function PublicarVaga() {
   });
   const muda = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
     setF({ ...f, [k]: e.target.type === "checkbox" ? (e.target as HTMLInputElement).checked : e.target.value });
-  const valido = f.quem && f.titulo && f.quando && f.descricao && f.zap.replace(/\D/g, "").length >= 10 && f.aceite;
+  const valido = f.quem && f.categoria && f.regiao && f.titulo && f.quando && f.descricao && f.zap.replace(/\D/g, "").length >= 10 && f.aceite;
 
   async function publicar() {
     setEnviando(true);
@@ -79,17 +79,15 @@ export function PublicarVaga() {
           <label className="text-sm font-semibold">
             Área
             <select value={f.categoria} onChange={muda("categoria")} className={`${estiloCampo} mt-1`}>
-              {categorias.map((c) => (
-                <option key={c.slug} value={c.slug}>{c.nome}</option>
-              ))}
+              <option value="" disabled>Escolha</option>
+              <OpcoesCategoria />
             </select>
           </label>
           <label className="text-sm font-semibold">
-            Bairro
+            Cidade
             <select value={f.regiao} onChange={muda("regiao")} className={`${estiloCampo} mt-1`}>
-              {regioes.map((r) => (
-                <option key={r.slug} value={r.slug}>{r.nome}</option>
-              ))}
+              <option value="" disabled>Escolha</option>
+              <OpcoesRegiao />
             </select>
           </label>
           <label className="text-sm font-semibold sm:col-span-2">

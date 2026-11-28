@@ -4,8 +4,10 @@
  * As funções têm a mesma forma que as consultas reais vão ter.
  */
 
-export type Categoria = { slug: string; nome: string };
-export type Regiao = { slug: string; nome: string };
+import { categorias, nomeCategoria, nomeRegiao, regioes } from "./catalogo";
+
+export { categorias, nomeCategoria, nomeRegiao, regioes };
+export type { Categoria, Regiao } from "./catalogo";
 export type Dia = "seg" | "ter" | "qua" | "qui" | "sex" | "sab" | "dom";
 
 export type Avaliacao = {
@@ -51,20 +53,6 @@ export type Oportunidade = {
   destaque?: boolean;
   publicadaEm: string;
 };
-
-export const categorias: Categoria[] = [
-  { slug: "diarista", nome: "Diarista e limpeza" },
-  { slug: "reparos", nome: "Reparos residenciais" },
-  { slug: "eventos", nome: "Eventos e gastronomia" },
-  { slug: "cuidados", nome: "Cuidados" },
-];
-
-export const regioes: Regiao[] = [
-  { slug: "aguas-claras", nome: "Águas Claras" },
-  { slug: "asa-sul", nome: "Asa Sul" },
-  { slug: "asa-norte", nome: "Asa Norte" },
-  { slug: "taguatinga", nome: "Taguatinga" },
-];
 
 export const dias: { slug: Dia; nome: string; curto: string }[] = [
   { slug: "seg", nome: "Segunda", curto: "Seg" },
@@ -360,8 +348,6 @@ export function oportunidadePorId(id: string) {
 
 // Formatação -------------------------------------------------------------
 
-export const nomeCategoria = (slug: string) => categorias.find((c) => c.slug === slug)?.nome ?? slug;
-export const nomeRegiao = (slug: string) => regioes.find((r) => r.slug === slug)?.nome ?? slug;
 
 export function reais(v: number) {
   return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });

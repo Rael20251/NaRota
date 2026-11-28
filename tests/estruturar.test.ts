@@ -11,10 +11,22 @@ describe("estruturarLocal (perfil sem IA)", () => {
     expect(p.precoMin).toBe(180);
   });
 
-  it("reconhece reparos", () => {
-    const p = estruturarLocal("Troco chuveiro, tomada e torneira em Taguatinga");
-    expect(p.categoria).toBe("reparos");
+  it("reconhece eletricista", () => {
+    const p = estruturarLocal("Troco chuveiro, tomada e disjuntor em Taguatinga");
+    expect(p.categoria).toBe("eletricista");
     expect(p.regioes).toContain("taguatinga");
+  });
+
+  it("reconhece outras profissões", () => {
+    expect(estruturarLocal("Faço unha, manicure e pedicure").categoria).toBe("beleza");
+    expect(estruturarLocal("Faço frete e mudança com caminhão").categoria).toBe("fretes");
+    expect(estruturarLocal("Dou aula de reforço de matemática").categoria).toBe("aulas");
+  });
+
+  it("sem profissão reconhecida, usa Outros e avisa", () => {
+    const p = estruturarLocal("trabalho bem e sou pontual");
+    expect(p.categoria).toBe("outros");
+    expect(p.avisos.join(" ")).toMatch(/profissão/);
   });
 
   it("avisa quando falta informação", () => {

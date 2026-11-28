@@ -1,7 +1,7 @@
 import Link from "next/link";
+import { OpcoesCategoria, OpcoesRegiao } from "@/components/OpcoesCatalogo";
 import { Pagina } from "@/components/Pagina";
 import { CartaoOportunidade, estiloBotao, estiloBotaoEscuro, estiloCampo } from "@/components/ui";
-import { categorias, regioes } from "@/lib/dados";
 import { listarOportunidades } from "@/lib/repo";
 
 export const metadata = { title: "Diárias, freelas e vagas · NaRota" };
@@ -18,18 +18,14 @@ export default async function ProcuroTrabalho({ searchParams }: { searchParams: 
               Área
               <select name="categoria" defaultValue={f.categoria ?? ""} className={`${estiloCampo} mt-1`}>
                 <option value="">Todas</option>
-                {categorias.map((c) => (
-                  <option key={c.slug} value={c.slug}>{c.nome}</option>
-                ))}
+                <OpcoesCategoria />
               </select>
             </label>
             <label className="text-sm font-semibold">
-              Bairro
+              Cidade
               <select name="regiao" defaultValue={f.regiao ?? ""} className={`${estiloCampo} mt-1`}>
                 <option value="">Todos</option>
-                {regioes.map((r) => (
-                  <option key={r.slug} value={r.slug}>{r.nome}</option>
-                ))}
+                <OpcoesRegiao />
               </select>
             </label>
             <div className="flex items-end">
