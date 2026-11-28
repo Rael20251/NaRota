@@ -16,6 +16,33 @@ Plataforma local que conecta quem oferece serviços, quem procura diárias e fre
 - [Proposta de produto v2](docs/NaRota_Proposta_v2.pdf)
 - [Logos (conceitos)](brand/)
 
+## Rodar no computador
+
+Precisa do [Node.js](https://nodejs.org) 20 ou mais novo.
+
+```bash
+npm install
+cp .env.example .env.local   # preencha com os dados do Supabase
+npm run dev                  # abre em http://localhost:3000
+```
+
+## Stack
+
+- [Next.js](https://nextjs.org) (App Router, TypeScript, Tailwind) hospedado na Vercel.
+- [Supabase](https://supabase.com) para banco (Postgres), login por telefone e arquivos.
+- O modelo de dados está em [`supabase/migrations`](supabase/migrations). Para aplicar: no painel do Supabase, abra o SQL Editor, cole o arquivo e execute.
+
+## Estrutura
+
+```
+src/app/            páginas (início, buscar, ofereço, procuro trabalho, contratar)
+src/components/     Logo e componentes de tela
+src/lib/            cliente do Supabase
+src/middleware.ts   guarda o código do motorista que vem no QR (?m=CODIGO)
+supabase/           migrações do banco
+docs/ brand/        proposta e logos
+```
+
 ## Status
 
-Fase 0: fundamentos. O código ainda não começou. A stack proposta está no roadmap.
+Fase 0 e começo da Fase 1: base do site, página inicial e modelo de dados. Veja o [cronograma](ROADMAP.md).

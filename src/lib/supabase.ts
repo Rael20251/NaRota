@@ -1,0 +1,15 @@
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+
+let cliente: SupabaseClient | null = null;
+
+/** Cliente do Supabase para o navegador e para o servidor (chave pública). */
+export function supabase(): SupabaseClient {
+  if (cliente) return cliente;
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const chave = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !chave) {
+    throw new Error("Configure NEXT_PUBLIC_SUPABASE_URL e NEXT_PUBLIC_SUPABASE_ANON_KEY no .env.local");
+  }
+  cliente = createClient(url, chave);
+  return cliente;
+}
