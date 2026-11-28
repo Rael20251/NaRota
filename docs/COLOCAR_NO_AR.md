@@ -33,8 +33,9 @@ Em **Project Settings > API** (ou **API Keys**):
 | No Supabase | Nome da variável |
 |---|---|
 | Project URL | `NEXT_PUBLIC_SUPABASE_URL` |
-| `anon` / publishable key | `NEXT_PUBLIC_SUPABASE_ANON_KEY` |
-| `service_role` / secret key | `SUPABASE_SERVICE_ROLE_KEY` |
+| Secret key (`sb_secret_...`, ou a antiga `service_role`) | `SUPABASE_SERVICE_ROLE_KEY` |
+
+A chave publishable (`sb_publishable_...`) não é usada pelo site por enquanto.
 
 A chave `service_role` é **secreta**: ela abre o banco inteiro. Nunca mande por WhatsApp, nunca coloque no código e nunca use o prefixo `NEXT_PUBLIC_` nela.
 
@@ -59,7 +60,6 @@ A IA transforma o texto ou áudio do profissional num perfil organizado. Sem ela
    | Variável | Valor |
    |---|---|
    | `NEXT_PUBLIC_SUPABASE_URL` | do passo 1 |
-   | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | do passo 1 |
    | `SUPABASE_SERVICE_ROLE_KEY` | do passo 1 |
    | `ADMIN_SENHA` | uma senha forte só sua, para o painel `/admin` |
    | `NEXT_PUBLIC_SITE_URL` | `https://narota.com.br` (ou o endereço da Vercel enquanto não tiver domínio) |
