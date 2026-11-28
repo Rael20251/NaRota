@@ -1,4 +1,5 @@
-import { categorias, dias, regioes, type Dia } from "./dados";
+import { categorias, regioesNoTexto, semAcento } from "./catalogo";
+import { dias, type Dia } from "./dados";
 
 /** Perfil estruturado que a IA devolve para a pessoa revisar. */
 export type PerfilSugerido = {
@@ -12,13 +13,6 @@ export type PerfilSugerido = {
   precoMax: number | null;
   unidadePreco: string;
   avisos: string[];
-};
-
-const palavrasCategoria: Record<string, string[]> = {
-  diarista: ["diarista", "faxina", "limpeza", "passar roupa", "passo roupa", "organiza"],
-  reparos: ["eletric", "chuveiro", "tomada", "encanad", "torneira", "pedreiro", "pintor", "pintura", "montagem", "montador", "marido de aluguel", "reparo", "conserto", "obra"],
-  eventos: ["garçom", "garcom", "barman", "cozinh", "buffet", "evento", "churrasqueiro", "festa"],
-  cuidados: ["cuidador", "cuidadora", "idoso", "babá", "baba", "criança", "acompanhante"],
 };
 
 const palavrasDia: Record<Dia, string[]> = {
@@ -40,11 +34,26 @@ const servicosConhecidos: Record<string, string[]> = {
   "Cozinha": ["cozinh"],
   "Cuidado de idosos": ["idoso"],
   "Babá": ["baba", "crianca"],
+  "Reforma": ["reforma"],
+  "Piso e azulejo": ["piso", "azulejo", "porcelanato"],
+  "Alvenaria": ["alvenaria", "reboco"],
+  "Serralheria": ["serralh", "portao", "grade"],
+  "Desentupimento": ["desentup"],
+  "Instalação de ar-condicionado": ["ar condicionado", "ar-condicionado", "split"],
+  "Jardinagem": ["jardin", "grama", "poda"],
+  "Limpeza de piscina": ["piscin"],
+  "Manicure e pedicure": ["manicure", "pedicure", "unha"],
+  "Cabelo": ["cabelo", "cabeleire", "trancas"],
+  "Fretes e mudanças": ["frete", "mudanca", "carreto"],
+  "Entregas": ["entrega", "motoboy"],
+  "Aulas particulares": ["aula", "reforco"],
+  "Passeio com cães": ["passeador", "passear com", "cachorro"],
+  "Costura e ajustes": ["costur", "bainha"],
+  "Mecânica": ["mecanic"],
+  "Conserto de celular e computador": ["celular", "computador", "notebook"],
 };
 
-function sem(s: string) {
-  return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-}
+const sem = semAcento;
 
 /**
  * Estruturação sem IA (usada quando não há chave da API configurada).
@@ -54,17 +63,18 @@ export function estruturarLocal(texto: string): PerfilSugerido {
   const t = sem(texto);
   let categoria = categorias[0].slug;
   let melhor = 0;
-  for (const [slug, palavras] of Object.entries(palavrasCategoria)) {
-    const n = palavras.filter((p) => t.includes(sem(p))).length;
-    if (n > melhor) [categoria, melhor] = [slug, n];
+  for (const c of categorias) {
+    const n = c.palavras.filter((p) => t.includes(sem(p))).length;
+    if (n > melhor) [categoria, melhor] = [c.slug, n];
   }
+  if (!melhor) categoria = "outros";
 
   let ds = (Object.keys(palavrasDia) as Dia[]).filter((d) => palavrasDia[d].some((p) => t.includes(sem(p))));
   if (/segunda a sexta|seg a sex|dias de semana|dia de semana/.test(t)) ds = ["seg", "ter", "qua", "qui", "sex"];
   if (/fim de semana|final de semana/.test(t)) ds = Array.from(new Set([...ds, "sab", "dom"] as Dia[]));
   if (/todos os dias|qualquer dia/.test(t)) ds = dias.map((d) => d.slug);
 
-  const rs = regioes.filter((r) => t.includes(sem(r.nome))).map((r) => r.slug);
+  const rs = regioesNoTexto(texto);
   const valores = Array.from(
     t.matchAll(
       /r\$\s?(\d{2,4})|(\d{2,4})\s?(?:reais|conto)|(?:cobro|custa|valor de|sai por)\s(?:uns\s|de\s)?(\d{2,4})|(\d{2,4})\s(?:a|por)\s(?:di[aá]ria|dia|hora|servi[cç]o|visita|evento)/g,
@@ -75,11 +85,12 @@ export function estruturarLocal(texto: string): PerfilSugerido {
     .map(([nome]) => nome);
 
   const avisos: string[] = [];
-  if (!rs.length) avisos.push("Não encontrei os bairros onde você atende. Escolha abaixo.");
+  if (!rs.length) avisos.push("Não encontrei as cidades onde você atende. Escolha abaixo.");
   if (!ds.length) avisos.push("Não encontrei os dias disponíveis. Marque abaixo.");
   if (!valores.length) avisos.push("Não encontrei o preço. Você pode informar uma faixa ou deixar a combinar.");
 
   const nomeCat = categorias.find((c) => c.slug === categoria)?.nome ?? "";
+  if (!melhor) avisos.push("Não reconheci a profissão. Escolha a categoria abaixo.");
   return {
     categoria,
     titulo: servicos.length ? `${nomeCat.split(" ")[0]} · ${servicos.slice(0, 2).join(" e ").toLowerCase()}` : nomeCat,

@@ -15,7 +15,7 @@ const entradas = [
 ];
 
 const passos = [
-  { n: "1", t: "Escolha o serviço e o bairro", d: "Veja quem atende perto de você." },
+  { n: "1", t: "Escolha o serviço e a cidade", d: "Veja quem atende perto de você." },
   { n: "2", t: "Compare os perfis", d: "Avaliações de quem já contratou e verificação de identidade." },
   { n: "3", t: "Chame no WhatsApp", d: "Combine direto com o profissional. Sem taxa por contato." },
 ];

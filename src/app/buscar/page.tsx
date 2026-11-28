@@ -1,7 +1,8 @@
 import Link from "next/link";
+import { OpcoesCategoria, OpcoesRegiao } from "@/components/OpcoesCatalogo";
 import { Pagina } from "@/components/Pagina";
 import { CartaoPerfil, estiloBotaoEscuro, estiloCampo } from "@/components/ui";
-import { categorias, dias, regioes } from "@/lib/dados";
+import { dias } from "@/lib/dados";
 import { listarPerfis } from "@/lib/repo";
 
 export const metadata = { title: "Buscar profissional · NaRota" };
@@ -14,24 +15,20 @@ export default async function Buscar({ searchParams }: { searchParams: Promise<B
   const temFiltro = !!(f.categoria || f.regiao || f.dia || f.q);
 
   return (
-    <Pagina titulo="Buscar profissional" sub="Escolha o serviço e o bairro. Compare avaliações, verificação e preço.">
+    <Pagina titulo="Buscar profissional" sub="Escolha o serviço e a cidade, no DF ou no Entorno. Compare avaliações, verificação e preço.">
       <form method="get" className="grid gap-3 rounded-2xl bg-white p-4 ring-1 ring-black/5 sm:grid-cols-[1fr_1fr_1fr_auto]">
         <label className="text-sm font-semibold">
           Serviço
           <select name="categoria" defaultValue={f.categoria ?? ""} className={`${estiloCampo} mt-1`}>
             <option value="">Todos</option>
-            {categorias.map((c) => (
-              <option key={c.slug} value={c.slug}>{c.nome}</option>
-            ))}
+            <OpcoesCategoria />
           </select>
         </label>
         <label className="text-sm font-semibold">
-          Bairro
+          Cidade
           <select name="regiao" defaultValue={f.regiao ?? ""} className={`${estiloCampo} mt-1`}>
             <option value="">Todos</option>
-            {regioes.map((r) => (
-              <option key={r.slug} value={r.slug}>{r.nome}</option>
-            ))}
+            <OpcoesRegiao />
           </select>
         </label>
         <label className="text-sm font-semibold">
@@ -70,7 +67,7 @@ export default async function Buscar({ searchParams }: { searchParams: Promise<B
       ) : (
         <div className="mt-3 rounded-2xl bg-white p-8 text-center ring-1 ring-black/5">
           <p className="text-lg font-bold">Ninguém por aqui ainda.</p>
-          <p className="mt-1 text-grafite/60">Tente outro bairro ou dia, ou publique o que você precisa e receba interessados.</p>
+          <p className="mt-1 text-grafite/60">Tente outra cidade ou dia, ou publique o que você precisa e receba interessados.</p>
           <Link href="/contratar" className={`${estiloBotaoEscuro} mt-4`}>Publicar o que preciso</Link>
         </div>
       )}

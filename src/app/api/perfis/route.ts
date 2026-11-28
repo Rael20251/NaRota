@@ -16,7 +16,7 @@ const Esquema = z.object({
   titulo: z.string().trim().min(3).max(80),
   descricao: z.string().trim().min(10).max(1200),
   servicos: z.array(z.string().trim().min(1).max(40)).max(10),
-  regioes: z.array(z.enum(regioes.map((r) => r.slug) as [string, ...string[]])).min(1).max(6),
+  regioes: z.array(z.enum(regioes.map((r) => r.slug) as [string, ...string[]])).min(1).max(15),
   dias: z.array(z.enum(dias.map((d) => d.slug) as [string, ...string[]])).max(7),
   precoMin: preco,
   precoMax: preco,

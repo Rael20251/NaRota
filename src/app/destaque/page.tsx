@@ -5,7 +5,7 @@ import { Cartao, estiloBotao, estiloBotaoEscuro } from "@/components/ui";
 export const metadata = { title: "Destaque · NaRota" };
 
 const planos = [
-  { id: "perfil_7d", nome: "Destaque 7 dias", preco: "R$ 4,90", para: "Profissionais", itens: ["Seu perfil no topo da sua categoria e bairros", "Marcado como Patrocinado", "Ideal para testar"] },
+  { id: "perfil_7d", nome: "Destaque 7 dias", preco: "R$ 4,90", para: "Profissionais", itens: ["Seu perfil no topo da sua categoria e cidades", "Marcado como Patrocinado", "Ideal para testar"] },
   { id: "perfil_30d", nome: "Destaque 30 dias", preco: "R$ 14,90", para: "Profissionais", itens: ["Tudo do plano de 7 dias", "Um mês inteiro em destaque", "Sai por menos de R$ 0,50 por dia"], melhor: true },
   { id: "vaga", nome: "Vaga em destaque", preco: "R$ 19,90", para: "Empresas e condomínios", itens: ["Vaga no topo de Procuro trabalho", "Fica em destaque até ser preenchida (máx. 15 dias)", "Mais candidatos, mais rápido"], ancora: "vaga" },
 ];

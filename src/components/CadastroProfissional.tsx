@@ -2,7 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { categorias, dias, regioes, type Dia } from "@/lib/dados";
+import { nomeRegiao } from "@/lib/catalogo";
+import { dias, type Dia } from "@/lib/dados";
+import { EscolherRegioes } from "./EscolherRegioes";
+import { OpcoesCategoria } from "./OpcoesCatalogo";
 import { enviar } from "@/lib/enviar";
 import type { PerfilSugerido } from "@/lib/estruturar";
 import { Cartao, estiloBotao, estiloBotaoClaro, estiloBotaoEscuro, estiloCampo } from "./ui";
@@ -165,7 +168,7 @@ export function CadastroProfissional({ tipoInicial }: { tipoInicial?: Tipo }) {
         <Cartao>
           <h2 className="text-xl font-extrabold">Conte, do seu jeito, o que você faz</h2>
           <p className="mt-1 text-grafite/60">
-            Pode escrever ou falar. Diga o serviço, os bairros onde atende, os dias livres e quanto costuma cobrar. A gente organiza
+            Pode escrever ou falar. Diga o serviço, as cidades onde atende, os dias livres e quanto costuma cobrar. A gente organiza
             para você conferir.
           </p>
           <textarea
@@ -219,9 +222,7 @@ export function CadastroProfissional({ tipoInicial }: { tipoInicial?: Tipo }) {
             <label className="text-sm font-semibold">
               Categoria
               <select value={perfil.categoria} onChange={(e) => atualizar({ categoria: e.target.value })} className={`${estiloCampo} mt-1`}>
-                {categorias.map((c) => (
-                  <option key={c.slug} value={c.slug}>{c.nome}</option>
-                ))}
+                <OpcoesCategoria />
               </select>
             </label>
             <label className="text-sm font-semibold">
@@ -241,14 +242,8 @@ export function CadastroProfissional({ tipoInicial }: { tipoInicial?: Tipo }) {
               />
             </label>
             <fieldset>
-              <legend className="text-sm font-semibold">Bairros onde atende</legend>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {regioes.map((r) => (
-                  <Chip key={r.slug} ativo={perfil.regioes.includes(r.slug)} onClick={() => atualizar({ regioes: alternar(perfil.regioes, r.slug) })}>
-                    {r.nome}
-                  </Chip>
-                ))}
-              </div>
+              <legend className="text-sm font-semibold">Cidades onde atende</legend>
+              <EscolherRegioes valor={perfil.regioes} mudar={(v) => atualizar({ regioes: v })} />
             </fieldset>
             <fieldset>
               <legend className="text-sm font-semibold">Dias disponíveis</legend>
@@ -352,7 +347,7 @@ export function CadastroProfissional({ tipoInicial }: { tipoInicial?: Tipo }) {
           <div className="mx-auto mt-6 max-w-md rounded-2xl bg-fundo p-4 text-left ring-1 ring-black/5">
             <p className="font-bold">{nome}</p>
             <p className="text-sm text-grafite/70">{perfil.titulo}</p>
-            <p className="mt-1 text-sm">{perfil.regioes.map((r) => regioes.find((x) => x.slug === r)?.nome).join(", ")}</p>
+            <p className="mt-1 text-sm">{perfil.regioes.map(nomeRegiao).join(", ")}</p>
           </div>
           <div className="mt-6 flex flex-wrap justify-center gap-2">
             <Link href="/destaque" className={estiloBotao}>Aparecer em destaque</Link>
