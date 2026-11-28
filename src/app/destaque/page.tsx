@@ -1,0 +1,46 @@
+import Link from "next/link";
+import { Pagina } from "@/components/Pagina";
+import { Cartao, estiloBotao, estiloBotaoEscuro } from "@/components/ui";
+
+export const metadata = { title: "Destaque · NaRota" };
+
+const planos = [
+  { id: "perfil_7d", nome: "Destaque 7 dias", preco: "R$ 4,90", para: "Profissionais", itens: ["Seu perfil no topo da sua categoria e bairros", "Marcado como Patrocinado", "Ideal para testar"] },
+  { id: "perfil_30d", nome: "Destaque 30 dias", preco: "R$ 14,90", para: "Profissionais", itens: ["Tudo do plano de 7 dias", "Um mês inteiro em destaque", "Sai por menos de R$ 0,50 por dia"], melhor: true },
+  { id: "vaga", nome: "Vaga em destaque", preco: "R$ 19,90", para: "Empresas e condomínios", itens: ["Vaga no topo de Procuro trabalho", "Fica em destaque até ser preenchida (máx. 15 dias)", "Mais candidatos, mais rápido"], ancora: "vaga" },
+];
+
+export default function Destaque() {
+  return (
+    <Pagina titulo="Apareça primeiro" sub="Perfil e contato são sempre grátis. O destaque é para quem quer mais visibilidade.">
+      <div className="grid gap-4 md:grid-cols-3">
+        {planos.map((p) => (
+          <Cartao key={p.id} className={p.melhor ? "ring-2 ring-limao" : ""}>
+            <div id={p.ancora} className="flex items-center justify-between">
+              <p className="text-sm font-semibold text-grafite/60">{p.para}</p>
+              {p.melhor && <span className="rounded-full bg-limao px-2.5 py-1 text-xs font-bold">Mais escolhido</span>}
+            </div>
+            <h2 className="mt-1 text-xl font-extrabold">{p.nome}</h2>
+            <p className="mt-2 text-4xl font-extrabold tracking-tight">{p.preco}</p>
+            <ul className="mt-4 space-y-2 text-sm">
+              {p.itens.map((i) => (
+                <li key={i} className="flex gap-2"><span className="text-limao-escuro">✓</span>{i}</li>
+              ))}
+            </ul>
+            <button disabled className={`${p.melhor ? estiloBotao : estiloBotaoEscuro} mt-6 w-full`}>Pagar com Pix (em breve)</button>
+          </Cartao>
+        ))}
+      </div>
+      <Cartao className="mt-6">
+        <h2 className="font-bold">Regras do destaque</h2>
+        <ul className="mt-2 space-y-1 text-sm text-grafite/70">
+          <li>• Todo destaque aparece marcado como Patrocinado.</li>
+          <li>• Destaque não muda avaliações nem esconde outros profissionais.</li>
+          <li>• Pagamento avulso por Pix. Não é assinatura e não renova sozinho.</li>
+          <li>• O NaRota nunca cobra para alguém ser encontrado ou chamado.</li>
+        </ul>
+        <Link href="/ofereco" className="mt-4 inline-block font-semibold underline underline-offset-4">Ainda não tem perfil? Crie grátis</Link>
+      </Cartao>
+    </Pagina>
+  );
+}

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
+import { AvisoDemo, Rodape } from "@/components/Pagina";
 
 const entradas = [
   {
@@ -24,7 +25,12 @@ export default function Home() {
     <>
       <header className="bg-grafite">
         <div className="mx-auto max-w-5xl px-4 pb-14 pt-6 sm:pb-20">
-          <Logo />
+          <div className="flex items-center justify-between gap-4">
+            <Logo />
+            <Link href="/entrar" className="rounded-full bg-white/10 px-3 py-1.5 text-sm font-semibold text-white/80 hover:bg-white/20">
+              Entrar
+            </Link>
+          </div>
           <h1 className="mt-10 max-w-xl text-4xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl">
             Quem faz, <span className="text-limao">perto de você.</span>
           </h1>
@@ -33,8 +39,9 @@ export default function Home() {
           </p>
         </div>
       </header>
+      <AvisoDemo />
 
-      <main className="mx-auto -mt-8 max-w-5xl px-4 pb-16">
+      <main className="mx-auto mt-6 max-w-5xl px-4 pb-16">
         <nav aria-label="O que você precisa hoje?" className="grid gap-3 sm:grid-cols-3">
           {entradas.map((e) => (
             <Link
@@ -88,12 +95,7 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="border-t border-black/5">
-        <div className="mx-auto flex max-w-5xl flex-col gap-2 px-4 py-6 text-sm text-grafite/60 sm:flex-row sm:justify-between">
-          <span>NaRota · Brasília</span>
-          <span>O NaRota não intermedeia pagamentos e não cobra por contato.</span>
-        </div>
-      </footer>
+      <Rodape />
     </>
   );
 }

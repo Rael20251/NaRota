@@ -1,7 +1,13 @@
-import { EmConstrucao } from "@/components/EmConstrucao";
+import { CadastroProfissional } from "@/components/CadastroProfissional";
+import { Pagina } from "@/components/Pagina";
 
-export const metadata = { title: "Ofereço meus serviços · NaRota" };
+export const metadata = { title: "Divulgar meu trabalho · NaRota" };
 
-export default function Page() {
-  return <EmConstrucao titulo="Ofereço meus serviços" texto="Em breve você vai poder criar seu perfil grátis, por texto ou áudio, e receber contatos pelo WhatsApp." />;
+export default async function Ofereco({ searchParams }: { searchParams: Promise<{ tipo?: string }> }) {
+  const { tipo } = await searchParams;
+  return (
+    <Pagina titulo="Divulgue seu trabalho de graça" sub="Conte o que você faz em texto ou áudio. A gente monta o perfil, você confere e publica.">
+      <CadastroProfissional tipoInicial={tipo === "trabalho" ? "trabalho" : tipo === "servicos" ? "servicos" : undefined} />
+    </Pagina>
+  );
 }

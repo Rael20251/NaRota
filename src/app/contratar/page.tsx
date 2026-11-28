@@ -1,7 +1,12 @@
-import { EmConstrucao } from "@/components/EmConstrucao";
+import { Pagina } from "@/components/Pagina";
+import { PublicarVaga } from "@/components/PublicarVaga";
 
-export const metadata = { title: "Preciso contratar · NaRota" };
+export const metadata = { title: "Publicar diária ou vaga · NaRota" };
 
-export default function Page() {
-  return <EmConstrucao titulo="Preciso contratar" texto="Em breve você vai poder publicar uma diária ou vaga e receber interessados." />;
+export default function Contratar() {
+  return (
+    <Pagina titulo="Publique uma diária ou vaga" sub="Grátis. Os interessados te chamam direto no WhatsApp.">
+      <PublicarVaga />
+    </Pagina>
+  );
 }
