@@ -280,6 +280,13 @@ create policy "oportunidades abertas" on oportunidades for select using (status 
 revoke all on vw_perfis, vw_oportunidades, vw_avaliacoes_publicas from anon, authenticated;
 revoke execute on function registrar_acesso_qr(text), metricas_motorista(text) from public, anon, authenticated;
 
+-- O servidor do site (service_role) acessa tudo. Necessário quando o projeto é
+-- criado sem "Grant API access to new tables automatically".
+grant usage on schema public to service_role;
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;
+grant execute on function registrar_acesso_qr(text), metricas_motorista(text) to service_role;
+
 -- Categorias e regiões do piloto ----------------------------------------------
 insert into categorias (slug, nome) values
   ('diarista', 'Diarista e limpeza'),
