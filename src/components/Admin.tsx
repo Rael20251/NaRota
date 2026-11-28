@@ -1,9 +1,16 @@
 "use client";
 
 import { useState } from "react";
+import { enviar } from "@/lib/enviar";
 import { Cartao } from "./ui";
 
-type Item = { id: string; tipo: string; titulo: string; detalhe: string; estado: "pendente" | "aprovado" | "oculto" };
+type Estado = "pendente" | "aprovado" | "oculto";
+type Item = { id: string; tipo: string; titulo: string; detalhe: string; estado: Estado };
+export type ItemFila = { id: string; tipo: "perfil" | "vaga" | "avaliacao" | "denuncia"; titulo: string; detalhe: string };
+export type Numeros = { perfis: number; vagas: number; contatosSemana: number };
+
+const nomeTipo = { perfil: "Perfil novo", vaga: "Vaga nova", avaliacao: "Avaliação", denuncia: "Denúncia" } as const;
+const tipoApi: Record<string, ItemFila["tipo"] | undefined> = { "Perfil novo": "perfil", "Vaga nova": "vaga", "Avaliação": "avaliacao", "Denúncia": "denuncia" };
 
 const inicial: Item[] = [
   { id: "a1", tipo: "Perfil novo", titulo: "Joana R. · Diarista", detalhe: "Asa Sul e Asa Norte · telefone confirmado", estado: "pendente" },
@@ -13,11 +20,25 @@ const inicial: Item[] = [
   { id: "a5", tipo: "Documento", titulo: "Seu Antônio · selfie + RG", detalhe: "Conferir para nível 2", estado: "pendente" },
 ];
 
-export function Admin() {
-  const [itens, setItens] = useState(inicial);
+/** Sem `fila`, mostra a fila de demonstração e nada é salvo. */
+export function Admin({ fila, numeros }: { fila?: ItemFila[]; numeros?: Numeros }) {
+  const real = !!fila;
+  const comeco: Item[] = fila ? fila.map((i) => ({ ...i, tipo: nomeTipo[i.tipo], estado: "pendente" })) : inicial;
+  const [itens, setItens] = useState(comeco);
   const [filtro, setFiltro] = useState("Todos");
-  const tipos = ["Todos", ...Array.from(new Set(inicial.map((i) => i.tipo)))];
-  const marcar = (id: string, estado: Item["estado"]) => setItens(itens.map((i) => (i.id === id ? { ...i, estado } : i)));
+  const [erro, setErro] = useState("");
+  const tipos = ["Todos", ...Array.from(new Set(comeco.map((i) => i.tipo)))];
+  async function marcar(id: string, estado: Estado) {
+    const item = itens.find((i) => i.id === id);
+    const tipo = item && tipoApi[item.tipo];
+    if (real && tipo) {
+      setErro("");
+      // Denúncia: "Ocultar anúncio" oculta o perfil ou a vaga e encerra; "Arquivar" só encerra.
+      const r = await enviar("/api/admin/moderar", { tipo, id, aprovar: estado === "aprovado" });
+      if (!r.ok) return setErro(r.erro);
+    }
+    setItens((atual) => atual.map((i) => (i.id === id ? { ...i, estado } : i)));
+  }
   const pendentes = itens.filter((i) => i.estado === "pendente").length;
 
   return (
@@ -25,9 +46,9 @@ export function Admin() {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {([
           ["Pendentes", pendentes],
-          ["Perfis publicados", 6],
-          ["Vagas abertas", 4],
-          ["Contatos na semana", 14],
+          ["Perfis publicados", numeros?.perfis ?? 6],
+          ["Vagas abertas", numeros?.vagas ?? 4],
+          ["Contatos na semana", numeros?.contatosSemana ?? 14],
         ] as const).map(([t, v]) => (
           <Cartao key={t} className="text-center">
             <p className="text-3xl font-extrabold">{v}</p>
@@ -46,6 +67,8 @@ export function Admin() {
           </button>
         ))}
       </div>
+      {erro && <p role="alert" className="text-sm font-semibold text-red-700">{erro}</p>}
+      {real && !itens.length && <Cartao className="text-center text-grafite/60">Nada para revisar agora.</Cartao>}
       <ul className="space-y-3">
         {itens
           .filter((i) => filtro === "Todos" || i.tipo === filtro)

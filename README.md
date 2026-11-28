@@ -12,6 +12,7 @@ Plataforma local que conecta quem oferece serviços, quem procura diárias e fre
 
 ## Documentos
 
+- [Como colocar no ar](docs/COLOCAR_NO_AR.md): Supabase, Vercel, chaves e domínio, passo a passo.
 - [Cronograma e ordem de execução](ROADMAP.md): 11 semanas, de 30/11/2026 a 14/02/2027.
 - [Proposta de produto v2](docs/NaRota_Proposta_v2.pdf)
 - [Logos (conceitos)](brand/)
@@ -24,13 +25,18 @@ Precisa do [Node.js](https://nodejs.org) 20 ou mais novo.
 npm install
 cp .env.example .env.local   # preencha com os dados do Supabase
 npm run dev                  # abre em http://localhost:3000
+npm test                     # testes automáticos
 ```
+
+Sem o `.env.local` preenchido, o site abre em modo de demonstração.
 
 ## Stack
 
 - [Next.js](https://nextjs.org) (App Router, TypeScript, Tailwind) hospedado na Vercel.
-- [Supabase](https://supabase.com) para banco (Postgres), login por telefone e arquivos.
-- O modelo de dados está em [`supabase/migrations`](supabase/migrations). Para aplicar: no painel do Supabase, abra o SQL Editor, cole o arquivo e execute.
+- [Supabase](https://supabase.com) para o banco (Postgres). O site fala com o banco só pelo servidor, com a chave de serviço; a chave pública não lê nada direto.
+- O modelo de dados está em [`supabase/migrations`](supabase/migrations) e as verificações em [`supabase/tests`](supabase/tests). O [guia](docs/COLOCAR_NO_AR.md) explica como aplicar.
+- IA do cadastro: API do Claude, com organização por palavras-chave quando não há chave.
+- Verificação automática no GitHub (`.github/workflows/ci.yml`): lint, tipos, testes, build e as regras do banco num Postgres de teste.
 
 ## Telas
 
@@ -50,22 +56,24 @@ npm run dev                  # abre em http://localhost:3000
 | `/motorista` | Painel do motorista parceiro com QR e acessos |
 | `/motorista/adesivo` | Adesivo 10 x 15 cm para imprimir |
 | `/destaque` | Planos de destaque |
-| `/admin` | Moderação de perfis, vagas, documentos e denúncias |
+| `/admin` | Moderação de perfis, vagas, avaliações e denúncias (protegido por `ADMIN_SENHA`) |
 | `/termos`, `/privacidade` | Rascunhos dos termos e da política (LGPD) |
 
-Enquanto o Supabase não está ligado, as telas usam **dados de demonstração** (`src/lib/dados.ts`), e um aviso no topo deixa isso claro.
+Enquanto o Supabase não está ligado, as telas usam **dados de demonstração** (`src/lib/dados.ts`), e um aviso no topo deixa isso claro. Com o banco ligado, cadastros, vagas, contatos, "Fechou?", avaliações, denúncias, acessos pelo QR e moderação são salvos de verdade.
 
 ## Estrutura
 
 ```
-src/app/            páginas e rotas de API (/api/pedidos, /api/estruturar-perfil)
+src/app/            páginas e rotas de API (/api/perfis, /api/vagas, /api/pedidos, /api/avaliacoes...)
 src/components/     componentes de tela
-src/lib/            dados de demonstração, IA do cadastro, QR, cliente do Supabase
-src/middleware.ts   guarda o código do motorista que vem no QR (?m=CODIGO)
-supabase/           migrações do banco
+src/lib/repo.ts     acesso aos dados: Supabase quando configurado, demonstração quando não
+src/lib/            dados de demonstração, IA do cadastro, QR
+src/middleware.ts   código do motorista no QR (?m=CODIGO) e senha do /admin
+supabase/           migração, dados de exemplo e verificações do banco
+tests/              testes automáticos (Vitest)
 docs/ brand/        proposta, logos e prints
 ```
 
 ## Status
 
-Fase 1: todas as telas do MVP prontas com dados de demonstração. Falta ligar o Supabase, o login real e o WhatsApp. Veja o [cronograma](ROADMAP.md).
+Fase 1: telas do MVP prontas e ligadas ao banco. Falta criar as contas do Supabase e da Vercel ([guia](docs/COLOCAR_NO_AR.md)), o login por código e o WhatsApp automático. Veja o [cronograma](ROADMAP.md).

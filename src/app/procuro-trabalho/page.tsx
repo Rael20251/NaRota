@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { Pagina } from "@/components/Pagina";
 import { CartaoOportunidade, estiloBotao, estiloBotaoEscuro, estiloCampo } from "@/components/ui";
-import { buscarOportunidades, categorias, regioes } from "@/lib/dados";
+import { categorias, regioes } from "@/lib/dados";
+import { listarOportunidades } from "@/lib/repo";
 
 export const metadata = { title: "Diárias, freelas e vagas · NaRota" };
 
 export default async function ProcuroTrabalho({ searchParams }: { searchParams: Promise<{ categoria?: string; regiao?: string }> }) {
   const f = await searchParams;
-  const lista = buscarOportunidades(f);
+  const lista = await listarOportunidades(f);
   return (
     <Pagina titulo="Diárias, freelas e vagas" sub="Oportunidades publicadas por famílias, condomínios e empresas de Brasília.">
       <div className="grid gap-6 lg:grid-cols-[1fr_300px]">

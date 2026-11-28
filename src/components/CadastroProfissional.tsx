@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { categorias, dias, regioes, type Dia } from "@/lib/dados";
+import { enviar } from "@/lib/enviar";
 import type { PerfilSugerido } from "@/lib/estruturar";
 import { Cartao, estiloBotao, estiloBotaoClaro, estiloBotaoEscuro, estiloCampo } from "./ui";
 
@@ -39,6 +40,27 @@ export function CadastroProfissional({ tipoInicial }: { tipoInicial?: Tipo }) {
   const [nome, setNome] = useState("");
   const [zap, setZap] = useState("");
   const [aceite, setAceite] = useState(false);
+  const [publicando, setPublicando] = useState(false);
+  const [salvoDeVerdade, setSalvoDeVerdade] = useState(false);
+
+  async function publicar() {
+    if (!perfil) return;
+    setPublicando(true);
+    setErro("");
+    const { avisos: _avisos, ...dados } = perfil;
+    const r = await enviar<{ id: string }>("/api/perfis", {
+      ...dados,
+      nome: nome.trim(),
+      telefone: zap,
+      aceite,
+      tipo,
+      geradoPorIa: fonte === "ia",
+    });
+    setPublicando(false);
+    if (!r.ok) return setErro(r.erro);
+    setSalvoDeVerdade(r.dados.id !== "demo");
+    setEtapa("pronto");
+  }
 
   // Ditado por voz (quando o navegador permite).
   const [gravando, setGravando] = useState(false);
@@ -307,10 +329,11 @@ export function CadastroProfissional({ tipoInicial }: { tipoInicial?: Tipo }) {
           </label>
           <div className="mt-6 flex flex-wrap gap-2">
             <button type="button" onClick={() => setEtapa("revisar")} className={estiloBotaoClaro}>Voltar</button>
-            <button type="button" onClick={() => setEtapa("pronto")} disabled={!zapValido || !aceite} className={estiloBotao}>
-              Publicar meu perfil
+            <button type="button" onClick={publicar} disabled={!zapValido || !aceite || publicando} className={estiloBotao}>
+              {publicando ? "Publicando…" : "Publicar meu perfil"}
             </button>
           </div>
+          {erro && <p role="alert" className="mt-3 text-sm font-semibold text-red-700">{erro}</p>}
           <p className="mt-4 text-xs text-grafite/50">
             Vamos mandar um código no WhatsApp para confirmar o número. Com ele confirmado, seu perfil ganha o selo “Telefone confirmado”.
           </p>
@@ -322,8 +345,9 @@ export function CadastroProfissional({ tipoInicial }: { tipoInicial?: Tipo }) {
           <p className="text-5xl" aria-hidden="true">🎉</p>
           <h2 className="mt-2 text-2xl font-extrabold">Perfil enviado, {nome.split(" ")[0]}!</h2>
           <p className="mx-auto mt-2 max-w-md text-grafite/70">
-            Na versão de demonstração ele não é salvo. Na versão real, você confirma o número pelo WhatsApp e o perfil entra na busca
-            depois de uma revisão rápida.
+            {salvoDeVerdade
+              ? "Recebemos seu perfil. Ele entra na busca depois de uma revisão rápida da equipe, e avisamos você pelo WhatsApp."
+              : "Na versão de demonstração ele não é salvo. Na versão real, o perfil entra na busca depois de uma revisão rápida."}
           </p>
           <div className="mx-auto mt-6 max-w-md rounded-2xl bg-fundo p-4 text-left ring-1 ring-black/5">
             <p className="font-bold">{nome}</p>

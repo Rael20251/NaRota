@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Pagina } from "@/components/Pagina";
 import { CartaoPerfil, estiloBotaoEscuro, estiloCampo } from "@/components/ui";
-import { buscarPerfis, categorias, dias, regioes } from "@/lib/dados";
+import { categorias, dias, regioes } from "@/lib/dados";
+import { listarPerfis } from "@/lib/repo";
 
 export const metadata = { title: "Buscar profissional · NaRota" };
 
@@ -9,7 +10,7 @@ type Busca = { categoria?: string; regiao?: string; dia?: string; q?: string };
 
 export default async function Buscar({ searchParams }: { searchParams: Promise<Busca> }) {
   const f = await searchParams;
-  const resultado = buscarPerfis(f);
+  const resultado = await listarPerfis(f);
   const temFiltro = !!(f.categoria || f.regiao || f.dia || f.q);
 
   return (

@@ -3,17 +3,18 @@ import { notFound } from "next/navigation";
 import { BotaoWhatsApp } from "@/components/BotaoWhatsApp";
 import { Pagina } from "@/components/Pagina";
 import { Cartao, Etiqueta } from "@/components/ui";
-import { dataCurta, nomeCategoria, nomeRegiao, oportunidadePorId, reais } from "@/lib/dados";
+import { dataCurta, nomeCategoria, nomeRegiao, reais } from "@/lib/dados";
+import { obterOportunidade } from "@/lib/repo";
 
 type Props = { params: Promise<{ id: string }> };
 
 export async function generateMetadata({ params }: Props) {
-  const o = oportunidadePorId((await params).id);
+  const o = await obterOportunidade((await params).id);
   return { title: o ? `${o.titulo} · NaRota` : "Oportunidade · NaRota" };
 }
 
 export default async function OportunidadePage({ params }: Props) {
-  const o = oportunidadePorId((await params).id);
+  const o = await obterOportunidade((await params).id);
   if (!o) notFound();
   return (
     <Pagina>

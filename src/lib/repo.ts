@@ -1,0 +1,525 @@
+import "server-only";
+import { cache } from "react";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import * as demo from "./dados";
+import type { Avaliacao, Dia, FiltroOportunidades, FiltroPerfis, Oportunidade, Perfil } from "./dados";
+import * as pedidosDemo from "./pedidos";
+
+/**
+ * Acesso aos dados do site.
+ * Com NEXT_PUBLIC_SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY configurados, usa o
+ * banco. Sem eles, usa os dados de demonstração de `dados.ts`.
+ * Só roda no servidor: a chave de serviço nunca vai para o navegador.
+ */
+
+let cliente: SupabaseClient | null | undefined;
+
+export function db(): SupabaseClient | null {
+  if (cliente !== undefined) return cliente;
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const chave = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  cliente = url && chave ? createClient(url, chave, { auth: { persistSession: false } }) : null;
+  return cliente;
+}
+
+export const modoDemonstracao = () => db() === null;
+
+// Conversões ------------------------------------------------------------------
+
+type LinhaPerfil = {
+  id: string;
+  nome: string;
+  whatsapp: string;
+  categoria: string;
+  titulo: string;
+  descricao: string;
+  servicos: string[];
+  regioes: string[];
+  dias: string[];
+  preco_min_centavos: number | null;
+  preco_max_centavos: number | null;
+  unidade_preco: string;
+  nivel_verificacao: number;
+  destaque_ate: string | null;
+  contratado_por_vizinhos: number;
+  nota_media: number | null;
+  num_avaliacoes: number;
+};
+
+type LinhaAvaliacao = {
+  autor_rotulo: string;
+  nota: number;
+  criado_em: string;
+  comentario: string | null;
+  criterios: string[];
+};
+
+const reais = (c: number | null) => (c == null ? undefined : Math.round(c / 100));
+
+export function linhaParaPerfil(l: LinhaPerfil, avaliacoes: Avaliacao[] = []): Perfil {
+  return {
+    id: l.id,
+    nome: l.nome,
+    categoria: l.categoria,
+    titulo: l.titulo,
+    descricao: l.descricao,
+    servicos: l.servicos ?? [],
+    regioes: l.regioes ?? [],
+    dias: (l.dias ?? []) as Dia[],
+    precoMin: reais(l.preco_min_centavos),
+    precoMax: reais(l.preco_max_centavos),
+    unidadePreco: l.unidade_preco,
+    verificacao: Math.min(3, Math.max(0, l.nivel_verificacao)) as Perfil["verificacao"],
+    contratadoPorVizinhos: Number(l.contratado_por_vizinhos ?? 0),
+    whatsapp: l.whatsapp,
+    destaqueAte: l.destaque_ate?.slice(0, 10),
+    // Na listagem, a média vem pronta da visão; repetimos a nota para os cartões calcularem igual.
+    avaliacoes: avaliacoes.length
+      ? avaliacoes
+      : Array.from({ length: Number(l.num_avaliacoes ?? 0) }, () => ({
+          autor: "",
+          nota: Number(l.nota_media ?? 0),
+          data: "",
+          comentario: "",
+          criterios: [],
+        })),
+  };
+}
+
+export function linhaParaAvaliacao(l: LinhaAvaliacao): Avaliacao {
+  return {
+    autor: l.autor_rotulo,
+    nota: l.nota,
+    data: l.criado_em.slice(0, 10),
+    comentario: l.comentario ?? "",
+    criterios: l.criterios ?? [],
+  };
+}
+
+type LinhaOportunidade = {
+  id: string;
+  contratante_nome: string;
+  whatsapp: string;
+  categoria: string;
+  regiao: string;
+  titulo: string;
+  descricao: string;
+  quando: string;
+  remuneracao_centavos: number | null;
+  unidade: string;
+  requisitos: string | null;
+  destaque: boolean;
+  criado_em: string;
+};
+
+export function linhaParaOportunidade(l: LinhaOportunidade): Oportunidade {
+  return {
+    id: l.id,
+    contratante: l.contratante_nome,
+    categoria: l.categoria,
+    regiao: l.regiao,
+    titulo: l.titulo,
+    descricao: l.descricao,
+    quando: l.quando,
+    remuneracao: reais(l.remuneracao_centavos),
+    unidade: l.unidade,
+    requisitos: l.requisitos ?? undefined,
+    whatsapp: l.whatsapp,
+    destaque: l.destaque,
+    publicadaEm: l.criado_em.slice(0, 10),
+  };
+}
+
+/** Telefone digitado ("(61) 9 9999-0000") para o formato do banco ("5561999990000"). */
+export function normalizarTelefone(t: string): string | null {
+  let d = t.replace(/\D/g, "");
+  if (d.startsWith("0")) d = d.slice(1);
+  if (d.length === 10 || d.length === 11) d = `55${d}`;
+  // 55 + DDD (dois dígitos, sem zero) + fixo de 8 dígitos (2 a 5) ou celular de 9 dígitos (começa com 9).
+  return /^55[1-9][1-9](?:[2-5]\d{7}|9\d{8})$/.test(d) ? d : null;
+}
+
+function falhou(contexto: string, erro: { message: string } | null) {
+  if (erro) throw new Error(`${contexto}: ${erro.message}`);
+}
+
+// Leitura ---------------------------------------------------------------------
+
+export async function listarPerfis(f: FiltroPerfis): Promise<Perfil[]> {
+  const s = db();
+  if (!s) return demo.buscarPerfis(f);
+  let q = s.from("vw_perfis").select("*").eq("status", "publicado");
+  if (f.categoria) q = q.eq("categoria", f.categoria);
+  if (f.regiao) q = q.contains("regioes", [f.regiao]);
+  if (f.dia) q = q.contains("dias", [f.dia]);
+  if (f.q?.trim()) {
+    const termo = f.q.trim().replace(/[%,()]/g, " ");
+    q = q.or(`titulo.ilike.%${termo}%,descricao.ilike.%${termo}%,nome.ilike.%${termo}%`);
+  }
+  const { data, error } = await q.limit(200);
+  falhou("listarPerfis", error);
+  const hoje = new Date().toISOString().slice(0, 10);
+  return (data as LinhaPerfil[])
+    .map((l) => linhaParaPerfil(l))
+    .sort((a, b) => {
+      const da = a.destaqueAte && a.destaqueAte >= hoje ? 1 : 0;
+      const dbb = b.destaqueAte && b.destaqueAte >= hoje ? 1 : 0;
+      if (da !== dbb) return dbb - da;
+      return pontuacao(b) - pontuacao(a);
+    });
+}
+
+function pontuacao(p: Perfil) {
+  return p.verificacao * 0.5 + (demo.mediaNotas(p) ?? 3.5);
+}
+
+// cache: a página e o título (generateMetadata) fazem uma consulta só.
+export const obterPerfil = cache(async (id: string): Promise<Perfil | null> => {
+  const s = db();
+  if (!s) return demo.perfilPorId(id);
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const { data, error } = await s.from("vw_perfis").select("*").eq("id", id).eq("status", "publicado").maybeSingle();
+  falhou("obterPerfil", error);
+  if (!data) return null;
+  const av = await s
+    .from("vw_avaliacoes_publicas")
+    .select("autor_rotulo, nota, criado_em, comentario, criterios")
+    .eq("perfil_id", id)
+    .eq("papel", "profissional")
+    .order("criado_em", { ascending: false })
+    .limit(50);
+  falhou("avaliacoes", av.error);
+  return linhaParaPerfil(data as LinhaPerfil, (av.data as LinhaAvaliacao[]).map(linhaParaAvaliacao));
+});
+
+export async function listarOportunidades(f: FiltroOportunidades): Promise<Oportunidade[]> {
+  const s = db();
+  if (!s) return demo.buscarOportunidades(f);
+  let q = s.from("vw_oportunidades").select("*").eq("status", "aberta");
+  if (f.categoria) q = q.eq("categoria", f.categoria);
+  if (f.regiao) q = q.eq("regiao", f.regiao);
+  const { data, error } = await q.order("destaque", { ascending: false }).order("criado_em", { ascending: false }).limit(200);
+  falhou("listarOportunidades", error);
+  return (data as LinhaOportunidade[]).map(linhaParaOportunidade);
+}
+
+// cache: a página e o título (generateMetadata) fazem uma consulta só.
+export const obterOportunidade = cache(async (id: string): Promise<Oportunidade | null> => {
+  const s = db();
+  if (!s) return demo.oportunidadePorId(id);
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const { data, error } = await s.from("vw_oportunidades").select("*").eq("id", id).eq("status", "aberta").maybeSingle();
+  falhou("obterOportunidade", error);
+  return data ? linhaParaOportunidade(data as LinhaOportunidade) : null;
+});
+
+// Pedidos de contato e "Fechou?" -----------------------------------------------
+
+export type ResumoPedido = { id: string; nomeProfissional: string | null; tituloVaga: string | null };
+
+export async function criarPedido(d: { perfilId?: string; oportunidadeId?: string; motorista?: string }) {
+  const s = db();
+  if (!s) {
+    const ok = (d.perfilId && demo.perfilPorId(d.perfilId)) || (d.oportunidadeId && demo.oportunidadePorId(d.oportunidadeId));
+    return ok ? pedidosDemo.criarPedido(d) : null;
+  }
+  const alvoValido = async () => {
+    if (d.perfilId) return !!(await obterPerfil(d.perfilId));
+    if (d.oportunidadeId) return !!(await obterOportunidade(d.oportunidadeId));
+    return false;
+  };
+  if (!(await alvoValido())) return null;
+  const motorista = d.motorista ? (await s.from("motoristas").select("id").eq("codigo", d.motorista).maybeSingle()).data : null;
+  const { data, error } = await s
+    .from("pedidos_contato")
+    .insert({ perfil_id: d.perfilId ?? null, oportunidade_id: d.oportunidadeId ?? null, motorista_id: motorista?.id ?? null })
+    .select("id, perguntar_em")
+    .single();
+  falhou("criarPedido", error);
+  return { id: data!.id as string, perguntarEm: data!.perguntar_em as string };
+}
+
+export async function obterPedido(id: string): Promise<ResumoPedido | null> {
+  const s = db();
+  if (!s) {
+    const p = pedidosDemo.pedidoPorId(id);
+    const perfil = demo.perfilPorId(p?.perfilId ?? "p1");
+    return { id, nomeProfissional: perfil?.nome ?? null, tituloVaga: null };
+  }
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const { data, error } = await s
+    .from("pedidos_contato")
+    .select("id, perfis(usuarios(nome_publico)), oportunidades(titulo)")
+    .eq("id", id)
+    .maybeSingle();
+  falhou("obterPedido", error);
+  if (!data) return null;
+  const d = data as unknown as { id: string; perfis: { usuarios: { nome_publico: string } } | null; oportunidades: { titulo: string } | null };
+  return { id: d.id, nomeProfissional: d.perfis?.usuarios.nome_publico ?? null, tituloVaga: d.oportunidades?.titulo ?? null };
+}
+
+export type RespostaFechou = "fechou" | "ainda_nao" | "nao_fechou";
+
+export async function responderFechou(id: string, papel: "contratante" | "profissional", resposta: RespostaFechou) {
+  const s = db();
+  if (!s) return !!pedidosDemo.responderPedido(id, resposta === "ainda_nao" ? "aberto" : resposta);
+  const campo = papel === "contratante" ? "estado_contratante" : "estado_profissional";
+  const extra = resposta === "ainda_nao" ? { perguntar_em: new Date(Date.now() + 3 * 86400000).toISOString(), perguntado_em: null } : {};
+  const { error, count } = await s.from("pedidos_contato").update({ [campo]: resposta, ...extra }, { count: "exact" }).eq("id", id);
+  falhou("responderFechou", error);
+  return (count ?? 0) > 0;
+}
+
+// Escrita ---------------------------------------------------------------------
+
+async function usuarioPorTelefone(s: SupabaseClient, telefone: string, nome: string, motorista?: string) {
+  const existente = await s.from("usuarios").select("id").eq("telefone", telefone).maybeSingle();
+  falhou("usuario", existente.error);
+  if (existente.data) return existente.data.id as string;
+  const origem = motorista ? (await s.from("motoristas").select("id").eq("codigo", motorista).maybeSingle()).data : null;
+  const novo = await s
+    .from("usuarios")
+    .insert({ nome_publico: nome, telefone, aceitou_termos_em: new Date().toISOString(), origem_motorista: origem?.id ?? null })
+    .select("id")
+    .single();
+  falhou("criar usuario", novo.error);
+  return novo.data!.id as string;
+}
+
+async function idCategoria(s: SupabaseClient, slug: string) {
+  const { data } = await s.from("categorias").select("id").eq("slug", slug).maybeSingle();
+  if (!data) throw new Error("Categoria inválida");
+  return data.id as number;
+}
+
+export type NovoPerfil = {
+  nome: string;
+  telefone: string;
+  tipo: "servicos" | "trabalho";
+  categoria: string;
+  titulo: string;
+  descricao: string;
+  servicos: string[];
+  regioes: string[];
+  dias: string[];
+  precoMin: number | null;
+  precoMax: number | null;
+  unidadePreco: string;
+  geradoPorIa: boolean;
+  motorista?: string;
+};
+
+/** Publica o perfil "em revisão": só aparece na busca depois de aprovado no /admin. */
+export async function publicarPerfil(p: NovoPerfil): Promise<{ id: string } | null> {
+  const s = db();
+  if (!s) return { id: "demo" };
+  const usuario = await usuarioPorTelefone(s, p.telefone, p.nome, p.motorista);
+  const { data, error } = await s
+    .from("perfis")
+    .insert({
+      usuario_id: usuario,
+      categoria_id: await idCategoria(s, p.categoria),
+      tipo: p.tipo,
+      titulo: p.titulo,
+      descricao: p.descricao,
+      servicos: p.servicos.slice(0, 10),
+      dias: p.dias,
+      preco_min_centavos: p.precoMin == null ? null : p.precoMin * 100,
+      preco_max_centavos: p.precoMax == null ? null : p.precoMax * 100,
+      unidade_preco: p.unidadePreco,
+      gerado_por_ia: p.geradoPorIa,
+    })
+    .select("id")
+    .single();
+  falhou("publicarPerfil", error);
+  if (p.regioes.length) {
+    const { data: rs } = await s.from("regioes").select("id, slug").in("slug", p.regioes);
+    const ins = await s.from("perfil_regioes").insert((rs ?? []).map((r) => ({ perfil_id: data!.id, regiao_id: r.id })));
+    falhou("regioes do perfil", ins.error);
+  }
+  return { id: data!.id as string };
+}
+
+export type NovaVaga = {
+  quem: string;
+  telefone: string;
+  titulo: string;
+  categoria: string;
+  regiao: string;
+  quando: string;
+  valor: number | null;
+  unidade: string;
+  descricao: string;
+  requisitos: string;
+  motorista?: string;
+};
+
+export async function publicarVaga(v: NovaVaga): Promise<{ id: string } | null> {
+  const s = db();
+  if (!s) return { id: "demo" };
+  const usuario = await usuarioPorTelefone(s, v.telefone, v.quem.slice(0, 60), v.motorista);
+  const { data: regiao } = await s.from("regioes").select("id").eq("slug", v.regiao).maybeSingle();
+  if (!regiao) throw new Error("Bairro inválido");
+  const { data, error } = await s
+    .from("oportunidades")
+    .insert({
+      contratante_id: usuario,
+      contratante_nome: v.quem,
+      categoria_id: await idCategoria(s, v.categoria),
+      regiao_id: regiao.id,
+      titulo: v.titulo,
+      descricao: v.descricao,
+      quando: v.quando,
+      remuneracao_centavos: v.valor == null ? null : v.valor * 100,
+      unidade: v.unidade,
+      requisitos: v.requisitos || null,
+    })
+    .select("id")
+    .single();
+  falhou("publicarVaga", error);
+  return { id: data!.id as string };
+}
+
+export type NovaAvaliacao = {
+  pedidoId: string;
+  papel: "profissional" | "contratante";
+  autor: string;
+  nota: number;
+  criterios: string[];
+  comentario: string;
+};
+
+export async function enviarAvaliacao(a: NovaAvaliacao) {
+  const s = db();
+  if (!s) return true;
+  const { error } = await s.from("avaliacoes").upsert(
+    {
+      pedido_id: a.pedidoId,
+      papel: a.papel,
+      autor_rotulo: a.autor,
+      nota: a.nota,
+      criterios: a.criterios.slice(0, 8),
+      comentario: a.comentario || null,
+    },
+    { onConflict: "pedido_id,papel" },
+  );
+  falhou("enviarAvaliacao", error);
+  return true;
+}
+
+export async function enviarDenuncia(d: { alvoTipo: string; alvoId?: string; motivo: string; detalhe?: string }) {
+  const s = db();
+  if (!s) return true;
+  const { error } = await s.from("denuncias").insert({
+    alvo_tipo: ["perfil", "oportunidade", "avaliacao"].includes(d.alvoTipo) ? d.alvoTipo : "outro",
+    alvo_id: d.alvoId && /^[0-9a-f-]{36}$/i.test(d.alvoId) ? d.alvoId : null,
+    motivo: d.motivo,
+    detalhe: d.detalhe || null,
+  });
+  falhou("enviarDenuncia", error);
+  return true;
+}
+
+// Motoristas ------------------------------------------------------------------
+
+export type SemanaMotorista = { semana: string; acessos: number; cadastros: number; contatos: number };
+
+export async function metricasMotorista(codigo: string): Promise<SemanaMotorista[] | null> {
+  const s = db();
+  if (!s) return null;
+  const { data: m } = await s.from("motoristas").select("id").eq("codigo", codigo).maybeSingle();
+  if (!m) return [];
+  const { data, error } = await s.rpc("metricas_motorista", { p_codigo: codigo });
+  falhou("metricasMotorista", error);
+  return (data as { semana: string; acessos: number; cadastros: number; contatos: number }[]).map((l) => ({
+    semana: l.semana,
+    acessos: Number(l.acessos),
+    cadastros: Number(l.cadastros),
+    contatos: Number(l.contatos),
+  }));
+}
+
+// Moderação -------------------------------------------------------------------
+
+export type ItemModeracao = { id: string; tipo: "perfil" | "vaga" | "avaliacao" | "denuncia"; titulo: string; detalhe: string };
+
+export async function filaModeracao(): Promise<ItemModeracao[] | null> {
+  const s = db();
+  if (!s) return null;
+  const [p, o, a, d] = await Promise.all([
+    s.from("vw_perfis").select("id, nome, titulo, regioes, nivel_verificacao").eq("status", "em_revisao").limit(100),
+    s.from("vw_oportunidades").select("id, contratante_nome, titulo, regiao").eq("status", "em_revisao").limit(100),
+    s.from("avaliacoes").select("id, papel, nota, comentario, criterios").eq("moderacao", "pendente").limit(100),
+    s.from("denuncias").select("id, alvo_tipo, alvo_id, motivo, detalhe").eq("resolvida", false).limit(100),
+  ]);
+  falhou("fila avaliacoes", a.error);
+  falhou("fila perfis", p.error);
+  falhou("fila vagas", o.error);
+  falhou("fila denuncias", d.error);
+  return [
+    ...(p.data ?? []).map((x) => ({
+      id: x.id,
+      tipo: "perfil" as const,
+      titulo: `${x.nome} · ${x.titulo}`,
+      detalhe: `${(x.regioes as string[]).map(demo.nomeRegiao).join(", ")} · verificação nível ${x.nivel_verificacao}`,
+    })),
+    ...(o.data ?? []).map((x) => ({
+      id: x.id,
+      tipo: "vaga" as const,
+      titulo: x.titulo,
+      detalhe: `${x.contratante_nome} · ${demo.nomeRegiao(x.regiao)}`,
+    })),
+    ...(a.data ?? []).map((x) => ({
+      id: x.id,
+      tipo: "avaliacao" as const,
+      titulo: `${"★".repeat(x.nota)} para ${x.papel === "profissional" ? "um profissional" : "um cliente"}`,
+      detalhe: x.comentario || (x.criterios as string[]).join(", ") || "Sem comentário",
+    })),
+    ...(d.data ?? []).map((x) => ({
+      id: x.id,
+      tipo: "denuncia" as const,
+      titulo: `${x.motivo}`,
+      detalhe: `${x.alvo_tipo}${x.alvo_id ? ` ${x.alvo_id.slice(0, 8)}` : ""}${x.detalhe ? ` · ${x.detalhe}` : ""}`,
+    })),
+  ];
+}
+
+export async function moderar(tipo: ItemModeracao["tipo"], id: string, aprovar: boolean) {
+  const s = db();
+  if (!s) return true;
+  const r =
+    tipo === "perfil"
+      ? await s.from("perfis").update({ status: aprovar ? "publicado" : "oculto" }).eq("id", id)
+      : tipo === "vaga"
+        ? await s.from("oportunidades").update({ status: aprovar ? "aberta" : "oculta" }).eq("id", id)
+        : tipo === "avaliacao"
+          ? await s.from("avaliacoes").update({ moderacao: aprovar ? "publicada" : "oculta" }).eq("id", id)
+          : await resolverDenuncia(s, id, aprovar);
+  falhou("moderar", r.error);
+  return true;
+}
+
+/** Denúncia aceita: oculta o perfil ou a vaga denunciada. Nos dois casos a denúncia é encerrada. */
+async function resolverDenuncia(s: SupabaseClient, id: string, aceitar: boolean) {
+  if (aceitar) {
+    const { data } = await s.from("denuncias").select("alvo_tipo, alvo_id").eq("id", id).maybeSingle();
+    if (data?.alvo_id && data.alvo_tipo === "perfil") await s.from("perfis").update({ status: "oculto" }).eq("id", data.alvo_id);
+    if (data?.alvo_id && data.alvo_tipo === "oportunidade") await s.from("oportunidades").update({ status: "oculta" }).eq("id", data.alvo_id);
+  }
+  return s.from("denuncias").update({ resolvida: true }).eq("id", id);
+}
+
+export type ResumoAdmin = { perfis: number; vagas: number; contatosSemana: number };
+
+export async function resumoAdmin(): Promise<ResumoAdmin | null> {
+  const s = db();
+  if (!s) return null;
+  const semana = new Date(Date.now() - 7 * 86400000).toISOString();
+  const [p, o, c] = await Promise.all([
+    s.from("perfis").select("id", { count: "exact", head: true }).eq("status", "publicado"),
+    s.from("oportunidades").select("id", { count: "exact", head: true }).eq("status", "aberta"),
+    s.from("pedidos_contato").select("id", { count: "exact", head: true }).gte("criado_em", semana),
+  ]);
+  falhou("resumo", p.error ?? o.error ?? c.error);
+  return { perfis: p.count ?? 0, vagas: o.count ?? 0, contatosSemana: c.count ?? 0 };
+}

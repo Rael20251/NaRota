@@ -12,18 +12,18 @@ import {
   niveisVerificacao,
   nomeCategoria,
   nomeRegiao,
-  perfilPorId,
 } from "@/lib/dados";
+import { obterPerfil } from "@/lib/repo";
 
 type Props = { params: Promise<{ id: string }> };
 
 export async function generateMetadata({ params }: Props) {
-  const p = perfilPorId((await params).id);
+  const p = await obterPerfil((await params).id);
   return { title: p ? `${p.nome} · ${nomeCategoria(p.categoria)} · NaRota` : "Perfil · NaRota" };
 }
 
 export default async function PerfilPage({ params }: Props) {
-  const p = perfilPorId((await params).id);
+  const p = await obterPerfil((await params).id);
   if (!p) notFound();
   const media = mediaNotas(p);
 

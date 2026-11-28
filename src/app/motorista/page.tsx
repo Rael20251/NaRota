@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { Pagina } from "@/components/Pagina";
 import { Cartao, estiloBotao, estiloBotaoEscuro, estiloCampo } from "@/components/ui";
+import { metricasMotorista } from "@/lib/repo";
 import { linkMotorista, normalizarCodigo, qrSvg } from "@/lib/site";
 
 export const metadata = { title: "Motorista parceiro · NaRota" };
 
-// DEMONSTRAÇÃO: números fictícios. Na versão real vêm de `acessos_qr`, `usuarios` e `pedidos_contato`.
-const semanas = [
+// Números de demonstração, usados quando o banco não está configurado.
+const semanasDemo = [
   { semana: "11 a 17/01", acessos: 18, cadastros: 2, contatos: 3 },
   { semana: "18 a 24/01", acessos: 27, cadastros: 4, contatos: 6 },
   { semana: "25 a 31/01", acessos: 22, cadastros: 3, contatos: 5 },
@@ -15,11 +16,17 @@ const semanas = [
 export default async function Motorista({ searchParams }: { searchParams: Promise<{ codigo?: string }> }) {
   const codigo = normalizarCodigo((await searchParams).codigo);
   const svg = codigo ? await qrSvg(linkMotorista(codigo)) : null;
+  const doBanco = codigo ? await metricasMotorista(codigo) : null;
+  const demo = doBanco === null;
+  const semanas = demo
+    ? semanasDemo
+    : doBanco.map((s) => ({ ...s, semana: `semana de ${s.semana.slice(8, 10)}/${s.semana.slice(5, 7)}` }));
+  const naoCadastrado = !demo && !semanas.length;
   const total = semanas.reduce(
     (t, s) => ({ acessos: t.acessos + s.acessos, cadastros: t.cadastros + s.cadastros, contatos: t.contatos + s.contatos }),
     { acessos: 0, cadastros: 0, contatos: 0 },
   );
-  const maior = Math.max(...semanas.map((s) => s.acessos));
+  const maior = Math.max(1, ...semanas.map((s) => s.acessos));
 
   return (
     <Pagina titulo="Motorista parceiro" sub="Seu QR no encosto do banco leva passageiros ao NaRota. Aqui você acompanha quantos vieram pelo seu carro.">
@@ -27,7 +34,7 @@ export default async function Motorista({ searchParams }: { searchParams: Promis
         <Cartao className="mx-auto max-w-md">
           <form method="get">
             <h2 className="text-xl font-extrabold">Seu código de parceiro</h2>
-            <p className="mt-1 text-sm text-grafite/60">Use o código que você recebeu ao entrar no programa. Na demonstração, invente um (ex.: RAEL).</p>
+            <p className="mt-1 text-sm text-grafite/60">Use o código que você recebeu ao entrar no programa. Se ainda não tem, peça ao Rael.</p>
             <input name="codigo" required pattern="[A-Za-z0-9_\-]{2,32}" className={`${estiloCampo} mt-4 uppercase`} placeholder="RAEL" />
             <button className={`${estiloBotao} mt-4 w-full`}>Ver meu painel</button>
           </form>
@@ -58,7 +65,7 @@ export default async function Motorista({ searchParams }: { searchParams: Promis
               <h2 className="font-bold">Acessos por semana</h2>
               <ul className="mt-4 space-y-3">
                 {semanas.map((s) => (
-                  <li key={s.semana} className="grid grid-cols-[90px_1fr_40px] items-center gap-3 text-sm">
+                  <li key={s.semana} className="grid grid-cols-[120px_1fr_40px] items-center gap-3 text-sm">
                     <span className="text-grafite/60">{s.semana}</span>
                     <span className="h-3 rounded-full bg-black/5">
                       <span className="block h-3 rounded-full bg-limao" style={{ width: `${(s.acessos / maior) * 100}%` }} />
@@ -67,8 +74,9 @@ export default async function Motorista({ searchParams }: { searchParams: Promis
                   </li>
                 ))}
               </ul>
+              {naoCadastrado && <p className="mt-2 text-sm text-grafite/60">Ainda não há acessos para este código. Confira se ele está certo.</p>}
               <p className="mt-4 text-xs text-grafite/50">
-                Números de demonstração. Acesso é cada vez que alguém abre o NaRota pelo seu QR; não é o mesmo que pessoas diferentes.
+                {demo ? "Números de demonstração. " : ""}Acesso é cada vez que alguém abre o NaRota pelo seu QR; não é o mesmo que pessoas diferentes.
               </p>
             </Cartao>
             <Cartao>

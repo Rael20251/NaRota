@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { enviar } from "@/lib/enviar";
 import { Cartao, estiloBotao, estiloBotaoClaro, estiloCampo } from "./ui";
 
 const motivos = [
@@ -13,10 +14,21 @@ const motivos = [
   "Outro",
 ];
 
-export function Denunciar({ alvo }: { alvo: string }) {
+export function Denunciar({ alvo, alvoTipo, alvoId }: { alvo: string; alvoTipo: string; alvoId?: string }) {
   const [motivo, setMotivo] = useState("");
   const [detalhe, setDetalhe] = useState("");
   const [enviado, setEnviado] = useState(false);
+  const [enviando, setEnviando] = useState(false);
+  const [erro, setErro] = useState("");
+
+  async function enviarDenuncia() {
+    setEnviando(true);
+    setErro("");
+    const r = await enviar("/api/denuncias", { alvoTipo, alvoId, motivo, detalhe: detalhe.slice(0, 1000) });
+    setEnviando(false);
+    if (r.ok) setEnviado(true);
+    else setErro(r.erro);
+  }
   if (enviado)
     return (
       <Cartao className="mx-auto max-w-lg text-center">
@@ -41,7 +53,10 @@ export function Denunciar({ alvo }: { alvo: string }) {
         O que aconteceu? <span className="font-normal text-grafite/50">(opcional)</span>
         <textarea value={detalhe} onChange={(e) => setDetalhe(e.target.value)} rows={3} className={`${estiloCampo} mt-1`} />
       </label>
-      <button disabled={!motivo} onClick={() => setEnviado(true)} className={`${estiloBotao} mt-5 w-full`}>Enviar denúncia</button>
+      <button disabled={!motivo || enviando} onClick={enviarDenuncia} className={`${estiloBotao} mt-5 w-full`}>
+        {enviando ? "Enviando…" : "Enviar denúncia"}
+      </button>
+      {erro && <p role="alert" className="mt-3 text-sm font-semibold text-red-700">{erro}</p>}
     </Cartao>
   );
 }

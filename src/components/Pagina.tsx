@@ -55,6 +55,8 @@ export function Pagina({
 }
 
 export function AvisoDemo() {
+  // Com o banco configurado, o aviso some. A chave nunca chega ao navegador: este componente roda no servidor.
+  if (process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) return null;
   return (
     <div className="bg-limao/30 text-center text-xs font-semibold text-grafite/80">
       <p className="mx-auto max-w-5xl px-4 py-1.5">Versão de demonstração: perfis, vagas e números são fictícios.</p>

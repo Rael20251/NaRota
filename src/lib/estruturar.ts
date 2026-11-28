@@ -65,7 +65,11 @@ export function estruturarLocal(texto: string): PerfilSugerido {
   if (/todos os dias|qualquer dia/.test(t)) ds = dias.map((d) => d.slug);
 
   const rs = regioes.filter((r) => t.includes(sem(r.nome))).map((r) => r.slug);
-  const valores = Array.from(t.matchAll(/r\$\s?(\d{2,4})|(\d{2,4})\s?(?:reais|conto)/g)).map((m) => Number(m[1] ?? m[2]));
+  const valores = Array.from(
+    t.matchAll(
+      /r\$\s?(\d{2,4})|(\d{2,4})\s?(?:reais|conto)|(?:cobro|custa|valor de|sai por)\s(?:uns\s|de\s)?(\d{2,4})|(\d{2,4})\s(?:a|por)\s(?:di[aá]ria|dia|hora|servi[cç]o|visita|evento)/g,
+    ),
+  ).map((m) => Number(m[1] ?? m[2] ?? m[3] ?? m[4]));
   const servicos = Object.entries(servicosConhecidos)
     .filter(([, chaves]) => chaves.some((c) => t.includes(c)))
     .map(([nome]) => nome);

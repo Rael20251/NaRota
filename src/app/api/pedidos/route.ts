@@ -1,16 +1,22 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { z } from "zod";
 import { COOKIE_ORIGEM } from "@/middleware";
-import { criarPedido } from "@/lib/pedidos";
-import { oportunidadePorId, perfilPorId } from "@/lib/dados";
+import { falhaInterna, lerCorpo } from "@/lib/api";
+import { criarPedido } from "@/lib/repo";
 
+const Esquema = z
+  .object({ perfilId: z.string().max(64).optional(), oportunidadeId: z.string().max(64).optional() })
+  .refine((d) => d.perfilId || d.oportunidadeId);
+
+/** Registra o pedido de contato antes de abrir o WhatsApp. É ele que dispara o "Fechou?" 2 dias depois. */
 export async function POST(req: NextRequest) {
-  const corpo = (await req.json().catch(() => ({}))) as { perfilId?: unknown; oportunidadeId?: unknown };
-  const perfilId = typeof corpo.perfilId === "string" && perfilPorId(corpo.perfilId) ? corpo.perfilId : undefined;
-  const oportunidadeId =
-    typeof corpo.oportunidadeId === "string" && oportunidadePorId(corpo.oportunidadeId) ? corpo.oportunidadeId : undefined;
-  if (!perfilId && !oportunidadeId) {
-    return NextResponse.json({ erro: "Informe um perfil ou uma oportunidade." }, { status: 400 });
+  const c = await lerCorpo(req, Esquema);
+  if (c.erro) return c.erro;
+  try {
+    const pedido = await criarPedido({ ...c.dados, motorista: req.cookies.get(COOKIE_ORIGEM)?.value });
+    if (!pedido) return NextResponse.json({ erro: "Perfil ou oportunidade não encontrado." }, { status: 404 });
+    return NextResponse.json({ id: pedido.id, perguntarEm: pedido.perguntarEm }, { status: 201 });
+  } catch (e) {
+    return falhaInterna("pedidos", e);
   }
-  const pedido = criarPedido({ perfilId, oportunidadeId, motorista: req.cookies.get(COOKIE_ORIGEM)?.value });
-  return NextResponse.json({ id: pedido.id, perguntarEm: pedido.perguntarEm }, { status: 201 });
 }

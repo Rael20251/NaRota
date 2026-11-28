@@ -3,10 +3,14 @@
 import Link from "next/link";
 import { useState } from "react";
 import { categorias, regioes } from "@/lib/dados";
+import { enviar } from "@/lib/enviar";
 import { Cartao, estiloBotao, estiloBotaoClaro, estiloCampo } from "./ui";
 
 export function PublicarVaga() {
   const [enviado, setEnviado] = useState(false);
+  const [enviando, setEnviando] = useState(false);
+  const [erro, setErro] = useState("");
+  const [salvoDeVerdade, setSalvoDeVerdade] = useState(false);
   const [f, setF] = useState({
     quem: "",
     titulo: "",
@@ -24,13 +28,27 @@ export function PublicarVaga() {
     setF({ ...f, [k]: e.target.type === "checkbox" ? (e.target as HTMLInputElement).checked : e.target.value });
   const valido = f.quem && f.titulo && f.quando && f.descricao && f.zap.replace(/\D/g, "").length >= 10 && f.aceite;
 
+  async function publicar() {
+    setEnviando(true);
+    setErro("");
+    const valor = f.valor.trim() ? Math.round(Number(f.valor.replace(/[^\d,.]/g, "").replace(",", "."))) : null;
+    const { zap, valor: _v, ...resto } = f;
+    const r = await enviar<{ id: string }>("/api/vagas", { ...resto, telefone: zap, valor: Number.isFinite(valor) ? valor : null });
+    setEnviando(false);
+    if (!r.ok) return setErro(r.erro);
+    setSalvoDeVerdade(r.dados.id !== "demo");
+    setEnviado(true);
+  }
+
   if (enviado) {
     return (
       <Cartao className="mx-auto max-w-2xl text-center">
         <p className="text-5xl" aria-hidden="true">📣</p>
         <h2 className="mt-2 text-2xl font-extrabold">Oportunidade enviada!</h2>
         <p className="mx-auto mt-2 max-w-md text-grafite/70">
-          Na versão real ela aparece em “Procuro trabalho” depois de uma revisão rápida, e os interessados te chamam no WhatsApp.
+          {salvoDeVerdade
+            ? "Ela aparece em “Procuro trabalho” depois de uma revisão rápida, e os interessados te chamam no WhatsApp."
+            : "Na versão de demonstração ela não é salva. Na versão real, aparece em “Procuro trabalho” depois de uma revisão rápida."}
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <Link href="/destaque#vaga" className={estiloBotao}>Destacar a vaga</Link>
@@ -44,7 +62,7 @@ export function PublicarVaga() {
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        if (valido) setEnviado(true);
+        if (valido) publicar();
       }}
       className="mx-auto max-w-2xl"
     >
@@ -110,7 +128,10 @@ export function PublicarVaga() {
             </span>
           </label>
         </div>
-        <button disabled={!valido} className={`${estiloBotao} mt-6 w-full sm:w-auto`}>Publicar de graça</button>
+        <button disabled={!valido || enviando} className={`${estiloBotao} mt-6 w-full sm:w-auto`}>
+          {enviando ? "Publicando…" : "Publicar de graça"}
+        </button>
+        {erro && <p role="alert" className="mt-3 text-sm font-semibold text-red-700">{erro}</p>}
       </Cartao>
     </form>
   );

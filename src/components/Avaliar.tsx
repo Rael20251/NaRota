@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { enviar } from "@/lib/enviar";
 import { Cartao, estiloBotao, estiloBotaoClaro, estiloCampo } from "./ui";
 
 const criterios = {
@@ -9,11 +10,22 @@ const criterios = {
   contratante: ["Respeito", "Combinado claro", "Boas condições de trabalho", "Pagou o combinado"],
 };
 
-export function Avaliar({ papel, nome }: { papel: "profissional" | "contratante"; nome: string }) {
+export function Avaliar({ id, papel, nome }: { id: string; papel: "profissional" | "contratante"; nome: string }) {
   const [nota, setNota] = useState(0);
   const [marcados, setMarcados] = useState<string[]>([]);
   const [comentario, setComentario] = useState("");
   const [enviado, setEnviado] = useState(false);
+  const [enviando, setEnviando] = useState(false);
+  const [erro, setErro] = useState("");
+
+  async function enviarAvaliacao() {
+    setEnviando(true);
+    setErro("");
+    const r = await enviar("/api/avaliacoes", { pedidoId: id, papel, nota, criterios: marcados, comentario });
+    setEnviando(false);
+    if (r.ok) setEnviado(true);
+    else setErro(r.erro);
+  }
 
   if (enviado) {
     return (
@@ -77,7 +89,10 @@ export function Avaliar({ papel, nome }: { papel: "profissional" | "contratante"
           className={`${estiloCampo} mt-1`}
         />
       </label>
-      <button disabled={!nota} onClick={() => setEnviado(true)} className={`${estiloBotao} mt-5 w-full`}>Enviar avaliação</button>
+      <button disabled={!nota || enviando} onClick={enviarAvaliacao} className={`${estiloBotao} mt-5 w-full`}>
+        {enviando ? "Enviando…" : "Enviar avaliação"}
+      </button>
+      {erro && <p role="alert" className="mt-3 text-sm font-semibold text-red-700">{erro}</p>}
       <p className="mt-3 text-xs text-grafite/50">
         A outra pessoa pode responder publicamente. Avaliações com ofensas ou dados pessoais são removidas.
       </p>
