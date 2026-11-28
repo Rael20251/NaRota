@@ -1,0 +1,26 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { z } from "zod";
+import { falhaInterna, lerCorpo } from "@/lib/api";
+import { enviarAvaliacao, obterPedido } from "@/lib/repo";
+
+const Esquema = z.object({
+  pedidoId: z.string().max(64),
+  papel: z.enum(["profissional", "contratante"]),
+  nota: z.number().int().min(1).max(5),
+  criterios: z.array(z.string().max(40)).max(8).default([]),
+  comentario: z.string().max(1000).default(""),
+});
+
+export async function POST(req: NextRequest) {
+  const c = await lerCorpo(req, Esquema);
+  if (c.erro) return c.erro;
+  try {
+    if (!(await obterPedido(c.dados.pedidoId))) return NextResponse.json({ erro: "Contato não encontrado." }, { status: 404 });
+    // Quem avalia o profissional é o cliente, e vice-versa. O nome de quem avalia não é publicado.
+    const autor = c.dados.papel === "profissional" ? "Cliente pelo NaRota" : "Profissional pelo NaRota";
+    await enviarAvaliacao({ ...c.dados, autor, comentario: c.dados.comentario.trim() });
+    return NextResponse.json({ ok: true }, { status: 201 });
+  } catch (e) {
+    return falhaInterna("avaliacoes", e);
+  }
+}

@@ -1,0 +1,386 @@
+/**
+ * Dados de DEMONSTRAÇÃO. Perfis, vagas e avaliações abaixo são fictícios e
+ * servem para mostrar as telas antes de o Supabase estar ligado.
+ * As funções têm a mesma forma que as consultas reais vão ter.
+ */
+
+export type Categoria = { slug: string; nome: string };
+export type Regiao = { slug: string; nome: string };
+export type Dia = "seg" | "ter" | "qua" | "qui" | "sex" | "sab" | "dom";
+
+export type Avaliacao = {
+  autor: string;
+  nota: number;
+  data: string;
+  comentario: string;
+  criterios: string[];
+};
+
+export type Perfil = {
+  id: string;
+  nome: string;
+  categoria: string;
+  titulo: string;
+  descricao: string;
+  servicos: string[];
+  regioes: string[];
+  dias: Dia[];
+  precoMin?: number;
+  precoMax?: number;
+  unidadePreco: string;
+  verificacao: 0 | 1 | 2 | 3;
+  comparecimento?: { foi: number; total: number };
+  contratadoPorVizinhos: number;
+  whatsapp: string;
+  destaqueAte?: string;
+  avaliacoes: Avaliacao[];
+};
+
+export type Oportunidade = {
+  id: string;
+  contratante: string;
+  categoria: string;
+  regiao: string;
+  titulo: string;
+  descricao: string;
+  quando: string;
+  remuneracao?: number;
+  unidade: string;
+  requisitos?: string;
+  whatsapp: string;
+  destaque?: boolean;
+  publicadaEm: string;
+};
+
+export const categorias: Categoria[] = [
+  { slug: "diarista", nome: "Diarista e limpeza" },
+  { slug: "reparos", nome: "Reparos residenciais" },
+  { slug: "eventos", nome: "Eventos e gastronomia" },
+  { slug: "cuidados", nome: "Cuidados" },
+];
+
+export const regioes: Regiao[] = [
+  { slug: "aguas-claras", nome: "Águas Claras" },
+  { slug: "asa-sul", nome: "Asa Sul" },
+  { slug: "asa-norte", nome: "Asa Norte" },
+  { slug: "taguatinga", nome: "Taguatinga" },
+];
+
+export const dias: { slug: Dia; nome: string; curto: string }[] = [
+  { slug: "seg", nome: "Segunda", curto: "Seg" },
+  { slug: "ter", nome: "Terça", curto: "Ter" },
+  { slug: "qua", nome: "Quarta", curto: "Qua" },
+  { slug: "qui", nome: "Quinta", curto: "Qui" },
+  { slug: "sex", nome: "Sexta", curto: "Sex" },
+  { slug: "sab", nome: "Sábado", curto: "Sáb" },
+  { slug: "dom", nome: "Domingo", curto: "Dom" },
+];
+
+const DEMO_ZAP = "5561900000000"; // número fictício
+
+export const perfis: Perfil[] = [
+  {
+    id: "p1",
+    nome: "Maria S.",
+    categoria: "diarista",
+    titulo: "Diarista · limpeza completa e organização",
+    descricao:
+      "Faço faxina completa, limpeza pós-obra leve e organização de armários. Trabalho com diarista há 9 anos, levo meus panos e luvas.",
+    servicos: ["Faxina completa", "Organização", "Passar roupa"],
+    regioes: ["aguas-claras", "taguatinga"],
+    dias: ["seg", "qua", "sex"],
+    precoMin: 160,
+    precoMax: 200,
+    unidadePreco: "por diária",
+    verificacao: 2,
+    comparecimento: { foi: 23, total: 24 },
+    contratadoPorVizinhos: 5,
+    whatsapp: DEMO_ZAP,
+    destaqueAte: "2026-12-31",
+    avaliacoes: [
+      {
+        autor: "Ana, Águas Claras",
+        nota: 5,
+        data: "2026-11-20",
+        comentario: "Pontual e muito caprichosa. Já chamei de novo.",
+        criterios: ["Pontualidade", "Qualidade", "Organização"],
+      },
+      {
+        autor: "Carlos, Taguatinga",
+        nota: 5,
+        data: "2026-11-02",
+        comentario: "Combinou tudo certinho pelo WhatsApp.",
+        criterios: ["Comunicação", "Profissionalismo"],
+      },
+    ],
+  },
+  {
+    id: "p2",
+    nome: "Joana R.",
+    categoria: "diarista",
+    titulo: "Diarista · casas e apartamentos",
+    descricao: "Limpeza de apartamentos pequenos e médios. Disponível também aos sábados pela manhã.",
+    servicos: ["Faxina completa", "Limpeza de vidros"],
+    regioes: ["asa-sul", "asa-norte"],
+    dias: ["ter", "qui", "sab"],
+    precoMin: 150,
+    precoMax: 180,
+    unidadePreco: "por diária",
+    verificacao: 1,
+    comparecimento: { foi: 11, total: 12 },
+    contratadoPorVizinhos: 2,
+    whatsapp: DEMO_ZAP,
+    avaliacoes: [
+      {
+        autor: "Paula, Asa Sul",
+        nota: 4,
+        data: "2026-11-15",
+        comentario: "Bom serviço, chegou 20 minutos atrasada mas avisou.",
+        criterios: ["Qualidade", "Comunicação"],
+      },
+    ],
+  },
+  {
+    id: "p3",
+    nome: "Seu Antônio",
+    categoria: "reparos",
+    titulo: "Marido de aluguel · elétrica e hidráulica simples",
+    descricao:
+      "Troca de chuveiro, tomadas, torneiras, instalação de prateleiras e cortinas. Levo ferramentas. Orçamento pelo WhatsApp com foto.",
+    servicos: ["Elétrica simples", "Hidráulica simples", "Montagem", "Prateleiras e cortinas"],
+    regioes: ["aguas-claras", "taguatinga", "asa-sul"],
+    dias: ["seg", "ter", "qua", "qui", "sex", "sab"],
+    precoMin: 80,
+    precoMax: 150,
+    unidadePreco: "por visita",
+    verificacao: 2,
+    contratadoPorVizinhos: 8,
+    whatsapp: DEMO_ZAP,
+    avaliacoes: [
+      {
+        autor: "Renata, Águas Claras",
+        nota: 5,
+        data: "2026-11-22",
+        comentario: "Resolveu o chuveiro em 20 minutos e explicou o problema.",
+        criterios: ["Qualidade", "Pontualidade"],
+      },
+      {
+        autor: "Marcos, Asa Sul",
+        nota: 5,
+        data: "2026-10-30",
+        comentario: "Preço justo, deixou tudo limpo.",
+        criterios: ["Profissionalismo", "Organização"],
+      },
+      {
+        autor: "Lúcia, Taguatinga",
+        nota: 4,
+        data: "2026-10-12",
+        comentario: "Bom serviço. Precisou voltar para terminar, sem cobrar a mais.",
+        criterios: ["Comunicação"],
+      },
+    ],
+  },
+  {
+    id: "p4",
+    nome: "Diego M.",
+    categoria: "reparos",
+    titulo: "Montador de móveis e pequenos reparos",
+    descricao: "Monto móveis de loja, guarda-roupas e cozinhas. Pequenos reparos de marcenaria.",
+    servicos: ["Montagem de móveis", "Marcenaria leve"],
+    regioes: ["asa-norte", "asa-sul"],
+    dias: ["sab", "dom"],
+    precoMin: 100,
+    precoMax: 250,
+    unidadePreco: "por serviço",
+    verificacao: 1,
+    contratadoPorVizinhos: 1,
+    whatsapp: DEMO_ZAP,
+    avaliacoes: [],
+  },
+  {
+    id: "p5",
+    nome: "Cláudia F.",
+    categoria: "cuidados",
+    titulo: "Cuidadora de idosos · plantão diurno",
+    descricao: "Acompanhamento de idosos, banho, alimentação e medicação conforme receita. Curso de cuidador concluído.",
+    servicos: ["Acompanhamento", "Higiene", "Medicação com receita"],
+    regioes: ["asa-sul"],
+    dias: ["seg", "ter", "qua", "qui", "sex"],
+    precoMin: 180,
+    precoMax: 220,
+    unidadePreco: "por plantão de 12h",
+    verificacao: 3,
+    comparecimento: { foi: 30, total: 30 },
+    contratadoPorVizinhos: 3,
+    whatsapp: DEMO_ZAP,
+    avaliacoes: [
+      {
+        autor: "Família B., Asa Sul",
+        nota: 5,
+        data: "2026-11-10",
+        comentario: "Atenciosa e muito responsável com os horários dos remédios.",
+        criterios: ["Profissionalismo", "Pontualidade"],
+      },
+    ],
+  },
+  {
+    id: "p6",
+    nome: "Rafael T.",
+    categoria: "eventos",
+    titulo: "Garçom e barman para eventos",
+    descricao: "Garçom com experiência em buffets e festas em casa. Também faço drinks simples.",
+    servicos: ["Garçom", "Barman"],
+    regioes: ["aguas-claras", "asa-norte", "taguatinga"],
+    dias: ["sex", "sab", "dom"],
+    precoMin: 150,
+    precoMax: 200,
+    unidadePreco: "por evento",
+    verificacao: 1,
+    comparecimento: { foi: 15, total: 16 },
+    contratadoPorVizinhos: 0,
+    whatsapp: DEMO_ZAP,
+    avaliacoes: [],
+  },
+];
+
+export const oportunidades: Oportunidade[] = [
+  {
+    id: "o1",
+    contratante: "Buffet Sabor do Cerrado",
+    categoria: "eventos",
+    regiao: "asa-norte",
+    titulo: "Garçom freelancer para casamento",
+    descricao: "Evento para 150 convidados. Precisa de camisa social branca e calça preta.",
+    quando: "Sábado, 05/12 · 18h às 00h",
+    remuneracao: 180,
+    unidade: "pelo evento",
+    requisitos: "Experiência em eventos",
+    whatsapp: DEMO_ZAP,
+    destaque: true,
+    publicadaEm: "2026-11-27",
+  },
+  {
+    id: "o2",
+    contratante: "Condomínio Residencial Ipê",
+    categoria: "diarista",
+    regiao: "aguas-claras",
+    titulo: "Auxiliar de limpeza para áreas comuns",
+    descricao: "Limpeza do salão de festas e academia após eventos de fim de semana.",
+    quando: "Domingos · 8h às 14h",
+    remuneracao: 140,
+    unidade: "por diária",
+    whatsapp: DEMO_ZAP,
+    publicadaEm: "2026-11-26",
+  },
+  {
+    id: "o3",
+    contratante: "Obra particular",
+    categoria: "reparos",
+    regiao: "taguatinga",
+    titulo: "Ajudante de obra",
+    descricao: "Reforma de cozinha. Carregar material e ajudar o pedreiro.",
+    quando: "Seg a sex, 07/12 a 18/12 · 7h às 16h",
+    remuneracao: 120,
+    unidade: "por dia",
+    whatsapp: DEMO_ZAP,
+    publicadaEm: "2026-11-25",
+  },
+  {
+    id: "o4",
+    contratante: "Família na Asa Sul",
+    categoria: "cuidados",
+    regiao: "asa-sul",
+    titulo: "Cuidador(a) de idoso · plantão noturno",
+    descricao: "Senhora de 82 anos, lúcida, precisa de companhia e ajuda para ir ao banheiro à noite.",
+    quando: "3 noites por semana · 19h às 7h",
+    remuneracao: 200,
+    unidade: "por plantão",
+    requisitos: "Certidão de antecedentes",
+    whatsapp: DEMO_ZAP,
+    publicadaEm: "2026-11-24",
+  },
+];
+
+// Consultas --------------------------------------------------------------
+
+export type FiltroPerfis = { categoria?: string; regiao?: string; dia?: string; q?: string };
+
+export function buscarPerfis(f: FiltroPerfis): Perfil[] {
+  const q = f.q?.trim().toLowerCase();
+  const hoje = new Date().toISOString().slice(0, 10);
+  return perfis
+    .filter((p) => !f.categoria || p.categoria === f.categoria)
+    .filter((p) => !f.regiao || p.regioes.includes(f.regiao))
+    .filter((p) => !f.dia || p.dias.includes(f.dia as Dia))
+    .filter(
+      (p) =>
+        !q ||
+        [p.titulo, p.descricao, p.nome, ...p.servicos].some((t) => t.toLowerCase().includes(q)),
+    )
+    .sort((a, b) => {
+      const da = a.destaqueAte && a.destaqueAte >= hoje ? 1 : 0;
+      const db = b.destaqueAte && b.destaqueAte >= hoje ? 1 : 0;
+      if (da !== db) return db - da;
+      return pontuacao(b) - pontuacao(a);
+    });
+}
+
+/** Ordem: verificação + média das avaliações + comparecimento. Destaque pago vem à parte. */
+function pontuacao(p: Perfil) {
+  const media = mediaNotas(p) ?? 3.5;
+  const comp = p.comparecimento ? p.comparecimento.foi / p.comparecimento.total : 0.9;
+  return p.verificacao * 0.5 + media + comp;
+}
+
+export function emDestaque(p: Perfil) {
+  return !!p.destaqueAte && p.destaqueAte >= new Date().toISOString().slice(0, 10);
+}
+
+export function mediaNotas(p: Perfil): number | null {
+  if (!p.avaliacoes.length) return null;
+  return p.avaliacoes.reduce((s, a) => s + a.nota, 0) / p.avaliacoes.length;
+}
+
+export function perfilPorId(id: string) {
+  return perfis.find((p) => p.id === id) ?? null;
+}
+
+export type FiltroOportunidades = { categoria?: string; regiao?: string };
+
+export function buscarOportunidades(f: FiltroOportunidades) {
+  return oportunidades
+    .filter((o) => !f.categoria || o.categoria === f.categoria)
+    .filter((o) => !f.regiao || o.regiao === f.regiao)
+    .sort((a, b) => Number(!!b.destaque) - Number(!!a.destaque) || b.publicadaEm.localeCompare(a.publicadaEm));
+}
+
+export function oportunidadePorId(id: string) {
+  return oportunidades.find((o) => o.id === id) ?? null;
+}
+
+// Formatação -------------------------------------------------------------
+
+export const nomeCategoria = (slug: string) => categorias.find((c) => c.slug === slug)?.nome ?? slug;
+export const nomeRegiao = (slug: string) => regioes.find((r) => r.slug === slug)?.nome ?? slug;
+
+export function reais(v: number) {
+  return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
+}
+
+export function faixaPreco(p: Pick<Perfil, "precoMin" | "precoMax" | "unidadePreco">) {
+  if (p.precoMin == null) return "Preço a combinar";
+  if (p.precoMax == null || p.precoMax === p.precoMin) return `${reais(p.precoMin)} ${p.unidadePreco}`;
+  return `${reais(p.precoMin)} a ${reais(p.precoMax)} ${p.unidadePreco}`;
+}
+
+export function dataCurta(iso: string) {
+  const [a, m, d] = iso.split("-");
+  return `${d}/${m}/${a}`;
+}
+
+export const niveisVerificacao = [
+  { nivel: 0, nome: "Sem verificação", texto: "Ainda não confirmou nenhum dado." },
+  { nivel: 1, nome: "Telefone confirmado", texto: "O número foi confirmado por código no WhatsApp." },
+  { nivel: 2, nome: "Identidade conferida", texto: "Documento com foto e selfie conferidos pela equipe NaRota." },
+  { nivel: 3, nome: "Antecedentes apresentados", texto: "Também apresentou certidão de antecedentes." },
+] as const;
