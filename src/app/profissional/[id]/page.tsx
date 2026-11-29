@@ -13,6 +13,7 @@ import {
   nomeCategoria,
   nomeRegiao,
 } from "@/lib/dados";
+import { pixAtivo } from "@/lib/pagamentos";
 import { obterPerfil } from "@/lib/repo";
 
 type Props = { params: Promise<{ id: string }> };
@@ -98,6 +99,13 @@ export default async function PerfilPage({ params }: Props) {
             <p className="mt-3 text-sm">
               <Link href={`/denunciar?perfil=${p.id}`} className="text-grafite/60 underline underline-offset-4">Denunciar este perfil</Link>
             </p>
+            {pixAtivo() && (
+              <p className="mt-2 text-sm">
+                <Link href={`/destaque/pagar?plano=perfil_30d&perfil=${p.id}`} className="text-grafite/60 underline underline-offset-4">
+                  É o seu perfil? Destacar com Pix
+                </Link>
+              </p>
+            )}
           </Cartao>
         </aside>
 

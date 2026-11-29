@@ -14,6 +14,7 @@ const RASCUNHO = "narota_rascunho_vaga";
 
 export function PublicarVaga({ inicial, sugestao }: { inicial?: { quem: string; zap: string }; sugestao?: SugestaoVaga }) {
   const [enviado, setEnviado] = useState(false);
+  const [vagaId, setVagaId] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState("");
   const [salvoDeVerdade, setSalvoDeVerdade] = useState(false);
@@ -107,6 +108,7 @@ export function PublicarVaga({ inicial, sugestao }: { inicial?: { quem: string; 
       // idem
     }
     setSalvoDeVerdade(r.dados.id !== "demo");
+    setVagaId(r.dados.id !== "demo" ? r.dados.id : "");
     setEnviado(true);
   }
 
@@ -121,7 +123,7 @@ export function PublicarVaga({ inicial, sugestao }: { inicial?: { quem: string; 
             : "Na versão de demonstração ela não é salva. Na versão real, aparece em “Procuro trabalho” depois de uma revisão rápida."}
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
-          <Link href="/destaque#vaga" className={estiloBotao}>Destacar a vaga</Link>
+          <Link href={vagaId ? `/destaque/pagar?plano=vaga&vaga=${vagaId}` : "/destaque#vaga"} className={estiloBotao}>Destacar a vaga</Link>
           <Link href="/buscar" className={estiloBotaoClaro}>Buscar profissionais agora</Link>
         </div>
       </Cartao>

@@ -59,6 +59,7 @@ export function CadastroProfissional({
   const [aceite, setAceite] = useState(false);
   const [publicando, setPublicando] = useState(false);
   const [salvoDeVerdade, setSalvoDeVerdade] = useState(false);
+  const [perfilId, setPerfilId] = useState("");
 
   async function publicar() {
     if (!perfil) return;
@@ -80,6 +81,7 @@ export function CadastroProfissional({
     setPublicando(false);
     if (!r.ok) return setErro(r.erro);
     setSalvoDeVerdade(r.dados.id !== "demo");
+    setPerfilId(r.dados.id !== "demo" ? r.dados.id : "");
     setEtapa("pronto");
   }
 
@@ -375,7 +377,7 @@ export function CadastroProfissional({
             <p className="mt-1 text-sm">{perfil.regioes.map(nomeRegiao).join(", ")}</p>
           </div>
           <div className="mt-6 flex flex-wrap justify-center gap-2">
-            <Link href="/destaque" className={estiloBotao}>Aparecer em destaque</Link>
+            <Link href={perfilId ? `/destaque/pagar?plano=perfil_30d&perfil=${perfilId}` : "/destaque"} className={estiloBotao}>Aparecer em destaque</Link>
             <Link href={inicial ? "/conta" : "/"} className={estiloBotaoClaro}>{inicial ? "Ir para minha conta" : "Ir para o início"}</Link>
           </div>
         </Cartao>

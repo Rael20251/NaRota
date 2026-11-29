@@ -156,6 +156,29 @@ begin
   end;
 end $$;
 
+-- Pagamentos: o destaque só liga uma vez e o segundo empilha depois do primeiro
+do $$
+declare pf uuid; a uuid; b uuid; ra destaques%rowtype; rb destaques%rowtype;
+begin
+  select id into pf from perfis limit 1;
+  insert into destaques (perfil_id, produto, valor_centavos) values (pf, 'perfil_7d', 490) returning id into a;
+  insert into destaques (perfil_id, produto, valor_centavos) values (pf, 'perfil_30d', 1490) returning id into b;
+  if not ativar_destaque(a) then raise exception 'ativar_destaque não ativou o pendente'; end if;
+  if ativar_destaque(a) then raise exception 'ativar_destaque ativou duas vezes'; end if;
+  perform ativar_destaque(b);
+  select * into ra from destaques where id = a;
+  select * into rb from destaques where id = b;
+  if ra.pagamento <> 'pago' or ra.fim - ra.inicio <> interval '7 days' then raise exception 'destaque de 7 dias errado'; end if;
+  if rb.inicio <> ra.fim or rb.fim - rb.inicio <> interval '30 days' then raise exception 'destaque não empilhou'; end if;
+  begin
+    insert into destaques (perfil_id, produto, valor_centavos, provedor, provedor_id) values (pf, 'perfil_7d', 490, 'mercadopago', 'x1');
+    insert into destaques (perfil_id, produto, valor_centavos, provedor, provedor_id) values (pf, 'perfil_7d', 490, 'mercadopago', 'x1');
+    raise exception 'aceitou o mesmo pagamento duas vezes';
+  exception when unique_violation then null;
+  end;
+  delete from destaques where perfil_id = pf;
+end $$;
+
 -- A chave pública (anon) não lê nada direto
 set role anon;
 do $$ begin
@@ -172,6 +195,11 @@ do $$ begin
   begin
     perform 1 from alertas_busca limit 1;
     raise exception 'anon conseguiu ler alertas_busca';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform ativar_destaque(gen_random_uuid());
+    raise exception 'anon conseguiu chamar ativar_destaque';
   exception when insufficient_privilege then null;
   end;
   begin

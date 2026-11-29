@@ -5,6 +5,7 @@ import { Pagina } from "@/components/Pagina";
 import { Cartao, Etiqueta } from "@/components/ui";
 import { dataCurta, nomeCategoria, nomeRegiao, reais } from "@/lib/dados";
 import { nomeTipo } from "@/lib/quando";
+import { pixAtivo } from "@/lib/pagamentos";
 import { obterOportunidade } from "@/lib/repo";
 
 type Props = { params: Promise<{ id: string }> };
@@ -67,6 +68,11 @@ export default async function OportunidadePage({ params }: Props) {
             <Link href={`/denunciar?oportunidade=${o.id}`} className="mt-2 inline-block text-sm text-grafite/60 underline underline-offset-4">
               Denunciar esta vaga
             </Link>
+            {pixAtivo() && !o.destaque && (
+              <Link href={`/destaque/pagar?plano=vaga&vaga=${o.id}`} className="mt-2 block text-sm text-grafite/60 underline underline-offset-4">
+                É a sua vaga? Destacar com Pix
+              </Link>
+            )}
           </Cartao>
         </aside>
       </div>
