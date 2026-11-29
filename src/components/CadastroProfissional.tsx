@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { nomeRegiao } from "@/lib/catalogo";
 import { dias, faixaPreco, type Dia } from "@/lib/dados";
 import { categoriasOrdenadas, descricaoPadrao, filtrarProfissoes, servicosSugeridos, tituloPadrao } from "@/lib/servicos";
@@ -26,6 +26,10 @@ const unidades = ["por diária", "por hora", "por visita", "por serviço", "por 
 /** Anúncio já publicado, para editar (vem de "Minha conta"). */
 export type AnuncioEditavel = Omit<PerfilSugerido, "avisos" | "dias"> & { id: string; tipo: Tipo; dias: string[] };
 
+// Rascunho guardado no aparelho enquanto a pessoa entra na conta (vale 2 dias).
+const CHAVE_RASCUNHO = "narota:rascunho-ofereco";
+const VALIDADE_RASCUNHO = 2 * 24 * 60 * 60 * 1000;
+
 const vazio: PerfilSugerido = {
   categoria: "",
   titulo: "",
@@ -44,12 +48,18 @@ export function CadastroProfissional({
   inicial,
   editar,
   exigirCodigo = false,
+  entrarAntes,
+  retomar = false,
 }: {
   tipoInicial?: Tipo;
   inicial?: { nome: string; zap: string };
   editar?: AnuncioEditavel;
   /** Pede o código do WhatsApp antes de publicar (quando o envio automático está ligado). */
   exigirCodigo?: boolean;
+  /** Sem conta: a pessoa preenche tudo e só entra no fim. Caminho para voltar depois de entrar. */
+  entrarAntes?: string;
+  /** Voltou do login: recupera o rascunho guardado e abre na etapa final. */
+  retomar?: boolean;
 }) {
   const [zapConfirmado, setZapConfirmado] = useState(false);
   const [etapa, setEtapa] = useState<Etapa>(editar || tipoInicial ? "servico" : "tipo");
@@ -73,6 +83,36 @@ export function CadastroProfissional({
   const [publicando, setPublicando] = useState(false);
   const [salvoDeVerdade, setSalvoDeVerdade] = useState(false);
   const [perfilId, setPerfilId] = useState("");
+
+  // Ao voltar do login, recupera o que a pessoa já tinha marcado.
+  useEffect(() => {
+    if (!retomar || editar) return;
+    try {
+      const r = JSON.parse(localStorage.getItem(CHAVE_RASCUNHO) ?? "null");
+      if (!r || typeof r !== "object" || Date.now() - Number(r.em) > VALIDADE_RASCUNHO) return;
+      if (r.tipo === "servicos" || r.tipo === "trabalho") setTipo(r.tipo);
+      const p: PerfilSugerido = { ...vazio, ...r.perfil };
+      setPerfil(p);
+      setSobre(String(r.sobre ?? ""));
+      setACombinar(r.aCombinar !== false);
+      if (r.nome) setNome(String(r.nome));
+      if (r.zap) setZap(String(r.zap));
+      setAceite(r.aceite === true);
+      setEtapa(p.categoria && p.regioes.length ? "contato" : "servico");
+    } catch {
+      // Sem acesso ao armazenamento do navegador: a pessoa preenche de novo.
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  function entrarEPublicar() {
+    try {
+      localStorage.setItem(CHAVE_RASCUNHO, JSON.stringify({ tipo, perfil, sobre, aCombinar, nome, zap, aceite, em: Date.now() }));
+    } catch {
+      // Segue para o login mesmo assim.
+    }
+    window.location.assign(`/entrar?proximo=${encodeURIComponent(entrarAntes ?? "/ofereco")}`);
+  }
 
   const atualizar = (parcial: Partial<PerfilSugerido>) => setPerfil((p) => ({ ...p, ...parcial }));
   const alternar = <T,>(lista: T[], item: T) => (lista.includes(item) ? lista.filter((x) => x !== item) : [...lista, item]);
@@ -118,6 +158,11 @@ export function CadastroProfissional({
     });
     setPublicando(false);
     if (!r.ok) return setErro(r.erro);
+    try {
+      localStorage.removeItem(CHAVE_RASCUNHO);
+    } catch {
+      // nada a limpar
+    }
     setSalvoDeVerdade(r.dados.id !== "demo");
     setPerfilId(r.dados.id !== "demo" ? r.dados.id : "");
     setEtapa("pronto");
@@ -345,7 +390,7 @@ export function CadastroProfissional({
               className={`${estiloCampo} mt-1`}
             />
           </label>
-          {exigirCodigo && <ConfirmarTelefone telefone={zap} confirmado={zapConfirmado} onConfirmado={setZapConfirmado} />}
+          {exigirCodigo && !entrarAntes && <ConfirmarTelefone telefone={zap} confirmado={zapConfirmado} onConfirmado={setZapConfirmado} />}
           <label className="mt-4 block text-sm font-semibold">
             Quer contar algo sobre você? <span className="font-normal text-grafite/50">(opcional)</span>
             <textarea
@@ -375,10 +420,22 @@ export function CadastroProfissional({
           </label>
           <div className="mt-6 flex flex-wrap gap-2">
             <button type="button" onClick={() => setEtapa("onde")} className={estiloBotaoClaro}>Voltar</button>
-            <button type="button" onClick={publicar} disabled={nome.trim().length < 2 || !zapValido || !aceite || publicando || (exigirCodigo && !zapConfirmado)} className={estiloBotao}>
-              {publicando ? "Salvando…" : editar ? "Salvar alterações" : "Publicar meu perfil"}
-            </button>
+            {entrarAntes ? (
+              <button type="button" onClick={entrarEPublicar} disabled={nome.trim().length < 2 || !zapValido || !aceite} className={estiloBotao}>
+                Entrar e publicar
+              </button>
+            ) : (
+              <button type="button" onClick={publicar} disabled={nome.trim().length < 2 || !zapValido || !aceite || publicando || (exigirCodigo && !zapConfirmado)} className={estiloBotao}>
+                {publicando ? "Salvando…" : editar ? "Salvar alterações" : "Publicar meu perfil"}
+              </button>
+            )}
           </div>
+          {entrarAntes && (
+            <p className="mt-3 rounded-xl bg-limao/30 p-3 text-sm">
+              Falta só entrar, sem senha: com o Google ou com um código no seu e-mail. Tudo o que você marcou fica guardado, e depois é só tocar em
+              Publicar.
+            </p>
+          )}
           {erro && <p role="alert" className="mt-3 text-sm font-semibold text-red-700">{erro}</p>}
           <p className="mt-4 text-xs text-grafite/50">
             {exigirCodigo
