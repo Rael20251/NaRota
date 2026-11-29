@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { enviar } from "@/lib/enviar";
+import { guardarContato } from "@/lib/meus";
 
 /**
  * Registra o pedido de contato antes de abrir o WhatsApp.
@@ -14,6 +15,7 @@ export function BotaoWhatsApp({
   mensagem,
   rotulo = "Chamar no WhatsApp",
   lembrete = false,
+  titulo,
 }: {
   perfilId?: string;
   oportunidadeId?: string;
@@ -22,6 +24,8 @@ export function BotaoWhatsApp({
   rotulo?: string;
   /** Oferece receber o "Fechou?" pelo WhatsApp (só quando o envio automático está ligado). */
   lembrete?: boolean;
+  /** Nome que aparece em "Meus profissionais" (ex.: "Maria S. · Diarista"). */
+  titulo?: string;
 }) {
   const [enviando, setEnviando] = useState(false);
   const [pedido, setPedido] = useState<string | null>(null);
@@ -36,7 +40,10 @@ export function BotaoWhatsApp({
         body: JSON.stringify({ perfilId, oportunidadeId }),
       });
       const dados = (await r.json()) as { id?: string };
-      if (dados.id) setPedido(dados.id);
+      if (dados.id) {
+        setPedido(dados.id);
+        guardarContato({ pedidoId: dados.id, perfilId, oportunidadeId, titulo: titulo ?? rotulo, em: new Date().toISOString() });
+      }
     } catch {
       // Sem registro o contato ainda acontece; só não haverá a pergunta "Fechou?".
     }
@@ -113,7 +120,7 @@ function Lembrete({ pedido }: { pedido: string }) {
       </div>
       <label className="mt-2 flex items-start gap-2 text-xs text-grafite/70">
         <input type="checkbox" checked={aceite} onChange={(e) => setAceite(e.target.checked)} className="mt-0.5" />
-        Aceito receber do NaRota uma mensagem sobre este contato. O número não aparece para ninguém.
+        Aceito receber do NaRota mensagens sobre este contato (se fechou, lembrete do dia). O número não aparece para ninguém.
       </label>
       {erro && <p role="alert" className="mt-2 font-semibold text-red-700">{erro}</p>}
     </form>

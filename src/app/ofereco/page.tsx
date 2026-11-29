@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { CadastroProfissional } from "@/components/CadastroProfissional";
 import { Pagina } from "@/components/Pagina";
 import { LimiteGratis } from "@/components/PrecisaEntrar";
@@ -15,6 +16,9 @@ export default async function Ofereco({ searchParams }: { searchParams: Promise<
   const moldura = (filho: React.ReactNode, titulo = "Divulgue seu trabalho de graça") => (
     <Pagina titulo={titulo} sub="Toque na sua profissão, marque o que faz e onde atende. Leva uns 2 minutos.">
       {filho}
+      <p className="mt-6 text-center text-sm text-grafite/60">
+        Quer receber mais chamadas? Veja as <Link href="/dicas" className="font-semibold underline underline-offset-4">dicas para montar um bom anúncio</Link>.
+      </p>
     </Pagina>
   );
 

@@ -141,10 +141,38 @@ Com isso ligado, quem publica confirma o número por código (e ganha o selo "Te
      > Olá! Há alguns dias {{1}} pelo NaRota. O serviço fechou? Conte em 1 toque. Se fechou, você pode avaliar.
 
      Exemplo para {{1}}: "um cliente te chamou pelo seu anúncio de eletricista". Botão **Visitar site**, URL dinâmica: `https://SEU-SITE/f/{{1}}` (exemplo: `https://SEU-SITE/f/abc123`).
-6. Na Vercel, coloque também `CRON_SECRET` (qualquer frase longa). A Vercel chama `/api/cron/fechou` todo dia às 10h de Brasília (arquivo `vercel.json`).
+6. Na Vercel, coloque também `CRON_SECRET` (qualquer frase longa). A Vercel chama `/api/cron/diario` todo dia às 10h de Brasília (arquivo `vercel.json`): ela manda o "Fechou?" e os lembretes da seção 9.
 7. Redeploy. A partir daí, publicar pede o código, e o "Fechou?" sai 2 dias depois de cada contato.
 
 Se mudar o domínio (narota.com.br), edite a URL do botão do modelo `narota_fechou`.
+
+## 9. Avisos e lembretes (e-mail e WhatsApp)
+
+O site avisa as pessoas sozinho: anúncio aprovado, pedido de orçamento recebido, vaga nova na área do profissional, lembrete da véspera do serviço com "vou / não vou", "o profissional compareceu?", segundo lembrete para avaliar, destaque acabando, anúncio parado há 30 dias e um resumo toda segunda. Cada aviso sai uma vez só, e a pessoa pode desligar em **Minha conta > Avisos**.
+
+Os avisos saem por **e-mail** e/ou **WhatsApp**. Sem nenhum dos dois configurado, nada é enviado.
+
+**E-mail agora, com o Gmail** (até uns 500 por dia). Use a mesma senha de app do Gmail que está no Supabase. Na Vercel:
+
+| Variável | Valor |
+|---|---|
+| `SMTP_HOST` | `smtp.gmail.com` |
+| `SMTP_PORTA` | `465` |
+| `SMTP_USUARIO` | o seu Gmail |
+| `SMTP_SENHA` | a senha de app (16 letras) |
+| `SMTP_REMETENTE` | `NaRota <seu-gmail@gmail.com>` |
+
+Isso também liga os **alertas de busca**. Quando tiver o domínio, troque pelo Resend (`RESEND_API_KEY` + `AVISO_REMETENTE` com @narota.com.br) e apague as `SMTP_*`.
+
+**WhatsApp** (depois da seção 8): crie mais um modelo e coloque o nome dele em `WHATSAPP_MODELO_AVISO`.
+- Nome `narota_aviso`, categoria **Utilidade**, Português (BR). Texto: `Aviso do NaRota: {{1}}` (exemplo: "Seu anúncio foi aprovado e já aparece na busca.").
+- Botão **Visitar site**, URL dinâmica: `https://SEU-SITE/{{1}}` (exemplo: `https://SEU-SITE/conta`).
+
+Depois, Redeploy.
+
+## 10. Fotos dos trabalhos
+
+A migração `20261201000000_ideias_concorrentes.sql` cria o espaço `fotos` no **Storage** do Supabase (público, até 1 MB por foto, só JPG e WebP). O celular reduz a foto antes de enviar. Cada foto entra na fila do `/admin` como "Foto nova" e só aparece no perfil depois de aprovada. Se o espaço não aparecer em **Storage**, crie um bucket público chamado `fotos`.
 
 ## Como funciona a moderação
 
@@ -152,6 +180,7 @@ Se mudar o domínio (narota.com.br), edite a URL do botão do modelo `narota_fec
 - Com o WhatsApp automático ligado (seção 8), só publica quem confirmou o número por código; na fila aparece "verificação nível 1". Sem ele, mande uma mensagem no WhatsApp para o número cadastrado antes de aprovar.
 - Avaliações também passam pela fila. Elas só ficam visíveis quando as duas partes avaliaram, ou depois de 14 dias.
 - Em denúncias, "Ocultar anúncio" tira o perfil ou a vaga do ar; "Arquivar" só encerra a denúncia.
+- **Fotos** dos trabalhos chegam na fila com a imagem. Aprovar mostra no perfil; recusar esconde.
 - Pedidos de **motorista parceiro** chegam na fila. Ao aprovar, o código passa a contar os acessos do QR e a pessoa vê o painel em "Minha conta".
 
 ## O que ainda não está ligado

@@ -7,6 +7,8 @@ import * as pedidosDemo from "./pedidos";
 import { erroDoBanco } from "./erros";
 import type { Agenda } from "./quando";
 import { categoriasDoTexto } from "./catalogo";
+import type { DadosMetas } from "./metas";
+import { urlFoto } from "./fotos";
 
 /**
  * Acesso aos dados do site.
@@ -47,6 +49,11 @@ type LinhaPerfil = {
   contratado_por_vizinhos: number;
   nota_media: number | null;
   num_avaliacoes: number;
+  pausado?: boolean;
+  fotos?: string[];
+  compareceu_vezes?: number;
+  comparecimento_total?: number;
+  responde_rapido?: number;
 };
 
 type LinhaAvaliacao = {
@@ -78,6 +85,10 @@ export function linhaParaPerfil(l: LinhaPerfil, avaliacoes: Avaliacao[] = []): P
     contratadoPorVizinhos: Number(l.contratado_por_vizinhos ?? 0),
     whatsapp: l.whatsapp,
     destaqueAte: l.destaque_ate?.slice(0, 10),
+    pausado: !!l.pausado,
+    fotos: (l.fotos ?? []).map(urlFoto),
+    respondeRapido: Number(l.responde_rapido ?? 0),
+    comparecimento: Number(l.comparecimento_total ?? 0) > 0 ? { foi: Number(l.compareceu_vezes ?? 0), total: Number(l.comparecimento_total) } : undefined,
     // Na listagem, a média vem pronta da visão; repetimos a nota para os cartões calcularem igual.
     avaliacoes: avaliacoes.length
       ? avaliacoes
@@ -183,6 +194,8 @@ export async function listarPerfis(f: FiltroPerfis): Promise<Perfil[]> {
       const da = a.destaqueAte && a.destaqueAte >= hoje ? 1 : 0;
       const dbb = b.destaqueAte && b.destaqueAte >= hoje ? 1 : 0;
       if (da !== dbb) return dbb - da;
+      // Anúncio em pausa continua aparecendo, mas depois dos disponíveis.
+      if (!!a.pausado !== !!b.pausado) return a.pausado ? 1 : -1;
       return pontuacao(b) - pontuacao(a);
     });
 }
@@ -209,6 +222,14 @@ export const obterPerfil = cache(async (id: string): Promise<Perfil | null> => {
   falhou("avaliacoes", av.error);
   return linhaParaPerfil(data as LinhaPerfil, (av.data as LinhaAvaliacao[]).map(linhaParaAvaliacao));
 });
+
+/** Soma uma visita ao perfil (para o "Meu desempenho"). Falhas são ignoradas. */
+export async function registrarVisitaPerfil(id: string) {
+  const s = db();
+  if (!s || !/^[0-9a-f-]{36}$/i.test(id)) return;
+  const { error } = await s.rpc("registrar_visita_perfil", { p_perfil: id });
+  if (error) console.error("[visita]", error.message);
+}
 
 export async function listarOportunidades(f: FiltroOportunidades): Promise<Oportunidade[]> {
   const s = db();
@@ -243,22 +264,26 @@ export type Papel = "contratante" | "profissional";
  */
 export type ResumoPedido = { id: string; nomeProfissional: string | null; tituloVaga: string | null; papel: Papel; lado: "dono" | "clicou"; token: string | null };
 
-export async function criarPedido(d: { perfilId?: string; oportunidadeId?: string; motorista?: string }) {
+export async function criarPedido(d: { perfilId?: string; oportunidadeId?: string; motorista?: string; usuarioId?: string | null }) {
   const s = db();
   if (!s) {
     const ok = (d.perfilId && demo.perfilPorId(d.perfilId)) || (d.oportunidadeId && demo.oportunidadePorId(d.oportunidadeId));
     return ok ? pedidosDemo.criarPedido(d) : null;
   }
-  const alvoValido = async () => {
-    if (d.perfilId) return !!(await obterPerfil(d.perfilId));
-    if (d.oportunidadeId) return !!(await obterOportunidade(d.oportunidadeId));
-    return false;
-  };
-  if (!(await alvoValido())) return null;
+  const perfil = d.perfilId ? await obterPerfil(d.perfilId) : null;
+  const vaga = !perfil && d.oportunidadeId ? await obterOportunidade(d.oportunidadeId) : null;
+  if (!perfil && !vaga) return null;
   const motorista = d.motorista ? (await s.from("motoristas").select("id").eq("codigo", d.motorista).maybeSingle()).data : null;
   const { data, error } = await s
     .from("pedidos_contato")
-    .insert({ perfil_id: d.perfilId ?? null, oportunidade_id: d.oportunidadeId ?? null, motorista_id: motorista?.id ?? null })
+    .insert({
+      perfil_id: perfil ? d.perfilId : null,
+      oportunidade_id: vaga ? d.oportunidadeId : null,
+      motorista_id: motorista?.id ?? null,
+      usuario_id: d.usuarioId ?? null,
+      // Diária com data marcada: o dia do serviço já fica registrado para a confirmação da véspera.
+      data_servico: vaga?.dataInicio && !vaga.dataFlexivel ? vaga.dataInicio : null,
+    })
     .select("id, perguntar_em")
     .single();
   falhou("criarPedido", error);
@@ -564,18 +589,20 @@ export async function metricasMotorista(codigo: string): Promise<SemanaMotorista
 
 // Moderação -------------------------------------------------------------------
 
-export type ItemModeracao = { id: string; tipo: "perfil" | "vaga" | "avaliacao" | "denuncia" | "motorista"; titulo: string; detalhe: string };
+export type ItemModeracao = { id: string; tipo: "perfil" | "vaga" | "avaliacao" | "denuncia" | "motorista" | "foto"; titulo: string; detalhe: string; imagem?: string };
 
 export async function filaModeracao(): Promise<ItemModeracao[] | null> {
   const s = db();
   if (!s) return null;
-  const [p, o, a, d, m] = await Promise.all([
+  const [p, o, a, d, m, f] = await Promise.all([
     s.from("vw_perfis").select("id, nome, titulo, regioes, nivel_verificacao").eq("status", "em_revisao").limit(100),
     s.from("vw_oportunidades").select("id, contratante_nome, titulo, regiao").eq("status", "em_revisao").limit(100),
     s.from("avaliacoes").select("id, papel, nota, comentario, criterios").eq("moderacao", "pendente").limit(100),
     s.from("denuncias").select("id, alvo_tipo, alvo_id, motivo, detalhe").eq("resolvida", false).limit(100),
     s.from("motoristas").select("id, codigo, nome, telefone, aplicativo, carro").eq("status", "pendente").limit(100),
+    s.from("perfil_fotos").select("id, caminho, perfis(titulo, usuarios(nome_publico))").eq("status", "pendente").order("criado_em").limit(100),
   ]);
+  falhou("fila fotos", f.error);
   falhou("fila motoristas", m.error);
   falhou("fila avaliacoes", a.error);
   falhou("fila perfis", p.error);
@@ -612,6 +639,16 @@ export async function filaModeracao(): Promise<ItemModeracao[] | null> {
       titulo: `Motorista parceiro: ${x.nome} (${x.codigo})`,
       detalhe: [x.aplicativo, x.carro, x.telefone ? `WhatsApp ${x.telefone}` : "sem WhatsApp"].filter(Boolean).join(" · "),
     })),
+    ...(f.data ?? []).map((x) => {
+      const pf = x.perfis as unknown as { titulo: string; usuarios: { nome_publico: string } | null } | null;
+      return {
+        id: x.id as string,
+        tipo: "foto" as const,
+        titulo: `Foto de ${pf?.usuarios?.nome_publico ?? "profissional"}`,
+        detalhe: pf?.titulo ?? "",
+        imagem: urlFoto(x.caminho as string),
+      };
+    }),
   ];
 }
 
@@ -627,7 +664,9 @@ export async function moderar(tipo: ItemModeracao["tipo"], id: string, aprovar: 
           ? await s.from("avaliacoes").update({ moderacao: aprovar ? "publicada" : "oculta" }).eq("id", id)
           : tipo === "motorista"
             ? await s.from("motoristas").update({ status: aprovar ? "ativo" : "recusado", ativo: aprovar }).eq("id", id)
-            : await resolverDenuncia(s, id, aprovar);
+            : tipo === "foto"
+              ? await s.from("perfil_fotos").update({ status: aprovar ? "aprovada" : "recusada" }).eq("id", id)
+              : await resolverDenuncia(s, id, aprovar);
   falhou("moderar", r.error);
   return true;
 }
@@ -657,4 +696,27 @@ export async function resumoAdmin(): Promise<ResumoAdmin | null> {
   ]);
   falhou("resumo", p.error ?? o.error ?? c.error);
   return { perfis: p.count ?? 0, vagas: o.count ?? 0, contatosSemana: c.count ?? 0 };
+}
+
+// Metas do piloto -------------------------------------------------------------
+
+/** Números do piloto para o painel do /admin. Sem banco, devolve null. */
+export async function dadosMetasPiloto(): Promise<DadosMetas | null> {
+  const s = db();
+  if (!s) return null;
+  const [p, q, c, f, d] = await Promise.all([
+    s.from("vw_perfis").select("categoria, regioes").eq("status", "publicado").limit(5000),
+    s.from("acessos_qr").select("id", { count: "exact", head: true }),
+    s.from("pedidos_contato").select("id", { count: "exact", head: true }),
+    s.from("pedidos_contato").select("id", { count: "exact", head: true }).eq("estado_contratante", "fechou").eq("estado_profissional", "fechou"),
+    s.from("destaques").select("id", { count: "exact", head: true }).eq("pagamento", "pago"),
+  ]);
+  falhou("metas", p.error ?? q.error ?? c.error ?? f.error ?? d.error);
+  return {
+    perfis: (p.data ?? []).map((x) => ({ categoria: x.categoria as string, regioes: (x.regioes as string[]) ?? [] })),
+    acessosQr: q.count ?? 0,
+    contatos: c.count ?? 0,
+    contratacoes: f.count ?? 0,
+    pagos: d.count ?? 0,
+  };
 }

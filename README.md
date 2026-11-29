@@ -13,6 +13,7 @@ Plataforma local que conecta quem oferece serviços, quem procura diárias e fre
 ## Documentos
 
 - [Como colocar no ar](docs/COLOCAR_NO_AR.md): Supabase, Vercel, chaves e domínio, passo a passo.
+- [Convites e guia do perfil](docs/CONVITES.md): mensagens prontas para recrutar profissionais.
 - [Cronograma e ordem de execução](ROADMAP.md): 11 semanas, de 30/11/2026 a 14/02/2027.
 - [Proposta de produto v2](docs/NaRota_Proposta_v2.pdf)
 - [Logos (conceitos)](brand/)

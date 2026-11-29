@@ -37,6 +37,7 @@ export async function Pagina({
                 </Link>
               ))}
               <Link href="/buscar" className="hover:text-limao sm:hidden">Buscar</Link>
+              <Link href="/meus" aria-label="Meus profissionais" title="Meus profissionais" className="hover:text-limao">♡</Link>
               <Link href={logado ? "/conta" : "/entrar"} className="rounded-full bg-white/10 px-3 py-1.5 hover:bg-white/20">
                 {logado ? "Minha conta" : "Entrar"}
               </Link>
@@ -76,6 +77,7 @@ export function Rodape() {
           <Link href="/destaque" className="hover:text-grafite">Destaque</Link>
           <Link href="/motorista" className="hover:text-grafite">Motorista parceiro</Link>
           <Link href="/ajuda" className="hover:text-grafite">Ajuda e contato</Link>
+          <Link href="/seguranca" className="hover:text-grafite">Segurança</Link>
           <Link href="/termos" className="hover:text-grafite">Termos</Link>
           <Link href="/privacidade" className="hover:text-grafite">Privacidade</Link>
         </nav>

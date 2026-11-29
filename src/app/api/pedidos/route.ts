@@ -3,6 +3,8 @@ import { z } from "zod";
 import { COOKIE_ORIGEM } from "@/middleware";
 import { chaveIp, dentroDoLimite } from "@/lib/antispam";
 import { falhaInterna, lerCorpo } from "@/lib/api";
+import { sessaoAtual } from "@/lib/auth";
+import { contaDaSessao } from "@/lib/contas";
 import { criarPedido } from "@/lib/repo";
 
 const Esquema = z
@@ -15,7 +17,10 @@ export async function POST(req: NextRequest) {
   if (c.erro) return c.erro;
   if (!(await dentroDoLimite(`pedidos:${chaveIp(req)}`, 40, 60))) return NextResponse.json({ erro: "Muitos contatos seguidos. Espere um pouco." }, { status: 429 });
   try {
-    const pedido = await criarPedido({ ...c.dados, motorista: req.cookies.get(COOKIE_ORIGEM)?.value });
+    // Logado: o contato entra no histórico da conta ("Quem eu chamei").
+    const sessao = await sessaoAtual();
+    const conta = sessao ? await contaDaSessao(sessao).catch(() => null) : null;
+    const pedido = await criarPedido({ ...c.dados, motorista: req.cookies.get(COOKIE_ORIGEM)?.value, usuarioId: conta?.id });
     if (!pedido) return NextResponse.json({ erro: "Perfil ou oportunidade não encontrado." }, { status: 404 });
     return NextResponse.json({ id: pedido.id, perguntarEm: pedido.perguntarEm }, { status: 201 });
   } catch (e) {

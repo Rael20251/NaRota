@@ -1,0 +1,108 @@
+"use client";
+
+import Link from "next/link";
+import { useRef, useState } from "react";
+import { enviar } from "@/lib/enviar";
+import { guardarContato } from "@/lib/meus";
+import { nomeCategoria } from "@/lib/catalogo";
+import { OpcoesCategoria, OpcoesRegiao } from "./OpcoesCatalogo";
+import { CampoIsca, Cartao, estiloBotao, estiloBotaoClaro, estiloCampo } from "./ui";
+
+type Escolhido = { perfilId: string; nome: string; pedidoId: string | null };
+
+/** Formulário "Pedir orçamento para vários". */
+export function PedirOrcamento({ categoriaInicial = "", regiaoInicial = "" }: { categoriaInicial?: string; regiaoInicial?: string }) {
+  const [f, setF] = useState({ categoria: categoriaInicial, regiao: regiaoInicial, descricao: "", quando: "", nome: "", telefone: "" });
+  const [aceite, setAceite] = useState(false);
+  const [enviando, setEnviando] = useState(false);
+  const [erro, setErro] = useState("");
+  const [escolhidos, setEscolhidos] = useState<Escolhido[] | null>(null);
+  const isca = useRef<HTMLInputElement>(null);
+  const muda = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
+
+  async function mandar(e: React.FormEvent) {
+    e.preventDefault();
+    setEnviando(true);
+    setErro("");
+    const r = await enviar<{ escolhidos: Escolhido[] }>("/api/orcamentos", { ...f, aceite, site: isca.current?.value });
+    setEnviando(false);
+    if (!r.ok) return setErro(r.erro);
+    for (const p of r.dados.escolhidos)
+      if (p.pedidoId) guardarContato({ pedidoId: p.pedidoId, perfilId: p.perfilId, titulo: `${p.nome} · ${nomeCategoria(f.categoria)}`, em: new Date().toISOString() });
+    setEscolhidos(r.dados.escolhidos);
+  }
+
+  if (escolhidos)
+    return (
+      <Cartao className="mx-auto max-w-lg text-center">
+        {escolhidos.length ? (
+          <>
+            <p className="text-4xl" aria-hidden="true">📨</p>
+            <h2 className="mt-2 text-2xl font-extrabold">Pedido enviado para {escolhidos.length} {escolhidos.length === 1 ? "profissional" : "profissionais"}</h2>
+            <p className="mt-2 text-sm text-grafite/60">Eles vão te chamar no WhatsApp. Compare e escolha com calma.</p>
+            <ul className="mt-4 space-y-2 text-left">
+              {escolhidos.map((p) => (
+                <li key={p.perfilId} className="flex items-center justify-between gap-3 rounded-xl bg-black/5 px-4 py-3">
+                  <span className="font-semibold">{p.nome}</span>
+                  <Link href={`/profissional/${p.perfilId}`} className="text-sm underline">Ver perfil</Link>
+                </li>
+              ))}
+            </ul>
+            <Link href="/meus" className={`${estiloBotaoClaro} mt-5`}>Acompanhar em Meus profissionais</Link>
+          </>
+        ) : (
+          <>
+            <h2 className="text-2xl font-extrabold">Ainda não temos profissionais para esse pedido</h2>
+            <p className="mt-2 text-sm text-grafite/60">Tente outra cidade perto de você, ou crie um alerta na busca para saber quando aparecer alguém.</p>
+            <Link href={`/buscar?categoria=${f.categoria}`} className={`${estiloBotao} mt-5`}>Ir para a busca</Link>
+          </>
+        )}
+      </Cartao>
+    );
+
+  return (
+    <Cartao className="mx-auto max-w-lg">
+      <form onSubmit={mandar} className="relative space-y-4">
+        <CampoIsca ref={isca} />
+        <div>
+          <label htmlFor="o-cat" className="font-semibold">Que serviço você precisa?</label>
+          <select id="o-cat" required value={f.categoria} onChange={muda("categoria")} className={`${estiloCampo} mt-1`}>
+            <option value="">Escolha</option>
+            <OpcoesCategoria />
+          </select>
+        </div>
+        <div>
+          <label htmlFor="o-reg" className="font-semibold">Onde?</label>
+          <select id="o-reg" required value={f.regiao} onChange={muda("regiao")} className={`${estiloCampo} mt-1`}>
+            <option value="">Escolha a cidade ou bairro</option>
+            <OpcoesRegiao />
+          </select>
+        </div>
+        <div>
+          <label htmlFor="o-desc" className="font-semibold">Conte o que precisa</label>
+          <textarea id="o-desc" required minLength={10} maxLength={800} rows={4} value={f.descricao} onChange={muda("descricao")} placeholder="Ex.: faxina completa num apartamento de 2 quartos, com janelas." className={`${estiloCampo} mt-1`} />
+        </div>
+        <div>
+          <label htmlFor="o-quando" className="font-semibold">Para quando? (opcional)</label>
+          <input id="o-quando" maxLength={80} value={f.quando} onChange={muda("quando")} placeholder="Ex.: sábado de manhã" className={`${estiloCampo} mt-1`} />
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="o-nome" className="font-semibold">Seu nome</label>
+            <input id="o-nome" required minLength={2} maxLength={60} autoComplete="given-name" value={f.nome} onChange={muda("nome")} className={`${estiloCampo} mt-1`} />
+          </div>
+          <div>
+            <label htmlFor="o-tel" className="font-semibold">Seu WhatsApp</label>
+            <input id="o-tel" required inputMode="tel" autoComplete="tel" placeholder="(61) 99999-0000" value={f.telefone} onChange={muda("telefone")} className={`${estiloCampo} mt-1`} />
+          </div>
+        </div>
+        <label className="flex items-start gap-2 text-sm text-grafite/70">
+          <input type="checkbox" checked={aceite} onChange={(e) => setAceite(e.target.checked)} className="mt-1" />
+          Aceito que meu nome, meu WhatsApp e este pedido sejam enviados para até 3 profissionais da região, que vão me chamar. O NaRota não cobra nada.
+        </label>
+        {erro && <p role="alert" className="font-semibold text-red-700">{erro}</p>}
+        <button disabled={!aceite || enviando} className={`${estiloBotao} w-full disabled:opacity-50`}>{enviando ? "Enviando…" : "Pedir orçamentos"}</button>
+      </form>
+    </Cartao>
+  );
+}

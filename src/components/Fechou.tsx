@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { enviar } from "@/lib/enviar";
+import { DiaServico } from "./DiaServico";
 import { Cartao, estiloBotao, estiloBotaoClaro } from "./ui";
 
 export function Fechou({ id, nome, papel, token }: { id: string; nome: string; papel: "contratante" | "profissional"; token?: string | null }) {
@@ -43,6 +44,9 @@ export function Fechou({ id, nome, papel, token }: { id: string; nome: string; p
           <p className="text-4xl" aria-hidden="true">🤝</p>
           <h2 className="mt-2 text-2xl font-extrabold">Que bom!</h2>
           <p className="mt-2 text-sm text-grafite/60">Depois do serviço, conte como foi. Isso ajuda os vizinhos a escolher.</p>
+          <div className="mt-5">
+            <DiaServico id={id} token={token} />
+          </div>
           <div className="mt-6 grid gap-2">
             <Link href={`/avaliar/${id}${token ? `?t=${token}` : ""}`} className={estiloBotao}>
               Avaliar agora
