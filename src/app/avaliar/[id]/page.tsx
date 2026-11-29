@@ -1,7 +1,7 @@
 import { Avaliar } from "@/components/Avaliar";
 import { Pagina } from "@/components/Pagina";
 import { notFound } from "next/navigation";
-import { obterPedido } from "@/lib/repo";
+import { obterPedido, papelAvaliado } from "@/lib/repo";
 
 export const metadata = { title: "Avaliar · NaRota" };
 
@@ -10,15 +10,15 @@ export default async function AvaliarPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ papel?: string }>;
+  searchParams: Promise<{ t?: string }>;
 }) {
   const { id } = await params;
-  const { papel } = await searchParams;
-  const pedido = await obterPedido(id);
+  const { t } = await searchParams;
+  const pedido = await obterPedido(id, t);
   if (!pedido) notFound();
   return (
     <Pagina>
-      <Avaliar papel={papel === "contratante" ? "contratante" : "profissional"} id={id} nome={pedido.nomeProfissional ?? pedido.tituloVaga ?? "o profissional"} />
+      <Avaliar papel={papelAvaliado(pedido)} id={id} token={pedido.token} nome={pedido.nomeProfissional ?? pedido.tituloVaga ?? "o profissional"} />
     </Pagina>
   );
 }

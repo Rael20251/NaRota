@@ -9,6 +9,7 @@ import { salvarConta } from "@/lib/contas";
 import { categorias, nomeRegiao, regioes } from "@/lib/dados";
 import { descreverQuando, hojeEmBrasilia, somarDias } from "@/lib/quando";
 import { normalizarTelefone, publicarVaga } from "@/lib/repo";
+import { telefoneConfirmado, whatsappAtivo } from "@/lib/whatsapp";
 
 const data = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().default(null);
 const hora = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).nullable().default(null);
@@ -56,6 +57,9 @@ export async function POST(req: NextRequest) {
   if (caiuNaIsca(c.dados)) return NextResponse.json({ id: "demo" }, { status: 201 });
   const telefone = normalizarTelefone(c.dados.telefone);
   if (!telefone) return NextResponse.json({ erro: "Confira o número do WhatsApp com DDD." }, { status: 400 });
+  if (whatsappAtivo() && !(await telefoneConfirmado(telefone))) {
+    return NextResponse.json({ erro: "Confirme seu WhatsApp com o código antes de publicar." }, { status: 403 });
+  }
   const { aceite: _aceite, site: _site, dataInicio, dataFim, horaInicio, horaFim, dataFlexivel, horarioACombinar, detalheHorario, ...resto } = c.dados;
   const agenda = { dataInicio, dataFim, horaInicio, horaFim, dataFlexivel, horarioACombinar, detalhe: detalheHorario };
   const quando = descreverQuando(agenda);

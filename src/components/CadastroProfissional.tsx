@@ -8,6 +8,7 @@ import { EscolherRegioes } from "./EscolherRegioes";
 import { OpcoesCategoria } from "./OpcoesCatalogo";
 import { enviar } from "@/lib/enviar";
 import type { PerfilSugerido } from "@/lib/estruturar";
+import { ConfirmarTelefone } from "./ConfirmarTelefone";
 import { CampoIsca, Cartao, estiloBotao, estiloBotaoClaro, estiloBotaoEscuro, estiloCampo } from "./ui";
 
 type Etapa = "tipo" | "contar" | "revisar" | "contato" | "pronto";
@@ -39,11 +40,15 @@ export function CadastroProfissional({
   tipoInicial,
   inicial,
   editar,
+  exigirCodigo = false,
 }: {
   tipoInicial?: Tipo;
   inicial?: { nome: string; zap: string };
   editar?: AnuncioEditavel;
+  /** Pede o código do WhatsApp antes de publicar (quando o envio automático está ligado). */
+  exigirCodigo?: boolean;
 }) {
+  const [zapConfirmado, setZapConfirmado] = useState(false);
   const [etapa, setEtapa] = useState<Etapa>(editar ? "revisar" : tipoInicial ? "contar" : "tipo");
   const [tipo, setTipo] = useState<Tipo>(editar?.tipo ?? tipoInicial ?? "servicos");
   const isca = useRef<HTMLInputElement>(null);
@@ -341,6 +346,7 @@ export function CadastroProfissional({
               className={`${estiloCampo} mt-1`}
             />
           </label>
+          {exigirCodigo && <ConfirmarTelefone telefone={zap} confirmado={zapConfirmado} onConfirmado={setZapConfirmado} />}
           <label className="mt-4 flex items-start gap-3 text-sm">
             <input type="checkbox" checked={aceite} onChange={(e) => setAceite(e.target.checked)} className="mt-1 h-4 w-4 accent-grafite" />
             <span>
@@ -351,13 +357,15 @@ export function CadastroProfissional({
           </label>
           <div className="mt-6 flex flex-wrap gap-2">
             <button type="button" onClick={() => setEtapa("revisar")} className={estiloBotaoClaro}>Voltar</button>
-            <button type="button" onClick={publicar} disabled={!zapValido || !aceite || publicando} className={estiloBotao}>
+            <button type="button" onClick={publicar} disabled={!zapValido || !aceite || publicando || (exigirCodigo && !zapConfirmado)} className={estiloBotao}>
               {publicando ? "Salvando…" : editar ? "Salvar alterações" : "Publicar meu perfil"}
             </button>
           </div>
           {erro && <p role="alert" className="mt-3 text-sm font-semibold text-red-700">{erro}</p>}
           <p className="mt-4 text-xs text-grafite/50">
-            Antes de publicar, a equipe pode chamar você nesse número para confirmar que é você mesmo.
+            {exigirCodigo
+              ? "Com o número confirmado, seu perfil ganha o selo “Telefone confirmado”."
+              : "Antes de publicar, a equipe pode chamar você nesse número para confirmar que é você mesmo."}
           </p>
         </Cartao>
       )}

@@ -25,6 +25,14 @@ export default function Privacidade() {
             QR e um resumo do endereço IP (não dá para recuperar o IP) para barrar robôs, apagado em até 1 dia.
           </li>
           <li>Alertas de busca (opcional, com seu consentimento): e-mail e os filtros escolhidos. Cada e-mail traz um link para cancelar.</li>
+          <li>
+            Confirmação do WhatsApp: o número confirmado e um resumo do código (o código em si não fica guardado). Mensagens enviadas pelo
+            NaRota (código e “Fechou?”) ficam registradas para conferir falhas.
+          </li>
+          <li>
+            “Fechou?” pelo WhatsApp: quem publicou recebe a pergunta no número do anúncio. Quem chamou só recebe se deixar o número e
+            aceitar; esse número não aparece para ninguém.
+          </li>
           <li>Avaliações e denúncias que você envia ou recebe.</li>
         </ul>
         <h2>Para que usamos</h2>
@@ -45,6 +53,11 @@ export default function Privacidade() {
         <p>
           Execução do serviço que você pediu (publicar perfil ou vaga), legítimo interesse (segurança e prevenção de fraude) e
           consentimento (verificação de documentos e comunicações opcionais).
+        </p>
+        <h2>WhatsApp</h2>
+        <p>
+          As mensagens automáticas são enviadas pela plataforma oficial do WhatsApp (Meta), que recebe o número e o texto da mensagem
+          só para entregá-la.
         </p>
         <h2>Inteligência artificial</h2>
         <p>

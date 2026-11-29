@@ -62,7 +62,9 @@ describe("modo de demonstração", async () => {
     expect(await repo.criarPedido({ perfilId: "nao-existe" })).toBeNull();
     const p = await repo.criarPedido({ perfilId: "p1" });
     expect(p?.id).toBeTruthy();
-    expect(await repo.responderFechou(p!.id, "contratante", "fechou")).toBe(true);
+    const pedido = await repo.obterPedido(p!.id);
+    expect(pedido?.papel).toBe("contratante");
+    expect(await repo.responderFechou(pedido!, "fechou")).toBe(true);
   });
   it("não salva nada sem banco", async () => {
     expect(repo.modoDemonstracao()).toBe(true);

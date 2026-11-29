@@ -2,6 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { NextResponse, type NextRequest } from "next/server";
 import * as z from "zod/v4";
+import { chaveIp, dentroDoLimite } from "@/lib/antispam";
 import { categorias, regioes } from "@/lib/dados";
 import { estruturarLocal, type PerfilSugerido } from "@/lib/estruturar";
 
@@ -32,6 +33,9 @@ Regras:
 Categorias válidas: ${categorias.map((c) => `${c.slug} (${c.nome})`).join(", ")}.
 Regiões válidas: ${regioes.map((r) => `${r.slug} (${r.nome})`).join(", ")}.`;
 
+// A IA pode levar alguns segundos; a Vercel corta funções lentas sem isso.
+export const maxDuration = 60;
+
 export async function POST(req: NextRequest) {
   const { texto } = (await req.json().catch(() => ({}))) as { texto?: unknown };
   if (typeof texto !== "string" || texto.trim().length < 15) {
@@ -39,7 +43,8 @@ export async function POST(req: NextRequest) {
   }
   const entrada = texto.slice(0, 4000);
 
-  if (!process.env.ANTHROPIC_API_KEY) {
+  // Sem chave, ou passando do limite por aparelho (protege a conta da IA de abuso), organiza por palavras-chave.
+  if (!process.env.ANTHROPIC_API_KEY || !(await dentroDoLimite(`ia:${chaveIp(req)}`, 12, 60))) {
     return NextResponse.json({ perfil: estruturarLocal(entrada), fonte: "local" });
   }
 

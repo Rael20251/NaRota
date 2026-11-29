@@ -8,6 +8,7 @@ import { avisarEquipe } from "@/lib/avisar";
 import { salvarConta } from "@/lib/contas";
 import { categorias, dias, nomeCategoria, regioes } from "@/lib/dados";
 import { normalizarTelefone, publicarPerfil } from "@/lib/repo";
+import { telefoneConfirmado, whatsappAtivo } from "@/lib/whatsapp";
 
 const preco = z.number().int().min(0).max(100000).nullable();
 
@@ -40,6 +41,9 @@ export async function POST(req: NextRequest) {
   if (caiuNaIsca(c.dados)) return NextResponse.json({ id: "demo" }, { status: 201 });
   const telefone = normalizarTelefone(c.dados.telefone);
   if (!telefone) return NextResponse.json({ erro: "Confira o número do WhatsApp com DDD." }, { status: 400 });
+  if (whatsappAtivo() && !(await telefoneConfirmado(telefone))) {
+    return NextResponse.json({ erro: "Confirme seu WhatsApp com o código antes de publicar." }, { status: 403 });
+  }
   const { aceite: _aceite, site: _site, ...resto } = c.dados;
   try {
     let usuarioId: string | undefined;

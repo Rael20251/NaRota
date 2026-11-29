@@ -12,6 +12,9 @@ const temas = [
     itens: [
       ["Como anuncio meu trabalho?", "Em “Ofereço meus serviços”, conte o que você faz. A gente organiza o perfil, você confere e publica."],
       ["Por que meu anúncio não aparece?", "Todo anúncio e toda vaga passam por uma revisão rápida antes de aparecer. Normalmente sai no mesmo dia."],
+      ["O código do WhatsApp não chegou", "Confira se o número tem DDD e é o mesmo do seu WhatsApp. Você pode pedir outro código depois de alguns minutos."],
+      ["O que é o selo “Telefone confirmado”?", "Quer dizer que o número do anúncio recebeu e devolveu o código. Não é garantia sobre a pessoa nem sobre o serviço."],
+      ["Por que recebi “Fechou?” no WhatsApp?", "Alguns dias depois de um contato pelo NaRota, perguntamos se o serviço fechou. Quem confirma pode avaliar. É uma mensagem só por contato."],
       ["Como mudo ou apago meu anúncio?", "Se você tem conta, entre em “Minha conta”. Se publicou sem conta, fale com a equipe pelos canais abaixo."],
     ],
   },

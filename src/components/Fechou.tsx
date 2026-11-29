@@ -5,7 +5,7 @@ import { useState } from "react";
 import { enviar } from "@/lib/enviar";
 import { Cartao, estiloBotao, estiloBotaoClaro } from "./ui";
 
-export function Fechou({ id, nome, papel }: { id: string; nome: string; papel: "contratante" | "profissional" }) {
+export function Fechou({ id, nome, papel, token }: { id: string; nome: string; papel: "contratante" | "profissional"; token?: string | null }) {
   const [resposta, setResposta] = useState<"sim" | "nao" | "ainda" | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState("");
@@ -15,7 +15,7 @@ export function Fechou({ id, nome, papel }: { id: string; nome: string; papel: "
     setEnviando(true);
     setErro("");
     const resposta = r === "sim" ? "fechou" : r === "ainda" ? "ainda_nao" : "nao_fechou";
-    const res = await enviar(`/api/pedidos/${id}/fechou`, { papel, resposta });
+    const res = await enviar(`/api/pedidos/${id}/fechou`, { resposta, ...(token ? { token } : {}) });
     setEnviando(false);
     if (res.ok) setResposta(r);
     else setErro(res.erro);
@@ -44,7 +44,7 @@ export function Fechou({ id, nome, papel }: { id: string; nome: string; papel: "
           <h2 className="mt-2 text-2xl font-extrabold">Que bom!</h2>
           <p className="mt-2 text-sm text-grafite/60">Depois do serviço, conte como foi. Isso ajuda os vizinhos a escolher.</p>
           <div className="mt-6 grid gap-2">
-            <Link href={`/avaliar/${id}?papel=${papel === "contratante" ? "profissional" : "contratante"}`} className={estiloBotao}>
+            <Link href={`/avaliar/${id}${token ? `?t=${token}` : ""}`} className={estiloBotao}>
               Avaliar agora
             </Link>
             <Link href="/" className={estiloBotaoClaro}>Avaliar depois</Link>

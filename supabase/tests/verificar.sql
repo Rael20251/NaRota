@@ -179,6 +179,27 @@ begin
   delete from destaques where perfil_id = pf;
 end $$;
 
+-- WhatsApp: confirmar o telefone dá o selo (perfis atuais e novos); todo contato tem tokens
+do $$
+declare u uuid; tel text; pf uuid; nivel smallint; pc pedidos_contato%rowtype;
+begin
+  select id, telefone into u, tel from usuarios where telefone is not null and exists (select 1 from perfis where usuario_id = usuarios.id) limit 1;
+  update perfis set nivel_verificacao = 0 where usuario_id = u;
+  perform confirmar_telefone(tel);
+  select min(nivel_verificacao) into nivel from perfis where usuario_id = u;
+  if nivel < 1 then raise exception 'confirmar_telefone não deu o selo'; end if;
+  insert into perfis (usuario_id, categoria_id, titulo, descricao, status)
+    values (u, (select id from categorias limit 1), 'Teste selo', 'Teste', 'oculto') returning id into pf;
+  if (select nivel_verificacao from perfis where id = pf) < 1 then raise exception 'perfil novo sem selo de telefone'; end if;
+  delete from perfis where id = pf;
+  delete from telefones_confirmados where telefone = tel;
+  insert into pedidos_contato (perfil_id) values ((select id from perfis limit 1)) returning * into pc;
+  if pc.token_dono !~ '^[0-9a-f]{32}$' or pc.token_clicou !~ '^[0-9a-f]{32}$' or pc.token_dono = pc.token_clicou then
+    raise exception 'tokens do contato inválidos';
+  end if;
+  delete from pedidos_contato where id = pc.id;
+end $$;
+
 -- A chave pública (anon) não lê nada direto
 set role anon;
 do $$ begin
@@ -195,6 +216,16 @@ do $$ begin
   begin
     perform 1 from alertas_busca limit 1;
     raise exception 'anon conseguiu ler alertas_busca';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform confirmar_telefone('5561999990000');
+    raise exception 'anon conseguiu chamar confirmar_telefone';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform 1 from codigos_telefone limit 1;
+    raise exception 'anon conseguiu ler codigos_telefone';
   exception when insufficient_privilege then null;
   end;
   begin

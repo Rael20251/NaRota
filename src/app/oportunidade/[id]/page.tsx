@@ -6,6 +6,7 @@ import { Cartao, Etiqueta } from "@/components/ui";
 import { dataCurta, nomeCategoria, nomeRegiao, reais } from "@/lib/dados";
 import { nomeTipo } from "@/lib/quando";
 import { pixAtivo } from "@/lib/pagamentos";
+import { whatsappAtivo } from "@/lib/whatsapp";
 import { obterOportunidade } from "@/lib/repo";
 
 type Props = { params: Promise<{ id: string }> };
@@ -54,6 +55,7 @@ export default async function OportunidadePage({ params }: Props) {
             <p className="mt-1 text-sm text-grafite/60">Fale direto com quem publicou. Combine horário, pagamento e o que levar.</p>
             <div className="mt-4">
               <BotaoWhatsApp
+                lembrete={whatsappAtivo()}
                 oportunidadeId={o.id}
                 numero={o.whatsapp}
                 rotulo="Tenho interesse"
