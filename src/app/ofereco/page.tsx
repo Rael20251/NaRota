@@ -1,13 +1,31 @@
 import { CadastroProfissional } from "@/components/CadastroProfissional";
 import { Pagina } from "@/components/Pagina";
+import { LimiteGratis, PrecisaEntrar } from "@/components/PrecisaEntrar";
+import { anuncioParaEditar } from "@/lib/contas";
+import { situacaoParaPublicar } from "@/lib/publicar";
+import { formatarTelefone } from "@/lib/telefone";
 
 export const metadata = { title: "Divulgar meu trabalho · NaRota" };
 
-export default async function Ofereco({ searchParams }: { searchParams: Promise<{ tipo?: string }> }) {
-  const { tipo } = await searchParams;
-  return (
-    <Pagina titulo="Divulgue seu trabalho de graça" sub="Conte o que você faz em texto ou áudio. A gente monta o perfil, você confere e publica.">
-      <CadastroProfissional tipoInicial={tipo === "trabalho" ? "trabalho" : tipo === "servicos" ? "servicos" : undefined} />
+export default async function Ofereco({ searchParams }: { searchParams: Promise<{ tipo?: string; editar?: string }> }) {
+  const { tipo, editar } = await searchParams;
+  const tipoInicial = tipo === "trabalho" ? "trabalho" : tipo === "servicos" ? "servicos" : undefined;
+  const s = await situacaoParaPublicar();
+  const moldura = (filho: React.ReactNode, titulo = "Divulgue seu trabalho de graça") => (
+    <Pagina titulo={titulo} sub="Conte o que você faz em texto ou áudio. A gente monta o perfil, você confere e publica.">
+      {filho}
     </Pagina>
   );
+
+  if (s.tipo === "livre") return moldura(<CadastroProfissional tipoInicial={tipoInicial} />);
+  if (s.tipo === "entrar") return moldura(<PrecisaEntrar proximo={`/ofereco${tipo ? `?tipo=${tipo}` : ""}`} oQue="anunciar seu trabalho" />);
+
+  const inicial = { nome: s.conta.nome, zap: formatarTelefone(s.conta.telefone) };
+  const atual = await anuncioParaEditar(s.conta.id);
+  if (editar && atual) return moldura(<CadastroProfissional inicial={inicial} editar={atual} />, "Editar meu anúncio");
+  const limite = s.conta.plano === "pro" ? 10 : 1;
+  if (s.anuncios.filter((a) => a.status !== "oculto").length >= limite) {
+    return moldura(<LimiteGratis texto="No plano grátis cabe 1 anúncio ativo. Você pode editar o seu ou excluir para criar outro." />);
+  }
+  return moldura(<CadastroProfissional tipoInicial={tipoInicial} inicial={inicial} />);
 }

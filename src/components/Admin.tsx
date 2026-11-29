@@ -6,11 +6,11 @@ import { Cartao } from "./ui";
 
 type Estado = "pendente" | "aprovado" | "oculto";
 type Item = { id: string; tipo: string; titulo: string; detalhe: string; estado: Estado };
-export type ItemFila = { id: string; tipo: "perfil" | "vaga" | "avaliacao" | "denuncia"; titulo: string; detalhe: string };
+export type ItemFila = { id: string; tipo: "perfil" | "vaga" | "avaliacao" | "denuncia" | "motorista"; titulo: string; detalhe: string };
 export type Numeros = { perfis: number; vagas: number; contatosSemana: number };
 
-const nomeTipo = { perfil: "Perfil novo", vaga: "Vaga nova", avaliacao: "Avaliação", denuncia: "Denúncia" } as const;
-const tipoApi: Record<string, ItemFila["tipo"] | undefined> = { "Perfil novo": "perfil", "Vaga nova": "vaga", "Avaliação": "avaliacao", "Denúncia": "denuncia" };
+const nomeTipo = { perfil: "Perfil novo", vaga: "Vaga nova", avaliacao: "Avaliação", denuncia: "Denúncia", motorista: "Motorista parceiro" } as const;
+const tipoApi: Record<string, ItemFila["tipo"] | undefined> = { "Perfil novo": "perfil", "Vaga nova": "vaga", "Avaliação": "avaliacao", "Denúncia": "denuncia", "Motorista parceiro": "motorista" };
 
 const inicial: Item[] = [
   { id: "a1", tipo: "Perfil novo", titulo: "Joana R. · Diarista", detalhe: "Asa Sul e Asa Norte · telefone confirmado", estado: "pendente" },

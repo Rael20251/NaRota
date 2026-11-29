@@ -1,22 +1,24 @@
 import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
+import { createServerClient } from "@supabase/ssr";
 
 /**
  * 1. Guarda a origem do acesso (código do motorista no QR, ex.: /?m=ABC123)
  *    num cookie por 30 dias e conta o acesso no banco, para atribuir visitas,
  *    cadastros e contatos ao motorista. O código não muda o que a pessoa vê.
  * 2. Protege /admin e /api/admin com a senha ADMIN_SENHA (login do navegador).
+ * 3. Renova a sessão de quem fez login (cookies do Supabase Auth), quando o login está ligado.
  */
 export const COOKIE_ORIGEM = "narota_origem";
 const CODIGO_VALIDO = /^[A-Za-z0-9_-]{2,32}$/;
 
-export function middleware(req: NextRequest, evento: NextFetchEvent) {
+export async function middleware(req: NextRequest, evento: NextFetchEvent) {
   const caminho = req.nextUrl.pathname;
   if (caminho === "/admin" || caminho.startsWith("/admin/") || caminho.startsWith("/api/admin/")) {
     return protegerAdmin(req);
   }
 
   const codigo = req.nextUrl.searchParams.get("m");
-  if (!codigo || !CODIGO_VALIDO.test(codigo)) return NextResponse.next();
+  if (!codigo || !CODIGO_VALIDO.test(codigo)) return renovarSessao(req);
 
   evento.waitUntil(registrarAcesso(codigo));
   const url = req.nextUrl.clone();
@@ -29,6 +31,30 @@ export function middleware(req: NextRequest, evento: NextFetchEvent) {
     secure: process.env.NODE_ENV === "production",
     path: "/",
   });
+  return res;
+}
+
+/** Mantém o login válido: troca o token vencido por um novo e grava nos cookies da resposta. */
+async function renovarSessao(req: NextRequest) {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const chave = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  let res = NextResponse.next({ request: req });
+  if (!url || !chave || !req.cookies.getAll().some((c) => c.name.startsWith("sb-"))) return res;
+  const supabase = createServerClient(url, chave, {
+    cookies: {
+      getAll: () => req.cookies.getAll(),
+      setAll: (lista) => {
+        for (const { name, value } of lista) req.cookies.set(name, value);
+        res = NextResponse.next({ request: req });
+        for (const { name, value, options } of lista) res.cookies.set(name, value, options);
+      },
+    },
+  });
+  try {
+    await supabase.auth.getUser();
+  } catch {
+    // Auth fora do ar: a página abre como visitante.
+  }
   return res;
 }
 

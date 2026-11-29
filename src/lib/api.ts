@@ -1,6 +1,10 @@
 import "server-only";
 import { NextResponse, type NextRequest } from "next/server";
 import type { z } from "zod";
+import { COOKIE_ORIGEM } from "@/middleware";
+import { sessaoAtual } from "./auth";
+import { contaDaSessao } from "./contas";
+import { ErroConta } from "./erros";
 
 /** Lê e valida o corpo JSON. Devolve os dados ou uma resposta 400 pronta. */
 export async function lerCorpo<S extends z.ZodTypeAny>(req: NextRequest, esquema: S) {
@@ -17,4 +21,19 @@ export async function lerCorpo<S extends z.ZodTypeAny>(req: NextRequest, esquema
 export function falhaInterna(contexto: string, e: unknown) {
   console.error(`[${contexto}]`, e);
   return NextResponse.json({ erro: "Não deu certo agora. Tente de novo em instantes." }, { status: 500 });
+}
+
+/** Erro que a pessoa pode ler (ErroConta) vira a resposta certa; o resto, erro interno. */
+export function responderErro(contexto: string, e: unknown) {
+  if (e instanceof ErroConta) return NextResponse.json({ erro: e.message }, { status: e.status });
+  return falhaInterna(contexto, e);
+}
+
+/** Exige login. Devolve a conta, ou uma resposta 401 pronta. */
+export async function exigirConta(req: NextRequest) {
+  const sessao = await sessaoAtual();
+  if (!sessao) return { erro: NextResponse.json({ erro: "Entre na sua conta para continuar." }, { status: 401 }) } as const;
+  const conta = await contaDaSessao(sessao, req.cookies.get(COOKIE_ORIGEM)?.value);
+  if (!conta) return { erro: NextResponse.json({ erro: "Contas não estão disponíveis na demonstração." }, { status: 503 }) } as const;
+  return { conta } as const;
 }

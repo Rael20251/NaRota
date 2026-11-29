@@ -10,7 +10,9 @@ export default function Privacidade() {
         <p className="!mt-0 rounded-xl bg-limao/30 p-3 text-sm font-semibold">Versão de rascunho · novembro de 2026</p>
         <h2>Dados que coletamos</h2>
         <ul>
-          <li>Cadastro: nome público, telefone (WhatsApp), categoria, descrição, bairros, dias e faixa de preço.</li>
+          <li>Conta: e-mail (ou o nome e o e-mail que o Google informa, se você entrar com Google), nome público, telefone (WhatsApp) e cidade.</li>
+          <li>Anúncio e vagas: categoria, descrição, cidades, dias e faixa de preço.</li>
+          <li>Motorista parceiro: aplicativo em que dirige, carro e região.</li>
           <li>Verificação (opcional): foto de documento, selfie e certidão de antecedentes, só para conferência.</li>
           <li>Uso: buscas, perfis vistos, cliques no botão de WhatsApp e o código do motorista parceiro quando você chega por um QR.</li>
           <li>Avaliações e denúncias que você envia ou recebe.</li>

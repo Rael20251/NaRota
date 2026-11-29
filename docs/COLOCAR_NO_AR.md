@@ -89,15 +89,36 @@ Sempre que um PR for aprovado e juntado no `main`, a Vercel publica a nova vers�
 - [ ] Abra `seu-site/?m=RAEL` no celular. Depois, em `/motorista?codigo=RAEL`, o acesso aparece na semana atual.
 - [ ] Toque em "Chamar no WhatsApp" num perfil. O contato aparece em "Contatos" no painel do motorista.
 
+## 6. Ligar o login (contas)
+
+Sem estes passos o site continua publicando sem conta, como antes.
+
+1. **Chave pública na Vercel**: no Supabase, **Project Settings > API Keys**, copie a *Publishable key* (`sb_publishable_...`). Na Vercel, **Settings > Environment Variables**, crie `NEXT_PUBLIC_SUPABASE_ANON_KEY` com ela. Essa chave pode ir para o navegador; a secreta, nunca.
+2. **Endereços de volta**: no Supabase, **Authentication > URL Configuration**:
+   - *Site URL*: o endereço do site (ex.: `https://narota-theta.vercel.app`, depois `https://narota.com.br`).
+   - *Redirect URLs*: adicione `https://narota-theta.vercel.app/auth/callback` (e o do domínio, quando tiver).
+3. **Código no e-mail**: em **Authentication > Emails**, nos modelos *Magic Link* e *Confirm signup*, troque o texto para mostrar o código: `Seu código do NaRota: {{ .Token }}`. Pode manter o link junto.
+4. **E-mails para qualquer pessoa**: o envio que vem com o Supabase só manda para quem é da equipe do projeto e poucos por hora. Para o público, crie uma conta grátis no [Resend](https://resend.com) e, em **Authentication > Emails > SMTP Settings**, ligue *Custom SMTP* com os dados do Resend.
+5. **Entrar com Google** (opcional): no [Google Cloud Console](https://console.cloud.google.com), crie um *OAuth client ID* do tipo *Web* com a URL de retorno que o Supabase mostra em **Authentication > Sign In / Providers > Google**. Cole o *Client ID* e o *Client Secret* lá e ligue o Google. O botão aparece sozinho no `/entrar`.
+6. Faça **Redeploy** na Vercel.
+
+### Plano grátis
+
+Cada conta tem 1 anúncio de perfil ativo e 1 vaga aberta por vez. Para liberar mais para alguém, no Supabase, **Table Editor > usuarios**, mude `plano` para `pro` (até 10).
+
+### Avisos por e-mail
+
+Com `RESEND_API_KEY` e `AVISO_EMAIL` na Vercel, chega um e-mail a cada anúncio, vaga, denúncia ou pedido de motorista parceiro novo.
+
 ## Como funciona a moderação
 
 - Todo perfil e toda vaga nova entram **em revisão** e só aparecem depois de aprovados em `/admin`.
 - Antes de aprovar, mande uma mensagem no WhatsApp para o número cadastrado e confirme que é a própria pessoa. O site ainda não confirma o número por código (isso vem na fase do WhatsApp).
 - Avaliações também passam pela fila. Elas só ficam visíveis quando as duas partes avaliaram, ou depois de 14 dias.
 - Em denúncias, "Ocultar anúncio" tira o perfil ou a vaga do ar; "Arquivar" só encerra a denúncia.
+- Pedidos de **motorista parceiro** chegam na fila. Ao aprovar, o código passa a contar os acessos do QR e a pessoa vê o painel em "Minha conta".
 
 ## O que ainda não está ligado
 
-- **Entrar com código**: a tela `/entrar` ainda é demonstração. Não é necessária no piloto, porque o cadastro usa o WhatsApp informado.
 - **Mensagem automática "Fechou?"**: o site já registra cada contato e a data para perguntar; o envio pelo WhatsApp entra na Fase 5.
 - **Pagamento do destaque**: a página `/destaque` explica os planos; o link de Pix entra na Fase 5.

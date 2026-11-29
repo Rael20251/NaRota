@@ -1,0 +1,364 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import type { AnuncioDaConta, Conta, MotoristaDaConta, VagaDaConta } from "@/lib/contas";
+import { nomeCategoria } from "@/lib/catalogo";
+import { enviar } from "@/lib/enviar";
+import { formatarTelefone } from "@/lib/telefone";
+import { OpcoesRegiao } from "./OpcoesCatalogo";
+import { Cartao, estiloBotao, estiloBotaoClaro, estiloBotaoEscuro, estiloCampo } from "./ui";
+
+const nomeStatus: Record<string, string> = {
+  em_revisao: "Em revisão",
+  publicado: "No ar",
+  oculto: "Escondido pela moderação",
+  aberta: "Aberta",
+  preenchida: "Preenchida",
+  encerrada: "Encerrada",
+  oculta: "Escondida pela moderação",
+};
+
+const corStatus = (s: string) =>
+  s === "publicado" || s === "aberta" ? "bg-limao text-grafite" : s.startsWith("oculta") || s === "oculto" ? "bg-red-100 text-red-800" : "bg-black/5 text-grafite/70";
+
+type Props = { conta: Conta; anuncios: AnuncioDaConta[]; vagas: VagaDaConta[]; motorista: MotoristaDaConta | null };
+
+export function MinhaConta({ conta, anuncios, vagas, motorista }: Props) {
+  const router = useRouter();
+  const ativos = anuncios.filter((a) => a.status !== "oculto");
+  const vagasAtivas = vagas.filter((v) => v.status === "em_revisao" || v.status === "aberta");
+  const limite = conta.plano === "pro" ? 10 : 1;
+
+  return (
+    <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
+      <div className="space-y-4">
+        <MeusDados conta={conta} aoSalvar={() => router.refresh()} />
+
+        <Cartao>
+          <Cabecalho titulo="Meu anúncio" sub="Seu perfil de profissional na busca. É por ele que os clientes te chamam." />
+          {anuncios.length ? (
+            <ul className="mt-4 divide-y divide-black/5">
+              {anuncios.map((a) => (
+                <ItemLista key={a.id} titulo={a.titulo} detalhe={nomeCategoria(a.categoria)} status={a.status}>
+                  {a.status === "publicado" && <Link href={`/profissional/${a.id}`} className="underline">Ver</Link>}
+                  {a.status !== "oculto" && <Link href="/ofereco?editar=1" className="underline">Editar</Link>}
+                  {a.status !== "oculto" && (
+                    <Acao
+                      texto="Excluir"
+                      confirmar="Toque de novo para excluir"
+                      fazer={() => enviar("/api/conta/anuncio", { id: a.id }, "DELETE")}
+                      depois={() => router.refresh()}
+                    />
+                  )}
+                </ItemLista>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-4 text-sm text-grafite/60">Você ainda não tem anúncio.</p>
+          )}
+          {ativos.length < limite && (
+            <Link href="/ofereco" className={`${estiloBotao} mt-4`}>Criar meu anúncio</Link>
+          )}
+        </Cartao>
+
+        <PerfilContratante conta={conta} aoSalvar={() => router.refresh()} />
+
+        <Cartao>
+          <Cabecalho titulo="Minhas vagas" sub="Diárias e vagas que você publicou." />
+          {vagas.length ? (
+            <ul className="mt-4 divide-y divide-black/5">
+              {vagas.map((v) => (
+                <ItemLista key={v.id} titulo={v.titulo} detalhe={v.quando} status={v.status}>
+                  {v.status === "aberta" && <Link href={`/oportunidade/${v.id}`} className="underline">Ver</Link>}
+                  {(v.status === "aberta" || v.status === "em_revisao") && (
+                    <Acao
+                      texto="Encerrar"
+                      confirmar="Toque de novo para encerrar"
+                      fazer={() => enviar("/api/conta/vaga", { id: v.id })}
+                      depois={() => router.refresh()}
+                    />
+                  )}
+                </ItemLista>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-4 text-sm text-grafite/60">Nenhuma vaga publicada.</p>
+          )}
+          {vagasAtivas.length < limite ? (
+            <Link href="/contratar" className={`${estiloBotaoClaro} mt-4`}>Publicar uma vaga</Link>
+          ) : (
+            <p className="mt-4 text-sm text-grafite/60">No plano grátis cabe 1 vaga aberta por vez. Encerre a atual para publicar outra.</p>
+          )}
+        </Cartao>
+      </div>
+
+      <div className="space-y-4">
+        <Cartao>
+          <p className="text-xs font-bold uppercase tracking-wider text-grafite/50">Seu plano</p>
+          <p className="mt-1 text-2xl font-extrabold">{conta.plano === "pro" ? "Pro" : "Grátis"}</p>
+          <ul className="mt-3 space-y-1 text-sm text-grafite/70">
+            <li>✓ {limite} anúncio de perfil ativo</li>
+            <li>✓ {limite} vaga aberta por vez</li>
+            <li>✓ Contatos pelo WhatsApp sem taxa</li>
+          </ul>
+          <Link href="/destaque" className={`${estiloBotaoEscuro} mt-4 w-full`}>Aparecer em destaque</Link>
+        </Cartao>
+
+        <Motorista motorista={motorista} temTelefone={!!conta.telefone} aoPedir={() => router.refresh()} />
+
+        <form action="/auth/sair" method="post">
+          <button className={`${estiloBotaoClaro} w-full`}>Sair da conta</button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+function Cabecalho({ titulo, sub }: { titulo: string; sub: string }) {
+  return (
+    <>
+      <h2 className="text-lg font-extrabold">{titulo}</h2>
+      <p className="text-sm text-grafite/60">{sub}</p>
+    </>
+  );
+}
+
+function ItemLista({ titulo, detalhe, status, children }: { titulo: string; detalhe: string; status: string; children: React.ReactNode }) {
+  return (
+    <li className="flex flex-wrap items-center justify-between gap-3 py-3">
+      <div className="min-w-0">
+        <p className="font-bold">{titulo}</p>
+        <p className="text-sm text-grafite/60">{detalhe}</p>
+      </div>
+      <div className="flex flex-wrap items-center gap-3 text-sm font-semibold">
+        <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${corStatus(status)}`}>{nomeStatus[status] ?? status}</span>
+        {children}
+      </div>
+    </li>
+  );
+}
+
+/** Botão de ação que pede um segundo toque para confirmar (sem janela do navegador). */
+function Acao({
+  texto,
+  confirmar,
+  fazer,
+  depois,
+}: {
+  texto: string;
+  confirmar: string;
+  fazer: () => Promise<{ ok: boolean; erro?: string }>;
+  depois: () => void;
+}) {
+  const [etapa, setEtapa] = useState<"livre" | "confirmar" | "fazendo">("livre");
+  const [erro, setErro] = useState("");
+  return (
+    <span>
+      <button
+        type="button"
+        disabled={etapa === "fazendo"}
+        onClick={async () => {
+          if (etapa === "livre") return setEtapa("confirmar");
+          setEtapa("fazendo");
+          const r = await fazer();
+          if (!r.ok) {
+            setErro(r.erro ?? "Não deu certo.");
+            return setEtapa("livre");
+          }
+          depois();
+        }}
+        className={`underline ${etapa === "confirmar" ? "text-red-700" : ""}`}
+      >
+        {etapa === "confirmar" ? confirmar : etapa === "fazendo" ? "…" : texto}
+      </button>
+      {erro && <span className="ml-2 text-red-700">{erro}</span>}
+    </span>
+  );
+}
+
+function useSalvar(aoSalvar: () => void) {
+  const [estado, setEstado] = useState<"" | "salvando" | "salvo">("");
+  const [erro, setErro] = useState("");
+  async function salvar(dados: unknown) {
+    setEstado("salvando");
+    setErro("");
+    const r = await enviar("/api/conta", dados);
+    if (!r.ok) {
+      setEstado("");
+      return setErro(r.erro);
+    }
+    setEstado("salvo");
+    aoSalvar();
+  }
+  return { estado, erro, salvar };
+}
+
+function dadosBase(c: Conta) {
+  return {
+    nome: c.nome,
+    telefone: formatarTelefone(c.telefone),
+    regiao: c.regiao,
+    contratanteNome: c.contratanteNome ?? "",
+    contratanteTipo: c.contratanteTipo,
+  };
+}
+
+function MeusDados({ conta, aoSalvar }: { conta: Conta; aoSalvar: () => void }) {
+  const [f, setF] = useState(dadosBase(conta));
+  const { estado, erro, salvar } = useSalvar(aoSalvar);
+  return (
+    <Cartao>
+      <Cabecalho titulo="Meus dados" sub="Seu nome aparece nos anúncios. O WhatsApp não aparece escrito: as pessoas tocam no botão para falar com você." />
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          salvar(f);
+        }}
+        className="mt-4 grid gap-4 sm:grid-cols-2"
+      >
+        <label className="text-sm font-semibold sm:col-span-2">
+          Nome que aparece
+          <input value={f.nome} onChange={(e) => setF({ ...f, nome: e.target.value })} placeholder="Ex.: Maria S." className={`${estiloCampo} mt-1`} />
+        </label>
+        <label className="text-sm font-semibold">
+          WhatsApp
+          <input
+            inputMode="tel"
+            value={f.telefone}
+            onChange={(e) => setF({ ...f, telefone: e.target.value })}
+            placeholder="(61) 9 0000-0000"
+            className={`${estiloCampo} mt-1`}
+          />
+        </label>
+        <label className="text-sm font-semibold">
+          Onde você mora
+          <select value={f.regiao ?? ""} onChange={(e) => setF({ ...f, regiao: e.target.value || null })} className={`${estiloCampo} mt-1`}>
+            <option value="">Prefiro não dizer</option>
+            <OpcoesRegiao />
+          </select>
+        </label>
+        <div className="flex items-center gap-3 sm:col-span-2">
+          <button disabled={f.nome.trim().length < 2 || estado === "salvando"} className={estiloBotao}>
+            {estado === "salvando" ? "Salvando…" : "Salvar"}
+          </button>
+          {estado === "salvo" && <span className="text-sm font-semibold text-grafite/60">Salvo ✓</span>}
+        </div>
+        {erro && <p role="alert" className="text-sm font-semibold text-red-700 sm:col-span-2">{erro}</p>}
+      </form>
+    </Cartao>
+  );
+}
+
+function PerfilContratante({ conta, aoSalvar }: { conta: Conta; aoSalvar: () => void }) {
+  const [nome, setNome] = useState(conta.contratanteNome ?? "");
+  const [tipo, setTipo] = useState<Conta["contratanteTipo"]>(conta.contratanteTipo ?? "pessoa");
+  const { estado, erro, salvar } = useSalvar(aoSalvar);
+  return (
+    <Cartao>
+      <Cabecalho titulo="Perfil de contratante" sub="Como você aparece quando publica uma diária ou vaga." />
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          salvar({ ...dadosBase(conta), contratanteNome: nome, contratanteTipo: tipo });
+        }}
+        className="mt-4 grid gap-4 sm:grid-cols-[180px_1fr]"
+      >
+        <label className="text-sm font-semibold">
+          Você contrata como
+          <select value={tipo ?? "pessoa"} onChange={(e) => setTipo(e.target.value as "pessoa" | "empresa")} className={`${estiloCampo} mt-1`}>
+            <option value="pessoa">Pessoa ou família</option>
+            <option value="empresa">Empresa</option>
+          </select>
+        </label>
+        <label className="text-sm font-semibold">
+          Nome nas vagas
+          <input
+            value={nome}
+            onChange={(e) => setNome(e.target.value)}
+            placeholder={tipo === "empresa" ? "Ex.: Buffet Ipê" : "Ex.: Família na Asa Sul"}
+            className={`${estiloCampo} mt-1`}
+          />
+        </label>
+        <div className="flex items-center gap-3 sm:col-span-2">
+          <button disabled={estado === "salvando"} className={estiloBotaoClaro}>{estado === "salvando" ? "Salvando…" : "Salvar"}</button>
+          {estado === "salvo" && <span className="text-sm font-semibold text-grafite/60">Salvo ✓</span>}
+        </div>
+        {erro && <p role="alert" className="text-sm font-semibold text-red-700 sm:col-span-2">{erro}</p>}
+      </form>
+    </Cartao>
+  );
+}
+
+function Motorista({ motorista, temTelefone, aoPedir }: { motorista: MotoristaDaConta | null; temTelefone: boolean; aoPedir: () => void }) {
+  const [f, setF] = useState({ aplicativo: "Uber", carro: "", regiao: "" });
+  const [enviando, setEnviando] = useState(false);
+  const [erro, setErro] = useState("");
+
+  if (motorista?.status === "ativo") {
+    return (
+      <Cartao>
+        <p className="text-xs font-bold uppercase tracking-wider text-grafite/50">Motorista parceiro</p>
+        <p className="mt-1 text-2xl font-extrabold tracking-wider">{motorista.codigo}</p>
+        <p className="mt-1 text-sm text-grafite/60">Seu código está ativo. Veja os acessos e imprima o adesivo com o QR.</p>
+        <Link href={`/motorista?codigo=${motorista.codigo}`} className={`${estiloBotao} mt-4 w-full`}>Meu painel e QR</Link>
+      </Cartao>
+    );
+  }
+  if (motorista) {
+    return (
+      <Cartao>
+        <p className="text-xs font-bold uppercase tracking-wider text-grafite/50">Motorista parceiro</p>
+        <p className="mt-2 text-sm text-grafite/70">
+          {motorista.status === "pendente"
+            ? `Pedido recebido. Vamos conferir e falar com você pelo WhatsApp. Seu código será ${motorista.codigo}.`
+            : "Seu pedido não foi aprovado agora. Se quiser saber o motivo, fale com a equipe pelo WhatsApp."}
+        </p>
+      </Cartao>
+    );
+  }
+  return (
+    <Cartao>
+      <h2 className="text-lg font-extrabold">Seja motorista parceiro</h2>
+      <p className="text-sm text-grafite/60">Coloque o QR do NaRota no seu carro e acompanhe quantos passageiros chegaram por você.</p>
+      <form
+        onSubmit={async (e) => {
+          e.preventDefault();
+          setEnviando(true);
+          setErro("");
+          const r = await enviar("/api/conta/motorista", { ...f, regiao: f.regiao || null });
+          setEnviando(false);
+          if (!r.ok) return setErro(r.erro);
+          aoPedir();
+        }}
+        className="mt-4 grid gap-3"
+      >
+        <label className="text-sm font-semibold">
+          Aplicativo
+          <select value={f.aplicativo} onChange={(e) => setF({ ...f, aplicativo: e.target.value })} className={`${estiloCampo} mt-1`}>
+            {["Uber", "99", "inDrive", "Mais de um", "Outro"].map((a) => (
+              <option key={a}>{a}</option>
+            ))}
+          </select>
+        </label>
+        <label className="text-sm font-semibold">
+          Carro
+          <input value={f.carro} onChange={(e) => setF({ ...f, carro: e.target.value })} placeholder="Ex.: Onix prata" className={`${estiloCampo} mt-1`} />
+        </label>
+        <label className="text-sm font-semibold">
+          Onde mais roda
+          <select value={f.regiao} onChange={(e) => setF({ ...f, regiao: e.target.value })} className={`${estiloCampo} mt-1`}>
+            <option value="">Vários lugares</option>
+            <OpcoesRegiao />
+          </select>
+        </label>
+        {!temTelefone && <p className="text-sm text-grafite/60">Antes, salve seu WhatsApp em “Meus dados”.</p>}
+        <button disabled={!temTelefone || f.carro.trim().length < 2 || enviando} className={estiloBotaoEscuro}>
+          {enviando ? "Enviando…" : "Quero ser parceiro"}
+        </button>
+        {erro && <p role="alert" className="text-sm font-semibold text-red-700">{erro}</p>}
+      </form>
+    </Cartao>
+  );
+}

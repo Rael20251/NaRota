@@ -4,6 +4,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import * as demo from "./dados";
 import type { Avaliacao, Dia, FiltroOportunidades, FiltroPerfis, Oportunidade, Perfil } from "./dados";
 import * as pedidosDemo from "./pedidos";
+import { erroDoBanco } from "./erros";
 
 /**
  * Acesso aos dados do site.
@@ -273,7 +274,7 @@ export async function responderFechou(id: string, papel: "contratante" | "profis
 // Escrita ---------------------------------------------------------------------
 
 async function usuarioPorTelefone(s: SupabaseClient, telefone: string, nome: string, motorista?: string) {
-  const existente = await s.from("usuarios").select("id").eq("telefone", telefone).maybeSingle();
+  const existente = await s.from("usuarios").select("id").eq("telefone", telefone).is("auth_id", null).limit(1).maybeSingle();
   falhou("usuario", existente.error);
   if (existente.data) return existente.data.id as string;
   const origem = motorista ? (await s.from("motoristas").select("id").eq("codigo", motorista).maybeSingle()).data : null;
@@ -307,37 +308,57 @@ export type NovoPerfil = {
   unidadePreco: string;
   geradoPorIa: boolean;
   motorista?: string;
+  /** Conta logada (com login ligado). Sem ela, o usuário é achado pelo telefone. */
+  usuarioId?: string;
+  /** Editar este anúncio da conta em vez de criar outro. */
+  editarId?: string;
 };
 
-/** Publica o perfil "em revisão": só aparece na busca depois de aprovado no /admin. */
+/** Publica (ou edita) o perfil "em revisão": só aparece na busca depois de aprovado no /admin. */
 export async function publicarPerfil(p: NovoPerfil): Promise<{ id: string } | null> {
   const s = db();
   if (!s) return { id: "demo" };
-  const usuario = await usuarioPorTelefone(s, p.telefone, p.nome, p.motorista);
-  const { data, error } = await s
-    .from("perfis")
-    .insert({
-      usuario_id: usuario,
-      categoria_id: await idCategoria(s, p.categoria),
-      tipo: p.tipo,
-      titulo: p.titulo,
-      descricao: p.descricao,
-      servicos: p.servicos.slice(0, 10),
-      dias: p.dias,
-      preco_min_centavos: p.precoMin == null ? null : p.precoMin * 100,
-      preco_max_centavos: p.precoMax == null ? null : p.precoMax * 100,
-      unidade_preco: p.unidadePreco,
-      gerado_por_ia: p.geradoPorIa,
-    })
-    .select("id")
-    .single();
-  falhou("publicarPerfil", error);
+  const usuario = p.usuarioId ?? (await usuarioPorTelefone(s, p.telefone, p.nome, p.motorista));
+  const campos = {
+    usuario_id: usuario,
+    categoria_id: await idCategoria(s, p.categoria),
+    tipo: p.tipo,
+    titulo: p.titulo,
+    descricao: p.descricao,
+    servicos: p.servicos.slice(0, 10),
+    dias: p.dias,
+    preco_min_centavos: p.precoMin == null ? null : p.precoMin * 100,
+    preco_max_centavos: p.precoMax == null ? null : p.precoMax * 100,
+    unidade_preco: p.unidadePreco,
+    gerado_por_ia: p.geradoPorIa,
+  };
+  let id: string;
+  if (p.editarId) {
+    // Editado volta para revisão. Anúncio escondido pela moderação não pode ser editado.
+    const { data, error } = await s
+      .from("perfis")
+      .update({ ...campos, status: "em_revisao", atualizado_em: new Date().toISOString() })
+      .eq("id", p.editarId)
+      .eq("usuario_id", usuario)
+      .in("status", ["em_revisao", "publicado"])
+      .select("id")
+      .maybeSingle();
+    erroDoBanco("editarPerfil", error);
+    if (!data) return null;
+    id = data.id as string;
+    const del = await s.from("perfil_regioes").delete().eq("perfil_id", id);
+    falhou("limpar regioes", del.error);
+  } else {
+    const { data, error } = await s.from("perfis").insert(campos).select("id").single();
+    erroDoBanco("publicarPerfil", error);
+    id = data!.id as string;
+  }
   if (p.regioes.length) {
     const { data: rs } = await s.from("regioes").select("id, slug").in("slug", p.regioes);
-    const ins = await s.from("perfil_regioes").insert((rs ?? []).map((r) => ({ perfil_id: data!.id, regiao_id: r.id })));
+    const ins = await s.from("perfil_regioes").insert((rs ?? []).map((r) => ({ perfil_id: id, regiao_id: r.id })));
     falhou("regioes do perfil", ins.error);
   }
-  return { id: data!.id as string };
+  return { id };
 }
 
 export type NovaVaga = {
@@ -352,14 +373,15 @@ export type NovaVaga = {
   descricao: string;
   requisitos: string;
   motorista?: string;
+  usuarioId?: string;
 };
 
 export async function publicarVaga(v: NovaVaga): Promise<{ id: string } | null> {
   const s = db();
   if (!s) return { id: "demo" };
-  const usuario = await usuarioPorTelefone(s, v.telefone, v.quem.slice(0, 60), v.motorista);
+  const usuario = v.usuarioId ?? (await usuarioPorTelefone(s, v.telefone, v.quem.slice(0, 60), v.motorista));
   const { data: regiao } = await s.from("regioes").select("id").eq("slug", v.regiao).maybeSingle();
-  if (!regiao) throw new Error("Bairro inválido");
+  if (!regiao) throw new Error("Cidade inválida");
   const { data, error } = await s
     .from("oportunidades")
     .insert({
@@ -376,7 +398,7 @@ export async function publicarVaga(v: NovaVaga): Promise<{ id: string } | null> 
     })
     .select("id")
     .single();
-  falhou("publicarVaga", error);
+  erroDoBanco("publicarVaga", error);
   return { id: data!.id as string };
 }
 
@@ -441,17 +463,19 @@ export async function metricasMotorista(codigo: string): Promise<SemanaMotorista
 
 // Moderação -------------------------------------------------------------------
 
-export type ItemModeracao = { id: string; tipo: "perfil" | "vaga" | "avaliacao" | "denuncia"; titulo: string; detalhe: string };
+export type ItemModeracao = { id: string; tipo: "perfil" | "vaga" | "avaliacao" | "denuncia" | "motorista"; titulo: string; detalhe: string };
 
 export async function filaModeracao(): Promise<ItemModeracao[] | null> {
   const s = db();
   if (!s) return null;
-  const [p, o, a, d] = await Promise.all([
+  const [p, o, a, d, m] = await Promise.all([
     s.from("vw_perfis").select("id, nome, titulo, regioes, nivel_verificacao").eq("status", "em_revisao").limit(100),
     s.from("vw_oportunidades").select("id, contratante_nome, titulo, regiao").eq("status", "em_revisao").limit(100),
     s.from("avaliacoes").select("id, papel, nota, comentario, criterios").eq("moderacao", "pendente").limit(100),
     s.from("denuncias").select("id, alvo_tipo, alvo_id, motivo, detalhe").eq("resolvida", false).limit(100),
+    s.from("motoristas").select("id, codigo, nome, telefone, aplicativo, carro").eq("status", "pendente").limit(100),
   ]);
+  falhou("fila motoristas", m.error);
   falhou("fila avaliacoes", a.error);
   falhou("fila perfis", p.error);
   falhou("fila vagas", o.error);
@@ -481,6 +505,12 @@ export async function filaModeracao(): Promise<ItemModeracao[] | null> {
       titulo: `${x.motivo}`,
       detalhe: `${x.alvo_tipo}${x.alvo_id ? ` ${x.alvo_id.slice(0, 8)}` : ""}${x.detalhe ? ` · ${x.detalhe}` : ""}`,
     })),
+    ...(m.data ?? []).map((x) => ({
+      id: x.id,
+      tipo: "motorista" as const,
+      titulo: `Motorista parceiro: ${x.nome} (${x.codigo})`,
+      detalhe: [x.aplicativo, x.carro, x.telefone ? `WhatsApp ${x.telefone}` : "sem WhatsApp"].filter(Boolean).join(" · "),
+    })),
   ];
 }
 
@@ -494,7 +524,9 @@ export async function moderar(tipo: ItemModeracao["tipo"], id: string, aprovar: 
         ? await s.from("oportunidades").update({ status: aprovar ? "aberta" : "oculta" }).eq("id", id)
         : tipo === "avaliacao"
           ? await s.from("avaliacoes").update({ moderacao: aprovar ? "publicada" : "oculta" }).eq("id", id)
-          : await resolverDenuncia(s, id, aprovar);
+          : tipo === "motorista"
+            ? await s.from("motoristas").update({ status: aprovar ? "ativo" : "recusado", ativo: aprovar }).eq("id", id)
+            : await resolverDenuncia(s, id, aprovar);
   falhou("moderar", r.error);
   return true;
 }

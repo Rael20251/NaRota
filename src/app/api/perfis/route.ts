@@ -1,8 +1,12 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { after, NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { COOKIE_ORIGEM } from "@/middleware";
-import { falhaInterna, lerCorpo } from "@/lib/api";
-import { categorias, dias, regioes } from "@/lib/dados";
+import { exigirConta, lerCorpo, responderErro } from "@/lib/api";
+import { caiuNaIsca, chaveIp, dentroDoLimite } from "@/lib/antispam";
+import { authAtiva } from "@/lib/auth";
+import { avisarEquipe } from "@/lib/avisar";
+import { salvarConta } from "@/lib/contas";
+import { categorias, dias, nomeCategoria, regioes } from "@/lib/dados";
 import { normalizarTelefone, publicarPerfil } from "@/lib/repo";
 
 const preco = z.number().int().min(0).max(100000).nullable();
@@ -22,19 +26,43 @@ const Esquema = z.object({
   precoMax: preco,
   unidadePreco: z.string().max(30),
   geradoPorIa: z.boolean(),
+  editarId: z.string().uuid().optional(),
+  site: z.string().optional(),
 });
 
-/** Cadastro do profissional. O perfil entra "em revisão" e só aparece na busca depois de aprovado no /admin. */
+/**
+ * Cadastro (ou edição) do anúncio do profissional. Entra "em revisão" e só aparece na busca depois de aprovado no /admin.
+ * Com o login ligado, exige conta e vale o limite do plano grátis (1 anúncio ativo).
+ */
 export async function POST(req: NextRequest) {
   const c = await lerCorpo(req, Esquema);
   if (c.erro) return c.erro;
+  if (caiuNaIsca(c.dados)) return NextResponse.json({ id: "demo" }, { status: 201 });
   const telefone = normalizarTelefone(c.dados.telefone);
   if (!telefone) return NextResponse.json({ erro: "Confira o número do WhatsApp com DDD." }, { status: 400 });
+  const { aceite: _aceite, site: _site, ...resto } = c.dados;
   try {
-    const { aceite: _aceite, ...resto } = c.dados;
-    const r = await publicarPerfil({ ...resto, telefone, motorista: req.cookies.get(COOKIE_ORIGEM)?.value });
-    return NextResponse.json(r, { status: 201 });
+    let usuarioId: string | undefined;
+    if (authAtiva()) {
+      const a = await exigirConta(req);
+      if (a.erro) return a.erro;
+      usuarioId = a.conta.id;
+      if (!(await dentroDoLimite(`perfil:${usuarioId}`, 10, 60 * 24))) {
+        return NextResponse.json({ erro: "Muitas alterações hoje. Tente de novo amanhã." }, { status: 429 });
+      }
+      await salvarConta(usuarioId, { nome: resto.nome, telefone, aceitouTermos: true });
+    } else if (!(await dentroDoLimite(chaveIp(req), 5, 60))) {
+      return NextResponse.json({ erro: "Muitos cadastros deste aparelho. Tente mais tarde." }, { status: 429 });
+    }
+    const r = await publicarPerfil({ ...resto, telefone, usuarioId, motorista: req.cookies.get(COOKIE_ORIGEM)?.value });
+    if (!r) return NextResponse.json({ erro: "Esse anúncio não pode ser editado." }, { status: 404 });
+    if (r.id !== "demo") {
+      after(() =>
+        avisarEquipe(resto.editarId ? "anúncio editado" : "novo anúncio", [`${resto.nome} · ${nomeCategoria(resto.categoria)}`, resto.titulo]),
+      );
+    }
+    return NextResponse.json(r, { status: resto.editarId ? 200 : 201 });
   } catch (e) {
-    return falhaInterna("perfis", e);
+    return responderErro("perfis", e);
   }
 }
