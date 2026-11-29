@@ -85,6 +85,16 @@ export default async function Buscar({ searchParams }: { searchParams: Promise<B
         </div>
       )}
 
+      <div className="mt-6 flex flex-col gap-3 rounded-2xl bg-limao/30 p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="font-bold">Sem tempo de escolher?</p>
+          <p className="text-sm text-grafite/70">Conte o que precisa uma vez e até 3 profissionais da região te chamam. Grátis.</p>
+        </div>
+        <Link href={`/pedir?${new URLSearchParams({ ...(f.categoria ? { categoria: f.categoria } : {}), ...(f.regiao ? { regiao: f.regiao } : {}) })}`} className={`${estiloBotaoEscuro} shrink-0`}>
+          Pedir orçamentos
+        </Link>
+      </div>
+
       {resultado.length > 0 && (
         <p className="mt-6 text-sm text-grafite/70">
           Não achou quem queria?{" "}

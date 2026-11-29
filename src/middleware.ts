@@ -9,12 +9,23 @@ import { createServerClient } from "@supabase/ssr";
  * 3. Renova a sessão de quem fez login (cookies do Supabase Auth), quando o login está ligado.
  */
 export const COOKIE_ORIGEM = "narota_origem";
+/** Código do colega que indicou (link "indique um colega"). */
+export const COOKIE_CONVITE = "narota_convite";
 const CODIGO_VALIDO = /^[A-Za-z0-9_-]{2,32}$/;
 
 export async function middleware(req: NextRequest, evento: NextFetchEvent) {
   const caminho = req.nextUrl.pathname;
   if (caminho === "/admin" || caminho.startsWith("/admin/") || caminho.startsWith("/api/admin/")) {
     return protegerAdmin(req);
+  }
+
+  const convite = req.nextUrl.searchParams.get("convite");
+  if (convite && /^[0-9a-f]{8}$/.test(convite)) {
+    const url = req.nextUrl.clone();
+    url.searchParams.delete("convite");
+    const res = NextResponse.redirect(url);
+    res.cookies.set(COOKIE_CONVITE, convite, { maxAge: 60 * 60 * 24 * 30, sameSite: "lax", httpOnly: true, secure: process.env.NODE_ENV === "production", path: "/" });
+    return res;
   }
 
   const codigo = req.nextUrl.searchParams.get("m");

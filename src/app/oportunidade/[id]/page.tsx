@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AvisoSeguranca } from "@/components/AvisoSeguranca";
 import { BotaoWhatsApp } from "@/components/BotaoWhatsApp";
+import { Compartilhar } from "@/components/Compartilhar";
 import { Pagina } from "@/components/Pagina";
 import { Cartao, Etiqueta } from "@/components/ui";
 import { dataCurta, nomeCategoria, nomeRegiao, reais } from "@/lib/dados";
@@ -59,15 +61,17 @@ export default async function OportunidadePage({ params }: Props) {
                 oportunidadeId={o.id}
                 numero={o.whatsapp}
                 rotulo="Tenho interesse"
+                titulo={`Vaga: ${o.titulo}`}
                 mensagem={`Olá! Vi a vaga "${o.titulo}" no NaRota e tenho interesse.`}
               />
             </div>
+            <div className="mt-2">
+              <Compartilhar titulo={`${o.titulo} · NaRota`} texto={`Vaga no NaRota: ${o.titulo} (${nomeRegiao(o.regiao)}).`} caminho={`/oportunidade/${o.id}`} rotulo="Indicar para alguém" />
+            </div>
           </Cartao>
+          <AvisoSeguranca para="profissional" />
           <Cartao>
-            <p className="text-sm text-grafite/70">
-              Desconfie de quem pede dinheiro adiantado para garantir a vaga. O NaRota nunca cobra de quem procura trabalho.
-            </p>
-            <Link href={`/denunciar?oportunidade=${o.id}`} className="mt-2 inline-block text-sm text-grafite/60 underline underline-offset-4">
+            <Link href={`/denunciar?oportunidade=${o.id}`} className="inline-block text-sm text-grafite/60 underline underline-offset-4">
               Denunciar esta vaga
             </Link>
             {pixAtivo() && !o.destaque && (

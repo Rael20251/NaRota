@@ -7,6 +7,8 @@ import type { AnuncioDaConta, Conta, MotoristaDaConta, VagaDaConta } from "@/lib
 import { nomeCategoria } from "@/lib/catalogo";
 import { enviar } from "@/lib/enviar";
 import { formatarTelefone } from "@/lib/telefone";
+import { Avisos, IndicarColega, MeuDesempenho, PedidosParaVoce, VagasParaVoce, type Extras } from "./ContaExtras";
+import { FotosAnuncio } from "./FotosAnuncio";
 import { OpcoesRegiao } from "./OpcoesCatalogo";
 import { Cartao, estiloBotao, estiloBotaoClaro, estiloBotaoEscuro, estiloCampo } from "./ui";
 
@@ -23,13 +25,14 @@ const nomeStatus: Record<string, string> = {
 const corStatus = (s: string) =>
   s === "publicado" || s === "aberta" ? "bg-limao text-grafite" : s.startsWith("oculta") || s === "oculto" ? "bg-red-100 text-red-800" : "bg-black/5 text-grafite/70";
 
-type Props = { conta: Conta; anuncios: AnuncioDaConta[]; vagas: VagaDaConta[]; motorista: MotoristaDaConta | null };
+type Props = { conta: Conta; anuncios: AnuncioDaConta[]; vagas: VagaDaConta[]; motorista: MotoristaDaConta | null; extras?: Extras };
 
-export function MinhaConta({ conta, anuncios, vagas, motorista }: Props) {
+export function MinhaConta({ conta, anuncios, vagas, motorista, extras }: Props) {
   const router = useRouter();
   const ativos = anuncios.filter((a) => a.status !== "oculto");
   const vagasAtivas = vagas.filter((v) => v.status === "em_revisao" || v.status === "aberta");
   const limite = conta.plano === "pro" ? 10 : 1;
+  const anuncio = ativos[0];
 
   return (
     <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
@@ -41,8 +44,21 @@ export function MinhaConta({ conta, anuncios, vagas, motorista }: Props) {
           {anuncios.length ? (
             <ul className="mt-4 divide-y divide-black/5">
               {anuncios.map((a) => (
-                <ItemLista key={a.id} titulo={a.titulo} detalhe={nomeCategoria(a.categoria)} status={a.status}>
+                <ItemLista key={a.id} titulo={a.titulo} detalhe={`${nomeCategoria(a.categoria)}${a.pausado ? " · em pausa" : ""}`} status={a.status}>
                   {a.status === "publicado" && <Link href={`/profissional/${a.id}`} className="underline">Ver</Link>}
+                  {a.status !== "oculto" && (
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const r = await enviar("/api/conta/anuncio/pausar", { id: a.id, pausado: !a.pausado });
+                        if (r.ok) router.refresh();
+                      }}
+                      className="underline"
+                      title={a.pausado ? "Voltar a receber chamadas" : "Férias ou agenda cheia: o anúncio fica no ar com o aviso de pausa"}
+                    >
+                      {a.pausado ? "Voltar" : "Pausar"}
+                    </button>
+                  )}
                   {a.status !== "oculto" && <Link href="/ofereco?editar=1" className="underline">Editar</Link>}
                   {a.status !== "oculto" && (
                     <Acao
@@ -58,10 +74,15 @@ export function MinhaConta({ conta, anuncios, vagas, motorista }: Props) {
           ) : (
             <p className="mt-4 text-sm text-grafite/60">Você ainda não tem anúncio.</p>
           )}
+          {anuncio && <FotosAnuncio fotos={anuncio.fotos} aoMudar={() => router.refresh()} />}
           {ativos.length < limite && (
             <Link href="/ofereco" className={`${estiloBotao} mt-4`}>Criar meu anúncio</Link>
           )}
         </Cartao>
+
+        {extras?.desempenho && <MeuDesempenho d={extras.desempenho} />}
+        {anuncio && extras && <PedidosParaVoce pedidos={extras.pedidos} />}
+        {anuncio && extras && <VagasParaVoce vagas={extras.vagas} categoria={anuncio.categoria} />}
 
         <PerfilContratante conta={conta} aoSalvar={() => router.refresh()} />
 
@@ -105,6 +126,15 @@ export function MinhaConta({ conta, anuncios, vagas, motorista }: Props) {
           </ul>
           <Link href="/destaque" className={`${estiloBotaoEscuro} mt-4 w-full`}>Aparecer em destaque</Link>
         </Cartao>
+
+        <Cartao>
+          <h2 className="font-extrabold">Meus profissionais</h2>
+          <p className="mt-1 text-sm text-grafite/60">Quem você salvou e quem você já chamou, com o botão Chamar de novo.</p>
+          <Link href="/meus" className={`${estiloBotaoClaro} mt-3 w-full`}>Abrir</Link>
+        </Cartao>
+
+        {extras && <Avisos inicial={conta.avisos} ligados={extras.avisosLigados} />}
+        {extras?.linkConvite && <IndicarColega link={extras.linkConvite} indicados={extras.indicados} />}
 
         <Motorista motorista={motorista} temTelefone={!!conta.telefone} aoPedir={() => router.refresh()} />
 

@@ -5,12 +5,12 @@ import { enviar } from "@/lib/enviar";
 import { Cartao } from "./ui";
 
 type Estado = "pendente" | "aprovado" | "oculto";
-type Item = { id: string; tipo: string; titulo: string; detalhe: string; estado: Estado };
-export type ItemFila = { id: string; tipo: "perfil" | "vaga" | "avaliacao" | "denuncia" | "motorista"; titulo: string; detalhe: string };
+type Item = { id: string; tipo: string; titulo: string; detalhe: string; estado: Estado; imagem?: string };
+export type ItemFila = { id: string; tipo: "perfil" | "vaga" | "avaliacao" | "denuncia" | "motorista" | "foto"; titulo: string; detalhe: string; imagem?: string };
 export type Numeros = { perfis: number; vagas: number; contatosSemana: number };
 
-const nomeTipo = { perfil: "Perfil novo", vaga: "Vaga nova", avaliacao: "Avaliação", denuncia: "Denúncia", motorista: "Motorista parceiro" } as const;
-const tipoApi: Record<string, ItemFila["tipo"] | undefined> = { "Perfil novo": "perfil", "Vaga nova": "vaga", "Avaliação": "avaliacao", "Denúncia": "denuncia", "Motorista parceiro": "motorista" };
+const nomeTipo = { perfil: "Perfil novo", vaga: "Vaga nova", avaliacao: "Avaliação", denuncia: "Denúncia", motorista: "Motorista parceiro", foto: "Foto nova" } as const;
+const tipoApi: Record<string, ItemFila["tipo"] | undefined> = { "Perfil novo": "perfil", "Vaga nova": "vaga", "Avaliação": "avaliacao", "Denúncia": "denuncia", "Motorista parceiro": "motorista", "Foto nova": "foto" };
 
 const inicial: Item[] = [
   { id: "a1", tipo: "Perfil novo", titulo: "Joana R. · Diarista", detalhe: "Asa Sul e Asa Norte · telefone confirmado", estado: "pendente" },
@@ -75,10 +75,16 @@ export function Admin({ fila, numeros }: { fila?: ItemFila[]; numeros?: Numeros 
           .map((i) => (
             <li key={i.id}>
               <Cartao className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div>
+                <div className="flex items-start gap-3">
+                  {i.imagem && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <a href={i.imagem} target="_blank" rel="noopener noreferrer"><img src={i.imagem} alt="" className="h-24 w-24 shrink-0 rounded-xl object-cover" /></a>
+                  )}
+                  <div>
                   <p className="text-xs font-bold uppercase tracking-wider text-grafite/50">{i.tipo}</p>
                   <p className="font-bold">{i.titulo}</p>
                   <p className="text-sm text-grafite/60">{i.detalhe}</p>
+                  </div>
                 </div>
                 {i.estado === "pendente" ? (
                   <div className="flex shrink-0 gap-2">

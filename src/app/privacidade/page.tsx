@@ -34,6 +34,11 @@ export default function Privacidade() {
             aceitar; esse número não aparece para ninguém.
           </li>
           <li>Avaliações e denúncias que você envia ou recebe.</li>
+          <li>Fotos dos trabalhos que você põe no anúncio (públicas depois da revisão; você pode apagar quando quiser).</li>
+          <li>Pedido de orçamento: nome, WhatsApp e a descrição do serviço, enviados com seu consentimento para até 3 profissionais da região escolhida.</li>
+          <li>Dia do serviço, confirmação de presença e se o profissional compareceu, para os lembretes e o indicador de comparecimento do perfil.</li>
+          <li>Número de visitas a cada anúncio, por dia e sem identificar quem visitou.</li>
+          <li>Favoritos e contatos de “Meus profissionais” ficam guardados no seu próprio celular (e, se você entrou na conta, os contatos ficam ligados a ela).</li>
         </ul>
         <h2>Para que usamos</h2>
         <ul>
@@ -41,6 +46,7 @@ export default function Privacidade() {
           <li>Registrar se o serviço fechou e liberar avaliações.</li>
           <li>Prevenir golpes, perfis falsos e abusos.</li>
           <li>Medir quantas visitas e cadastros vieram de cada motorista parceiro, de forma agregada.</li>
+          <li>Mandar avisos sobre o que você fez no site (anúncio aprovado, pedido de orçamento, vaga nova na sua área, lembrete da véspera, resumo da semana). Dá para desligar em Minha conta.</li>
         </ul>
         <h2>O que não fazemos</h2>
         <ul>

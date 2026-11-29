@@ -1,7 +1,7 @@
 import "server-only";
 import { NextResponse, type NextRequest } from "next/server";
 import type { z } from "zod";
-import { COOKIE_ORIGEM } from "@/middleware";
+import { COOKIE_CONVITE, COOKIE_ORIGEM } from "@/middleware";
 import { sessaoAtual } from "./auth";
 import { contaDaSessao } from "./contas";
 import { ErroConta } from "./erros";
@@ -35,7 +35,7 @@ export function responderErro(contexto: string, e: unknown) {
 export async function exigirConta(req: NextRequest) {
   const sessao = await sessaoAtual();
   if (!sessao) return { erro: NextResponse.json({ erro: "Entre na sua conta para continuar." }, { status: 401 }) } as const;
-  const conta = await contaDaSessao(sessao, req.cookies.get(COOKIE_ORIGEM)?.value);
+  const conta = await contaDaSessao(sessao, req.cookies.get(COOKIE_ORIGEM)?.value, req.cookies.get(COOKIE_CONVITE)?.value);
   if (!conta) return { erro: NextResponse.json({ erro: "Contas não estão disponíveis na demonstração." }, { status: 503 }) } as const;
   return { conta } as const;
 }

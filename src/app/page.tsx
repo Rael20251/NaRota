@@ -10,6 +10,7 @@ const entradas = [
     sub: "Diarista, eletricista, encanador…",
     destaque: true,
   },
+  { href: "/pedir", titulo: "Pedir orçamentos", sub: "Conte uma vez, até 3 profissionais te chamam", tag: "Novo" },
   { href: "/ofereco", titulo: "Ofereço meus serviços", sub: "Divulgue seu trabalho", tag: "Grátis" },
   { href: "/procuro-trabalho", titulo: "Procuro trabalho", sub: "Diárias, freelas e vagas", tag: "Grátis" },
   { href: "/contratar", titulo: "Preciso contratar", sub: "Publique uma diária ou vaga", tag: "Grátis" },
@@ -58,14 +59,14 @@ export default function Home() {
       <AvisoDemo />
 
       <main className="mx-auto mt-6 max-w-5xl px-4 pb-16">
-        <nav aria-label="O que você precisa hoje?" className="grid gap-3 sm:grid-cols-3">
+        <nav aria-label="O que você precisa hoje?" className="grid gap-3 sm:grid-cols-2">
           {entradas.map((e) => (
             <Link
               key={e.href}
               href={e.href}
               className={`group flex items-center justify-between gap-4 rounded-2xl p-5 shadow-sm ring-1 transition hover:-translate-y-0.5 hover:shadow-md ${
                 e.destaque
-                  ? "bg-limao ring-limao sm:col-span-3"
+                  ? "bg-limao ring-limao sm:col-span-2"
                   : "bg-white ring-black/5"
               }`}
             >

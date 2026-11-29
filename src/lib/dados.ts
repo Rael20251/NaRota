@@ -36,6 +36,12 @@ export type Perfil = {
   verificacao: 0 | 1 | 2 | 3;
   comparecimento?: { foi: number; total: number };
   contratadoPorVizinhos: number;
+  /** Endereços das fotos dos trabalhos já aprovadas. */
+  fotos?: string[];
+  /** Em pausa: aparece, mas avisa que não está pegando serviço agora. */
+  pausado?: boolean;
+  /** Quantos clientes marcaram "Respondeu rápido" na avaliação. */
+  respondeRapido?: number;
   whatsapp: string;
   destaqueAte?: string;
   avaliacoes: Avaliacao[];

@@ -16,13 +16,40 @@ export async function avisarEquipe(assunto: string, linhas: string[]) {
   await enviarEmail(para.split(",").map((x) => x.trim()), `NaRota: ${assunto}`, [...linhas, "", `Revisar: ${urlDoSite()}/admin`].join("\n"));
 }
 
-/** E-mail para o público (alertas) só quando há remetente próprio: o remetente de teste do Resend só entrega para o dono da conta. */
-export const emailPublicoAtivo = () => !!(process.env.RESEND_API_KEY && process.env.AVISO_REMETENTE);
+/** SMTP próprio (ex.: Gmail com senha de app), usado enquanto não há domínio verificado no Resend. */
+const smtpAtivo = () => !!(process.env.SMTP_HOST && process.env.SMTP_USUARIO && process.env.SMTP_SENHA);
 
-/** Envia um e-mail de texto pelo Resend. Devolve true se foi aceito. */
+/**
+ * E-mail para o público (alertas e avisos): pelo Resend com remetente próprio, ou pelo SMTP.
+ * O remetente de teste do Resend só entrega para o dono da conta.
+ */
+export const emailPublicoAtivo = () => !!(process.env.RESEND_API_KEY && process.env.AVISO_REMETENTE) || smtpAtivo();
+
+async function enviarPorSmtp(para: string[], assunto: string, texto: string) {
+  try {
+    const { createTransport } = await import("nodemailer");
+    const porta = Number(process.env.SMTP_PORTA || 465);
+    const t = createTransport({
+      host: process.env.SMTP_HOST,
+      port: porta,
+      secure: porta === 465,
+      auth: { user: process.env.SMTP_USUARIO, pass: process.env.SMTP_SENHA },
+    });
+    // Um e-mail por pessoa: ninguém vê o endereço dos outros.
+    for (const p of para) await t.sendMail({ from: process.env.SMTP_REMETENTE || `NaRota <${process.env.SMTP_USUARIO}>`, to: p, subject: assunto, text: texto });
+    return true;
+  } catch (e) {
+    console.error("[smtp]", e);
+    return false;
+  }
+}
+
+/** Envia um e-mail de texto pelo Resend (ou pelo SMTP, se configurado e sem remetente no Resend). Devolve true se foi aceito. */
 export async function enviarEmail(para: string[], assunto: string, texto: string) {
+  if (!para.length) return false;
   const chave = process.env.RESEND_API_KEY;
-  if (!chave || !para.length) return false;
+  if (smtpAtivo() && !(chave && process.env.AVISO_REMETENTE)) return enviarPorSmtp(para, assunto, texto);
+  if (!chave) return false;
   try {
     const r = await fetch("https://api.resend.com/emails", {
       method: "POST",

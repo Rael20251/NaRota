@@ -1,12 +1,13 @@
 import { after, NextResponse, type NextRequest } from "next/server";
 import { notificarAlertas } from "@/lib/alertas";
+import { avisarAnuncioAprovado, avisarVagaNova } from "@/lib/lembretes";
 import { z } from "zod";
 import { falhaInterna, lerCorpo } from "@/lib/api";
 import { moderar } from "@/lib/repo";
 
 // Protegida pela senha do /admin no middleware.
 const Esquema = z.object({
-  tipo: z.enum(["perfil", "vaga", "avaliacao", "denuncia", "motorista"]),
+  tipo: z.enum(["perfil", "vaga", "avaliacao", "denuncia", "motorista", "foto"]),
   id: z.string().uuid(),
   aprovar: z.boolean(),
 });
@@ -19,6 +20,9 @@ export async function POST(req: NextRequest) {
     // Aprovado: avisa quem tinha alerta compatível (depois de responder ao painel).
     const { tipo, id, aprovar } = c.dados;
     if (aprovar && (tipo === "perfil" || tipo === "vaga")) after(() => notificarAlertas(tipo, id));
+    // E avisa o dono do anúncio, ou os profissionais da região quando é vaga.
+    if (aprovar && tipo === "perfil") after(() => avisarAnuncioAprovado(id));
+    if (aprovar && tipo === "vaga") after(() => avisarVagaNova(id));
     return NextResponse.json({ ok: true });
   } catch (e) {
     return falhaInterna("moderar", e);

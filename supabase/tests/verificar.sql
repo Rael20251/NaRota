@@ -241,4 +241,44 @@ do $$ begin
 end $$;
 reset role;
 
+
+-- Ideias dos concorrentes: visitas, fotos, comparecimento e "responde rápido"
+do $$
+declare p uuid; u uuid; ped uuid;
+begin
+  select id, usuario_id into p, u from perfis where status = 'publicado' and titulo like 'Diarista%' limit 1;
+  perform registrar_visita_perfil(p);
+  perform registrar_visita_perfil(p);
+  assert (select visitas from perfil_visitas where perfil_id = p) = 2, 'visitas do perfil erradas';
+
+  -- Foto só aparece depois de aprovada
+  insert into perfil_fotos (perfil_id, caminho) values (p, p || '/a.jpg');
+  assert (select cardinality(fotos) from vw_perfis where id = p) = 0, 'foto pendente apareceu';
+  update perfil_fotos set status = 'aprovada' where perfil_id = p;
+  assert (select cardinality(fotos) from vw_perfis where id = p) = 1, 'foto aprovada não apareceu';
+
+  -- Comparecimento: conta só quem o contratante respondeu
+  insert into pedidos_contato (perfil_id, data_servico, compareceu) values (p, current_date - 1, true) returning id into ped;
+  insert into pedidos_contato (perfil_id, data_servico, compareceu) values (p, current_date - 2, false);
+  insert into pedidos_contato (perfil_id, data_servico) values (p, current_date + 1);
+  assert (select compareceu_vezes from vw_perfis where id = p) = 1, 'comparecimento errado';
+  assert (select comparecimento_total from vw_perfis where id = p) = 2, 'total de comparecimento errado';
+
+  -- Pausar não tira o perfil da visão
+  update perfis set pausado = true where id = p;
+  assert (select pausado from vw_perfis where id = p), 'pausa não apareceu';
+  update perfis set pausado = false where id = p;
+
+  -- Convite: todo usuário tem código, e ele é único
+  assert (select count(*) from usuarios where codigo_convite is null) = 0, 'usuário sem código de convite';
+
+  -- Aviso sai uma vez só
+  insert into avisos_enviados (chave) values ('teste:1');
+  begin
+    insert into avisos_enviados (chave) values ('teste:1');
+    raise exception 'aviso repetido foi aceito';
+  exception when unique_violation then null;
+  end;
+end $$;
+
 \echo 'Banco OK: todas as verificações passaram.'

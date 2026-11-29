@@ -4,6 +4,7 @@ import { db } from "./repo";
 import { ErroConta } from "./erros";
 import type { Sessao } from "./auth";
 import { erroDoBanco as falhou } from "./erros";
+import { MAX_FOTOS, urlFoto } from "./fotos";
 
 /** Dados da conta de quem está logado (a linha de `usuarios` ligada ao login). */
 export type Conta = {
@@ -15,9 +16,14 @@ export type Conta = {
   contratanteNome: string | null;
   contratanteTipo: "pessoa" | "empresa" | null;
   plano: "gratis" | "pro";
+  /** Recebe avisos por e-mail e WhatsApp. */
+  avisos: boolean;
+  /** Código do link "indique um colega". */
+  codigoConvite: string | null;
 };
 
-export type AnuncioDaConta = { id: string; titulo: string; status: string; categoria: string };
+export type FotoDaConta = { id: string; url: string; status: "pendente" | "aprovada" | "recusada" };
+export type AnuncioDaConta = { id: string; titulo: string; status: string; categoria: string; regioes: string[]; pausado: boolean; fotos: FotoDaConta[] };
 export type VagaDaConta = { id: string; titulo: string; status: string; quando: string };
 export type MotoristaDaConta = { codigo: string; status: "pendente" | "ativo" | "recusado"; aplicativo: string | null; carro: string | null };
 
@@ -31,14 +37,19 @@ function linhaParaConta(l: Record<string, unknown>, regiao: string | null): Cont
     contratanteNome: (l.contratante_nome as string) ?? null,
     contratanteTipo: (l.contratante_tipo as Conta["contratanteTipo"]) ?? null,
     plano: (l.plano as Conta["plano"]) ?? "gratis",
+    avisos: l.avisos !== false,
+    codigoConvite: (l.codigo_convite as string) ?? null,
   };
 }
 
-/** Acha a conta pelo login; na primeira vez, cria. `motorista` é o código do QR por onde a pessoa chegou. */
-export async function contaDaSessao(sessao: Sessao, motorista?: string): Promise<Conta | null> {
+/**
+ * Acha a conta pelo login; na primeira vez, cria. `motorista` é o código do QR por onde a pessoa chegou;
+ * `convite`, o código do colega que indicou.
+ */
+export async function contaDaSessao(sessao: Sessao, motorista?: string, convite?: string): Promise<Conta | null> {
   const s = db();
   if (!s) return null;
-  const sel = "id, nome_publico, email, telefone, contratante_nome, contratante_tipo, plano, regioes(slug)";
+  const sel = "id, nome_publico, email, telefone, contratante_nome, contratante_tipo, plano, avisos, codigo_convite, regioes(slug)";
   const atual = await s.from("usuarios").select(sel).eq("auth_id", sessao.authId).maybeSingle();
   falhou("conta", atual.error);
   if (atual.data) {
@@ -46,11 +57,12 @@ export async function contaDaSessao(sessao: Sessao, motorista?: string): Promise
     return linhaParaConta(d, d.regioes?.slug ?? null);
   }
   const origem = motorista ? (await s.from("motoristas").select("id").eq("codigo", motorista).eq("status", "ativo").maybeSingle()).data : null;
+  const indicou = convite && /^[0-9a-f]{8}$/.test(convite) ? (await s.from("usuarios").select("id").eq("codigo_convite", convite).maybeSingle()).data : null;
   const nome = (sessao.nome ?? sessao.email?.split("@")[0] ?? "Usuário").slice(0, 60).padEnd(2, ".");
   const novo = await s
     .from("usuarios")
-    .insert({ auth_id: sessao.authId, email: sessao.email, nome_publico: nome, origem_motorista: origem?.id ?? null })
-    .select("id, nome_publico, email, telefone, contratante_nome, contratante_tipo, plano")
+    .insert({ auth_id: sessao.authId, email: sessao.email, nome_publico: nome, origem_motorista: origem?.id ?? null, indicado_por: indicou?.id ?? null })
+    .select("id, nome_publico, email, telefone, contratante_nome, contratante_tipo, plano, avisos, codigo_convite")
     .single();
   falhou("criar conta", novo.error);
   return linhaParaConta(novo.data as Record<string, unknown>, null);
@@ -72,6 +84,13 @@ export type DadosConta = {
   aceitouTermos?: boolean;
 };
 
+export async function salvarAvisos(id: string, avisos: boolean) {
+  const s = db();
+  if (!s) return;
+  const { error } = await s.from("usuarios").update({ avisos }).eq("id", id);
+  falhou("salvarAvisos", error);
+}
+
 export async function salvarConta(id: string, d: Partial<DadosConta>) {
   const s = db();
   if (!s) return;
@@ -92,7 +111,7 @@ export async function resumoDaConta(id: string) {
   const s = db();
   if (!s) return { anuncios: [], vagas: [], motorista: null };
   const [a, v, m] = await Promise.all([
-    s.from("perfis").select("id, titulo, status, categorias(slug)").eq("usuario_id", id).order("criado_em", { ascending: false }),
+    s.from("perfis").select("id, titulo, status, pausado, categorias(slug), perfil_regioes(regioes(slug)), perfil_fotos(id, caminho, status, criado_em)").eq("usuario_id", id).order("criado_em", { ascending: false }),
     s.from("oportunidades").select("id, titulo, status, quando").eq("contratante_id", id).order("criado_em", { ascending: false }).limit(20),
     s.from("motoristas").select("codigo, status, aplicativo, carro").eq("usuario_id", id).maybeSingle(),
   ]);
@@ -105,6 +124,12 @@ export async function resumoDaConta(id: string) {
       titulo: x.titulo as string,
       status: x.status as string,
       categoria: (x.categorias as unknown as { slug: string } | null)?.slug ?? "",
+      regioes: ((x.perfil_regioes as unknown as { regioes: { slug: string } | null }[]) ?? []).map((r) => r.regioes?.slug).filter((r): r is string => !!r),
+      pausado: !!x.pausado,
+      fotos: ((x.perfil_fotos as unknown as { id: string; caminho: string; status: FotoDaConta["status"]; criado_em: string }[]) ?? [])
+        .filter((f) => f.status !== "recusada")
+        .sort((a, b) => a.criado_em.localeCompare(b.criado_em))
+        .map((f) => ({ id: f.id, url: urlFoto(f.caminho), status: f.status })),
     })) as AnuncioDaConta[],
     vagas: (v.data ?? []) as VagaDaConta[],
     motorista: (m.data as MotoristaDaConta | null) ?? null,
@@ -277,4 +302,50 @@ export async function apagarConta(id: string, authId: string) {
   falhou("apagar conta", u.error);
   const a = await s.auth.admin.deleteUser(authId);
   if (a.error) console.error("[apagarConta] login não apagado:", a.error.message);
+}
+
+// Fotos dos trabalhos e pausa do anúncio ---------------------------------------------
+
+/** O anúncio ativo da conta (o plano grátis tem 1). */
+async function anuncioAtivo(s: SupabaseClient, usuarioId: string, id?: string) {
+  let q = s.from("perfis").select("id").eq("usuario_id", usuarioId).neq("status", "oculto");
+  if (id) q = q.eq("id", id);
+  const { data, error } = await q.order("criado_em", { ascending: false }).limit(1).maybeSingle();
+  falhou("anuncioAtivo", error);
+  return (data?.id as string) ?? null;
+}
+
+/** Guarda a foto no Storage e deixa pendente de moderação. */
+export async function adicionarFoto(usuarioId: string, bytes: Uint8Array, tipo: "image/jpeg" | "image/webp") {
+  const s = db();
+  if (!s) return { id: "demo" };
+  const perfil = await anuncioAtivo(s, usuarioId);
+  if (!perfil) throw new ErroConta("Crie seu anúncio antes de pôr fotos.", 400);
+  const { count } = await s.from("perfil_fotos").select("id", { count: "exact", head: true }).eq("perfil_id", perfil).neq("status", "recusada");
+  if ((count ?? 0) >= MAX_FOTOS) throw new ErroConta(`Cabem até ${MAX_FOTOS} fotos. Apague uma para pôr outra.`, 400);
+  const caminho = `${perfil}/${crypto.randomUUID()}.${tipo === "image/webp" ? "webp" : "jpg"}`;
+  const up = await s.storage.from("fotos").upload(caminho, bytes, { contentType: tipo, upsert: false });
+  if (up.error) throw new Error(`upload: ${up.error.message}`);
+  const { data, error } = await s.from("perfil_fotos").insert({ perfil_id: perfil, caminho }).select("id").single();
+  falhou("adicionarFoto", error);
+  return { id: data!.id as string };
+}
+
+export async function apagarFoto(usuarioId: string, fotoId: string) {
+  const s = db();
+  if (!s) return true;
+  const { data } = await s.from("perfil_fotos").select("id, caminho, perfis!inner(usuario_id)").eq("id", fotoId).eq("perfis.usuario_id", usuarioId).maybeSingle();
+  if (!data) return false;
+  await s.storage.from("fotos").remove([data.caminho as string]);
+  const { error } = await s.from("perfil_fotos").delete().eq("id", fotoId);
+  falhou("apagarFoto", error);
+  return true;
+}
+
+export async function pausarAnuncio(usuarioId: string, id: string, pausado: boolean) {
+  const s = db();
+  if (!s) return true;
+  const { error, count } = await s.from("perfis").update({ pausado }, { count: "exact" }).eq("id", id).eq("usuario_id", usuarioId).neq("status", "oculto");
+  falhou("pausarAnuncio", error);
+  return (count ?? 0) > 0;
 }

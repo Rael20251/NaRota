@@ -6,7 +6,7 @@ import { enviar } from "@/lib/enviar";
 import { CampoIsca, Cartao, estiloBotao, estiloBotaoClaro, estiloCampo } from "./ui";
 
 const criterios = {
-  profissional: ["Pontualidade", "Qualidade do serviço", "Comunicação", "Organização", "Profissionalismo"],
+  profissional: ["Pontualidade", "Respondeu rápido", "Qualidade do serviço", "Comunicação", "Organização", "Profissionalismo"],
   contratante: ["Respeito", "Combinado claro", "Boas condições de trabalho", "Pagou o combinado"],
 };
 
