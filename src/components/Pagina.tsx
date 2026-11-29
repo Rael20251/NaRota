@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { Heart } from "lucide-react";
 import { BarraInferior } from "./BarraInferior";
 import { Logo } from "./Logo";
+import { MovimentoPagina } from "./movimento/MovimentoGlobal";
 
 const links = [
   { href: "/buscar", t: "Buscar" },
@@ -16,23 +17,24 @@ export async function estaLogado() {
 }
 
 /** Cabeçalho branco e fino, igual em todas as telas. */
-export function Cabecalho({ logado, largura = "max-w-5xl" }: { logado: boolean; largura?: string }) {
+export function Cabecalho({ logado, largura = "max-w-5xl", escuro = false }: { logado: boolean; largura?: string; escuro?: boolean }) {
+  const passa = escuro ? "hover:bg-white/10 hover:text-white" : "hover:bg-nevoa hover:text-grafite";
   return (
-    <header className="sticky top-0 z-30 border-b border-linha bg-white/90 backdrop-blur">
+    <header className={`sticky top-0 z-30 border-b backdrop-blur-xl ${escuro ? "border-white/10 bg-grafite/75 text-white" : "border-linha bg-white/80"}`}>
       <div className={`mx-auto flex ${largura} items-center justify-between gap-4 px-4 py-3`}>
-        <Link href="/" aria-label="NaRota, início" className="toque">
-          <Logo claro={false} />
+        <Link href="/" aria-label="NaRota, início" className="toque" data-magnetico="0.25">
+          <Logo claro={escuro} />
         </Link>
-        <nav className="flex items-center gap-1 text-sm font-semibold text-grafite/70">
+        <nav className={`flex items-center gap-1 text-sm font-semibold ${escuro ? "text-white/70" : "text-grafite/70"}`}>
           {links.map((l) => (
-            <Link key={l.href} href={l.href} className="hidden rounded-full px-3 py-2 hover:bg-nevoa hover:text-grafite sm:inline">
+            <Link key={l.href} href={l.href} data-magnetico="0.3" className={`hidden rounded-full px-3 py-2 sm:inline ${passa}`}>
               {l.t}
             </Link>
           ))}
-          <Link href="/meus" aria-label="Profissionais salvos" title="Profissionais salvos" className="hidden rounded-full p-2 hover:bg-nevoa hover:text-grafite sm:inline-flex">
+          <Link href="/meus" aria-label="Profissionais salvos" title="Profissionais salvos" data-magnetico="0.3" className={`hidden rounded-full p-2 sm:inline-flex ${passa}`}>
             <Heart aria-hidden="true" className="h-5 w-5" />
           </Link>
-          <Link href={logado ? "/conta" : "/entrar"} className="toque rounded-full px-4 py-2 text-grafite ring-1 ring-linha hover:bg-nevoa">
+          <Link href={logado ? "/conta" : "/entrar"} data-magnetico="0.3" className={`toque rounded-full px-4 py-2 ring-1 ${escuro ? "bg-limao text-grafite ring-limao hover:bg-white" : "text-grafite ring-linha hover:bg-nevoa"}`}>
             {logado ? "Minha conta" : "Entrar"}
           </Link>
         </nav>
@@ -59,16 +61,18 @@ export async function Pagina({
       <Cabecalho logado={logado} largura={largura} />
       <AvisoDemo />
       {titulo && (
-        <div className="bg-gradient-to-b from-limao-claro to-white">
-          <div className={`mx-auto ${largura} px-4 pb-2 pt-8 sm:pt-10`}>
-            <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{titulo}</h1>
-            {sub && <p className="mt-2 max-w-2xl text-grafite/60">{sub}</p>}
+        <div className="relative overflow-hidden bg-gradient-to-b from-limao-claro to-white">
+          <div className="aurora opacity-40 [mask-image:linear-gradient(#000_40%,transparent)]" aria-hidden="true"><i /><i /><i /></div>
+          <div className={`relative mx-auto ${largura} px-4 pb-4 pt-8 sm:pb-6 sm:pt-12`}>
+            <h1 data-revela-texto className="text-3xl font-extrabold tracking-tight sm:text-5xl">{titulo}</h1>
+            {sub && <p data-revela data-atraso="0.15" className="mt-2 max-w-2xl text-grafite/60">{sub}</p>}
           </div>
         </div>
       )}
       <main className={`mx-auto ${largura} px-4 pb-24 pt-6 sm:pb-12`}>{children}</main>
       <Rodape />
       <BarraInferior logado={logado} />
+      <MovimentoPagina />
     </>
   );
 }
@@ -84,22 +88,39 @@ export function AvisoDemo() {
 }
 
 export function Rodape() {
+  const links = [
+    { href: "/destaque", t: "Destaque" },
+    { href: "/motorista", t: "Motorista parceiro" },
+    { href: "/ajuda", t: "Ajuda e contato" },
+    { href: "/seguranca", t: "Segurança" },
+    { href: "/termos", t: "Termos" },
+    { href: "/privacidade", t: "Privacidade" },
+  ];
   return (
-    <footer className="mt-8 bg-nevoa pb-20 sm:pb-0">
-      <div className="mx-auto flex max-w-5xl flex-col gap-3 px-4 py-6 text-sm text-grafite/60 sm:flex-row sm:items-center sm:justify-between">
-        <span>NaRota · Brasília, DF e Entorno</span>
-        <nav className="flex flex-wrap gap-x-4 gap-y-1">
-          <Link href="/destaque" className="hover:text-grafite">Destaque</Link>
-          <Link href="/motorista" className="hover:text-grafite">Motorista parceiro</Link>
-          <Link href="/ajuda" className="hover:text-grafite">Ajuda e contato</Link>
-          <Link href="/seguranca" className="hover:text-grafite">Segurança</Link>
-          <Link href="/termos" className="hover:text-grafite">Termos</Link>
-          <Link href="/privacidade" className="hover:text-grafite">Privacidade</Link>
+    <footer className="relative mt-8 overflow-hidden bg-grafite pb-24 text-white sm:pb-0">
+      <div className="mx-auto grid max-w-5xl grid-cols-1 gap-8 px-4 pt-12 sm:grid-cols-[1fr_auto]">
+        <div data-revela>
+          <p className="font-titulo text-2xl font-extrabold leading-tight sm:text-3xl">
+            Quem faz, <span className="text-limao">perto de você.</span>
+          </p>
+          <p className="mt-2 text-sm text-white/50">Brasília, DF e Entorno · sem taxa por contato</p>
+        </div>
+        <nav className="grid grid-cols-2 gap-x-8 gap-y-2 text-sm text-white/60" data-revela-grupo>
+          {links.map((l) => (
+            <Link key={l.href} href={l.href} className="group inline-flex items-center gap-1 hover:text-limao">
+              <span className="h-px w-0 bg-limao transition-all duration-300 group-hover:w-3" aria-hidden="true" />
+              {l.t}
+            </Link>
+          ))}
         </nav>
       </div>
-      <p className="mx-auto max-w-5xl px-4 pb-6 text-xs text-grafite/50">
-        O NaRota não intermedeia pagamentos e não cobra por contato.
-      </p>
+      <p className="mx-auto max-w-5xl px-4 pt-8 text-xs text-white/40">O NaRota não intermedeia pagamentos e não cobra por contato.</p>
+      {/* Nome gigante, vazado, que desliza com a rolagem. */}
+      <div className="pointer-events-none select-none overflow-hidden pt-4" aria-hidden="true">
+        <p data-deslize="-18" className="whitespace-nowrap font-titulo text-[28vw] font-extrabold leading-[.8] tracking-tighter sm:text-[22vw]">
+          <span className="vazado text-white/25">Na</span><span className="vazado-limao">Rota</span><span className="vazado text-white/25">·Na</span>
+        </p>
+      </div>
     </footer>
   );
 }
