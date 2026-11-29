@@ -1,40 +1,43 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { nomeRegiao } from "@/lib/catalogo";
-import { dias, type Dia } from "@/lib/dados";
+import { dias, faixaPreco, type Dia } from "@/lib/dados";
+import { categoriasOrdenadas, descricaoPadrao, filtrarProfissoes, servicosSugeridos, tituloPadrao } from "@/lib/servicos";
 import { EscolherRegioes } from "./EscolherRegioes";
-import { OpcoesCategoria } from "./OpcoesCatalogo";
 import { enviar } from "@/lib/enviar";
 import type { PerfilSugerido } from "@/lib/estruturar";
 import { ConfirmarTelefone } from "./ConfirmarTelefone";
-import { CampoIsca, Cartao, estiloBotao, estiloBotaoClaro, estiloBotaoEscuro, estiloCampo } from "./ui";
+import { CampoIsca, Cartao, estiloBotao, estiloBotaoClaro, estiloCampo } from "./ui";
 
-type Etapa = "tipo" | "contar" | "revisar" | "contato" | "pronto";
+type Etapa = "tipo" | "servico" | "onde" | "contato" | "pronto";
 type Tipo = "servicos" | "trabalho";
 
 const passos: { id: Etapa; nome: string }[] = [
   { id: "tipo", nome: "Você" },
-  { id: "contar", nome: "Conte" },
-  { id: "revisar", nome: "Revise" },
+  { id: "servico", nome: "Serviço" },
+  { id: "onde", nome: "Onde e quando" },
   { id: "contato", nome: "Publique" },
 ];
 
-// Tipos mínimos da API de reconhecimento de voz do navegador.
-type Reconhecimento = {
-  lang: string;
-  continuous: boolean;
-  interimResults: boolean;
-  start(): void;
-  stop(): void;
-  onresult: ((e: { resultIndex: number; results: ArrayLike<{ 0: { transcript: string }; isFinal: boolean }> }) => void) | null;
-  onend: (() => void) | null;
-  onerror: (() => void) | null;
-};
+const unidades = ["por diária", "por hora", "por visita", "por serviço", "por evento", "por plantão"];
 
 /** Anúncio já publicado, para editar (vem de "Minha conta"). */
 export type AnuncioEditavel = Omit<PerfilSugerido, "avisos" | "dias"> & { id: string; tipo: Tipo; dias: string[] };
+
+const vazio: PerfilSugerido = {
+  categoria: "",
+  titulo: "",
+  descricao: "",
+  servicos: [],
+  regioes: [],
+  dias: [],
+  precoMin: null,
+  precoMax: null,
+  unidadePreco: "por diária",
+  avisos: [],
+};
 
 export function CadastroProfissional({
   tipoInicial,
@@ -49,16 +52,21 @@ export function CadastroProfissional({
   exigirCodigo?: boolean;
 }) {
   const [zapConfirmado, setZapConfirmado] = useState(false);
-  const [etapa, setEtapa] = useState<Etapa>(editar ? "revisar" : tipoInicial ? "contar" : "tipo");
+  const [etapa, setEtapa] = useState<Etapa>(editar || tipoInicial ? "servico" : "tipo");
   const [tipo, setTipo] = useState<Tipo>(editar?.tipo ?? tipoInicial ?? "servicos");
   const isca = useRef<HTMLInputElement>(null);
-  const [texto, setTexto] = useState("");
-  const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState("");
-  const [fonte, setFonte] = useState<"ia" | "local" | null>(null);
-  const [perfil, setPerfil] = useState<PerfilSugerido | null>(
-    editar ? { ...editar, dias: editar.dias as Dia[], avisos: [] } : null,
-  );
+  const [perfil, setPerfil] = useState<PerfilSugerido>(editar ? { ...editar, dias: editar.dias as Dia[], avisos: [] } : vazio);
+  // Texto livre só é usado se a pessoa escrever; senão montamos um a partir do que ela marcou.
+  const [sobre, setSobre] = useState(editar?.descricao ?? "");
+  const [outroServico, setOutroServico] = useState("");
+  const [buscaProfissao, setBuscaProfissao] = useState("");
+  const achadas = filtrarProfissoes(buscaProfissao);
+  // A profissão já escolhida continua visível mesmo que não combine com o que foi escrito.
+  const profissoesFiltradas = achadas.some((c) => c.slug === perfil.categoria) || !perfil.categoria
+    ? achadas
+    : [...categoriasOrdenadas.filter((c) => c.slug === perfil.categoria), ...achadas];
+  const [aCombinar, setACombinar] = useState(editar ? editar.precoMin == null : true);
   const [nome, setNome] = useState(inicial?.nome ?? "");
   const [zap, setZap] = useState(inicial?.zap ?? "");
   const [aceite, setAceite] = useState(false);
@@ -66,11 +74,36 @@ export function CadastroProfissional({
   const [salvoDeVerdade, setSalvoDeVerdade] = useState(false);
   const [perfilId, setPerfilId] = useState("");
 
+  const atualizar = (parcial: Partial<PerfilSugerido>) => setPerfil((p) => ({ ...p, ...parcial }));
+  const alternar = <T,>(lista: T[], item: T) => (lista.includes(item) ? lista.filter((x) => x !== item) : [...lista, item]);
+  const zapValido = zap.replace(/\D/g, "").length >= 10;
+  const sugeridos = servicosSugeridos[perfil.categoria] ?? [];
+  // Serviços que a pessoa digitou e não estão na lista de sugestões.
+  const proprios = perfil.servicos.filter((s) => !sugeridos.includes(s));
+
+  function adicionarServico() {
+    const s = outroServico.trim().slice(0, 40);
+    if (s && !perfil.servicos.includes(s) && perfil.servicos.length < 10) atualizar({ servicos: [...perfil.servicos, s] });
+    setOutroServico("");
+  }
+
+  function montado(): PerfilSugerido {
+    const descricao = sobre.trim().length >= 10 ? sobre.trim() : descricaoPadrao({ tipo, ...perfil });
+    return {
+      ...perfil,
+      titulo: tituloPadrao(perfil.categoria, perfil.servicos),
+      descricao,
+      precoMin: aCombinar ? null : perfil.precoMin,
+      precoMax: aCombinar ? null : perfil.precoMax,
+    };
+  }
+
   async function publicar() {
-    if (!perfil) return;
     setPublicando(true);
     setErro("");
-    const { avisos: _avisos, ...dados } = perfil;
+    const final = montado();
+    setPerfil(final);
+    const { avisos: _avisos, ...dados } = final;
     delete (dados as Partial<AnuncioEditavel>).id;
     delete (dados as Partial<AnuncioEditavel>).tipo;
     const r = await enviar<{ id: string }>("/api/perfis", {
@@ -79,7 +112,7 @@ export function CadastroProfissional({
       telefone: zap,
       aceite,
       tipo,
-      geradoPorIa: fonte === "ia",
+      geradoPorIa: false,
       editarId: editar?.id,
       site: isca.current?.value,
     });
@@ -90,63 +123,7 @@ export function CadastroProfissional({
     setEtapa("pronto");
   }
 
-  // Ditado por voz (quando o navegador permite).
-  const [gravando, setGravando] = useState(false);
-  const [vozDisponivel, setVozDisponivel] = useState(false);
-  const rec = useRef<Reconhecimento | null>(null);
-  useEffect(() => {
-    const w = window as unknown as { SpeechRecognition?: new () => Reconhecimento; webkitSpeechRecognition?: new () => Reconhecimento };
-    setVozDisponivel(!!(w.SpeechRecognition || w.webkitSpeechRecognition));
-  }, []);
-
-  function alternarVoz() {
-    if (gravando) {
-      rec.current?.stop();
-      return;
-    }
-    const w = window as unknown as { SpeechRecognition?: new () => Reconhecimento; webkitSpeechRecognition?: new () => Reconhecimento };
-    const Classe = w.SpeechRecognition || w.webkitSpeechRecognition;
-    if (!Classe) return;
-    const r = new Classe();
-    r.lang = "pt-BR";
-    r.continuous = true;
-    r.interimResults = false;
-    r.onresult = (e) => {
-      let novo = "";
-      for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) novo += e.results[i][0].transcript;
-      if (novo) setTexto((t) => (t ? `${t} ${novo}` : novo).trim());
-    };
-    r.onend = () => setGravando(false);
-    r.onerror = () => setGravando(false);
-    rec.current = r;
-    r.start();
-    setGravando(true);
-  }
-
-  async function montar() {
-    setErro("");
-    setCarregando(true);
-    try {
-      const r = await fetch("/api/estruturar-perfil", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ texto }),
-      });
-      const dados = (await r.json()) as { perfil?: PerfilSugerido; fonte?: "ia" | "local"; erro?: string };
-      if (!r.ok || !dados.perfil) throw new Error(dados.erro ?? "Não deu para montar o perfil agora.");
-      setPerfil(dados.perfil);
-      setFonte(dados.fonte ?? null);
-      setEtapa("revisar");
-    } catch (e) {
-      setErro(e instanceof Error ? e.message : "Erro inesperado.");
-    } finally {
-      setCarregando(false);
-    }
-  }
-
-  const atualizar = (parcial: Partial<PerfilSugerido>) => setPerfil((p) => (p ? { ...p, ...parcial } : p));
-  const alternar = <T,>(lista: T[], item: T) => (lista.includes(item) ? lista.filter((x) => x !== item) : [...lista, item]);
-  const zapValido = zap.replace(/\D/g, "").length >= 10;
+  const precoOk = aCombinar || perfil.precoMin != null;
 
   return (
     <div className="relative mx-auto max-w-2xl">
@@ -178,7 +155,7 @@ export function CadastroProfissional({
                 type="button"
                 onClick={() => {
                   setTipo(v);
-                  setEtapa("contar");
+                  setEtapa("servico");
                 }}
                 className="rounded-2xl p-4 text-left ring-1 ring-black/10 transition hover:bg-limao/20 hover:ring-grafite"
               >
@@ -190,154 +167,176 @@ export function CadastroProfissional({
         </Cartao>
       )}
 
-      {etapa === "contar" && (
+      {etapa === "servico" && (
         <Cartao>
-          <h2 className="text-xl font-extrabold">Conte, do seu jeito, o que você faz</h2>
-          <p className="mt-1 text-grafite/60">
-            Pode escrever ou falar. Diga o serviço, as cidades onde atende, os dias livres e quanto costuma cobrar. A gente organiza
-            para você conferir.
-          </p>
-          <textarea
-            value={texto}
-            onChange={(e) => setTexto(e.target.value)}
-            rows={7}
+          <h2 className="text-xl font-extrabold">{tipo === "servicos" ? "Qual é o seu trabalho?" : "Em que você quer trabalhar?"}</h2>
+          <p className="mt-1 text-grafite/60">Escreva ou toque na sua profissão.</p>
+          <input
+            type="search"
+            value={buscaProfissao}
+            onChange={(e) => setBuscaProfissao(e.target.value)}
+            placeholder="Digite sua profissão: diarista, pintor…"
+            aria-label="Digite sua profissão"
             className={`${estiloCampo} mt-4`}
-            placeholder={
-              tipo === "servicos"
-                ? "Ex.: Sou diarista há 8 anos, faço faxina completa e passo roupa. Atendo em Águas Claras e Taguatinga, segunda, quarta e sexta. Cobro R$ 180 a diária."
-                : "Ex.: Trabalho de garçom em festas e buffets. Tenho disponibilidade sexta e sábado à noite na Asa Norte e em Águas Claras. Cobro uns R$ 150 por evento."
-            }
           />
-          <div className="mt-3 flex flex-wrap gap-2">
-            {vozDisponivel && (
-              <button type="button" onClick={alternarVoz} className={gravando ? estiloBotaoEscuro : estiloBotaoClaro}>
-                <span aria-hidden="true">{gravando ? "■" : "🎙"}</span>
-                {gravando ? "Parar de gravar" : "Falar em vez de escrever"}
+          {buscaProfissao.trim() && achadas.length === 1 && (
+            <p className="mt-2 text-sm text-grafite/60">Não achamos “{buscaProfissao.trim()}”. Toque em Outros serviços e escreva o que você faz.</p>
+          )}
+          <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {profissoesFiltradas.map((c) => (
+              <button
+                key={c.slug}
+                type="button"
+                aria-pressed={perfil.categoria === c.slug}
+                onClick={() => atualizar({ categoria: c.slug, servicos: perfil.categoria === c.slug ? perfil.servicos : [] })}
+                className={`rounded-xl px-4 py-3 text-left text-sm font-bold ring-1 transition ${
+                  perfil.categoria === c.slug ? "bg-grafite text-limao ring-grafite" : "bg-white ring-black/10 hover:ring-grafite"
+                }`}
+              >
+                {c.nome}
               </button>
+            ))}
+          </div>
+
+          {perfil.categoria && (
+            <fieldset className="mt-6">
+              <legend className="text-sm font-semibold">O que você faz? <span className="font-normal text-grafite/50">(marque quantos quiser)</span></legend>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {[...sugeridos, ...proprios].map((s) => (
+                  <Chip key={s} ativo={perfil.servicos.includes(s)} onClick={() => atualizar({ servicos: alternar(perfil.servicos, s).slice(0, 10) })}>
+                    {s}
+                  </Chip>
+                ))}
+              </div>
+              <div className="mt-3 flex gap-2">
+                <input
+                  value={outroServico}
+                  onChange={(e) => setOutroServico(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      adicionarServico();
+                    }
+                  }}
+                  maxLength={40}
+                  placeholder={sugeridos.length ? "Outro serviço (opcional)" : "Escreva o que você faz"}
+                  aria-label="Outro serviço"
+                  className={estiloCampo}
+                />
+                <button type="button" onClick={adicionarServico} disabled={!outroServico.trim()} className={estiloBotaoClaro}>
+                  Adicionar
+                </button>
+              </div>
+            </fieldset>
+          )}
+
+          <div className="mt-6 flex flex-wrap gap-2">
+            {editar ? (
+              <Link href="/conta" className={estiloBotaoClaro}>Cancelar</Link>
+            ) : (
+              <button type="button" onClick={() => setEtapa("tipo")} className={estiloBotaoClaro}>Voltar</button>
             )}
-            <button type="button" onClick={montar} disabled={carregando || texto.trim().length < 15} className={estiloBotao}>
-              {carregando ? "Montando seu perfil…" : "Montar meu perfil"}
+            <button
+              type="button"
+              onClick={() => setEtapa("onde")}
+              disabled={!perfil.categoria || (perfil.categoria === "outros" && !perfil.servicos.length)}
+              className={estiloBotao}
+            >
+              Continuar
             </button>
           </div>
-          {erro && <p className="mt-3 text-sm font-semibold text-red-700">{erro}</p>}
-          <p className="mt-4 text-xs text-grafite/50">
-            A IA só organiza o que você disse. Ela não inventa curso, registro ou experiência, e nada é publicado sem você aprovar.
-          </p>
+          {perfil.categoria === "outros" && !perfil.servicos.length && (
+            <p className="mt-3 text-sm text-grafite/60">Escreva o que você faz e toque em Adicionar.</p>
+          )}
         </Cartao>
       )}
 
-      {etapa === "revisar" && perfil && (
+      {etapa === "onde" && (
         <Cartao>
-          <h2 className="text-xl font-extrabold">{editar ? "Editar meu anúncio" : "Confira seu perfil"}</h2>
-          <p className="mt-1 text-sm text-grafite/60">
-            {editar
-              ? "Mude o que quiser. Depois de salvar, o anúncio passa por uma revisão rápida antes de voltar para a busca."
-              : `${fonte === "ia" ? "Montado pela IA a partir do que você contou." : "Organizado a partir do que você contou."} Mude o que quiser.`}
-          </p>
-          {perfil.avisos.length > 0 && (
-            <ul className="mt-4 space-y-1 rounded-xl bg-limao/30 p-3 text-sm">
-              {perfil.avisos.map((a) => (
-                <li key={a}>• {a}</li>
-              ))}
-            </ul>
-          )}
-          <div className="mt-4 grid gap-4">
-            <label className="text-sm font-semibold">
-              Nome que aparece no perfil
-              <input value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Ex.: Maria S." className={`${estiloCampo} mt-1`} />
-              <span className="mt-1 block text-xs font-normal text-grafite/50">Pode ser só o primeiro nome e a inicial.</span>
-            </label>
-            <label className="text-sm font-semibold">
-              Categoria
-              <select value={perfil.categoria} onChange={(e) => atualizar({ categoria: e.target.value })} className={`${estiloCampo} mt-1`}>
-                <OpcoesCategoria />
-              </select>
-            </label>
-            <label className="text-sm font-semibold">
-              Título
-              <input value={perfil.titulo} onChange={(e) => atualizar({ titulo: e.target.value })} className={`${estiloCampo} mt-1`} />
-            </label>
-            <label className="text-sm font-semibold">
-              Sobre você
-              <textarea value={perfil.descricao} onChange={(e) => atualizar({ descricao: e.target.value })} rows={4} className={`${estiloCampo} mt-1`} />
-            </label>
-            <label className="text-sm font-semibold">
-              Serviços <span className="font-normal text-grafite/50">(separe por vírgula)</span>
-              <input
-                value={perfil.servicos.join(", ")}
-                onChange={(e) => atualizar({ servicos: e.target.value.split(",").map((s) => s.trim()).filter(Boolean) })}
-                className={`${estiloCampo} mt-1`}
-              />
-            </label>
+          <h2 className="text-xl font-extrabold">Onde e quando você atende?</h2>
+          <div className="mt-4 grid gap-6">
             <fieldset>
-              <legend className="text-sm font-semibold">Cidades onde atende</legend>
+              <legend className="text-sm font-semibold">Cidades <span className="font-normal text-grafite/50">(pelo menos uma)</span></legend>
               <EscolherRegioes valor={perfil.regioes} mudar={(v) => atualizar({ regioes: v })} />
             </fieldset>
             <fieldset>
-              <legend className="text-sm font-semibold">Dias disponíveis</legend>
+              <legend className="text-sm font-semibold">Dias que você pode</legend>
               <div className="mt-2 flex flex-wrap gap-2">
                 {dias.map((d) => (
                   <Chip key={d.slug} ativo={perfil.dias.includes(d.slug)} onClick={() => atualizar({ dias: alternar<Dia>(perfil.dias, d.slug) })}>
                     {d.curto}
                   </Chip>
                 ))}
+                <Chip
+                  ativo={perfil.dias.length === 7}
+                  onClick={() => atualizar({ dias: perfil.dias.length === 7 ? [] : dias.map((d) => d.slug) })}
+                >
+                  Todos os dias
+                </Chip>
               </div>
             </fieldset>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-              <label className="text-sm font-semibold">
-                Preço de (R$)
-                <input
-                  inputMode="numeric"
-                  value={perfil.precoMin ?? ""}
-                  onChange={(e) => atualizar({ precoMin: e.target.value ? Number(e.target.value.replace(/\D/g, "")) : null })}
-                  className={`${estiloCampo} mt-1`}
-                />
-              </label>
-              <label className="text-sm font-semibold">
-                até (R$)
-                <input
-                  inputMode="numeric"
-                  value={perfil.precoMax ?? ""}
-                  onChange={(e) => atualizar({ precoMax: e.target.value ? Number(e.target.value.replace(/\D/g, "")) : null })}
-                  className={`${estiloCampo} mt-1`}
-                />
-              </label>
-              <label className="col-span-2 text-sm font-semibold sm:col-span-1">
-                Cobrança
-                <select value={perfil.unidadePreco} onChange={(e) => atualizar({ unidadePreco: e.target.value })} className={`${estiloCampo} mt-1`}>
-                  {["por diária", "por hora", "por visita", "por serviço", "por evento", "por plantão"].map((u) => (
-                    <option key={u}>{u}</option>
-                  ))}
-                </select>
-              </label>
-            </div>
+            <fieldset>
+              <legend className="text-sm font-semibold">Quanto você cobra?</legend>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <Chip ativo={aCombinar} onClick={() => setACombinar(true)}>A combinar</Chip>
+                <Chip ativo={!aCombinar} onClick={() => setACombinar(false)}>Quero informar o valor</Chip>
+              </div>
+              {!aCombinar && (
+                <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                  <label className="text-sm font-semibold">
+                    A partir de (R$)
+                    <input
+                      inputMode="numeric"
+                      value={perfil.precoMin ?? ""}
+                      onChange={(e) => atualizar({ precoMin: e.target.value ? Number(e.target.value.replace(/\D/g, "")) : null })}
+                      placeholder="150"
+                      className={`${estiloCampo} mt-1`}
+                    />
+                  </label>
+                  <label className="text-sm font-semibold">
+                    Até (R$) <span className="font-normal text-grafite/50">opcional</span>
+                    <input
+                      inputMode="numeric"
+                      value={perfil.precoMax ?? ""}
+                      onChange={(e) => atualizar({ precoMax: e.target.value ? Number(e.target.value.replace(/\D/g, "")) : null })}
+                      className={`${estiloCampo} mt-1`}
+                    />
+                  </label>
+                  <label className="col-span-2 text-sm font-semibold sm:col-span-1">
+                    Cobrança
+                    <select value={perfil.unidadePreco} onChange={(e) => atualizar({ unidadePreco: e.target.value })} className={`${estiloCampo} mt-1`}>
+                      {unidades.map((u) => (
+                        <option key={u}>{u}</option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+              )}
+            </fieldset>
           </div>
           <div className="mt-6 flex flex-wrap gap-2">
-            {editar ? (
-              <Link href="/conta" className={estiloBotaoClaro}>Cancelar</Link>
-            ) : (
-              <button type="button" onClick={() => setEtapa("contar")} className={estiloBotaoClaro}>Voltar</button>
-            )}
-            <button
-              type="button"
-              onClick={() => setEtapa("contato")}
-              disabled={!nome.trim() || !perfil.regioes.length}
-              className={estiloBotao}
-            >
+            <button type="button" onClick={() => setEtapa("servico")} className={estiloBotaoClaro}>Voltar</button>
+            <button type="button" onClick={() => setEtapa("contato")} disabled={!perfil.regioes.length || !precoOk} className={estiloBotao}>
               Continuar
             </button>
           </div>
+          {!perfil.regioes.length && <p className="mt-3 text-sm text-grafite/60">Escolha pelo menos uma cidade para continuar.</p>}
         </Cartao>
       )}
 
       {etapa === "contato" && (
         <Cartao>
-          <h2 className="text-xl font-extrabold">Seu WhatsApp</h2>
-          <p className="mt-1 text-grafite/60">
-            É por ele que os clientes vão te chamar. Ele não aparece escrito no perfil: a pessoa toca no botão e abre a conversa.
-          </p>
+          <h2 className="text-xl font-extrabold">Seu nome e WhatsApp</h2>
           <label className="mt-4 block text-sm font-semibold">
-            Número com DDD
+            Nome que aparece no anúncio
+            <input value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Ex.: Maria S." maxLength={60} className={`${estiloCampo} mt-1`} />
+            <span className="mt-1 block text-xs font-normal text-grafite/50">Pode ser só o primeiro nome e a inicial.</span>
+          </label>
+          <label className="mt-4 block text-sm font-semibold">
+            WhatsApp com DDD
+            <span className="block text-xs font-normal text-grafite/50">
+              É por ele que os clientes vão te chamar. O número não aparece escrito: a pessoa toca no botão e abre a conversa.
+            </span>
             <input
               inputMode="tel"
               value={zap}
@@ -347,6 +346,25 @@ export function CadastroProfissional({
             />
           </label>
           {exigirCodigo && <ConfirmarTelefone telefone={zap} confirmado={zapConfirmado} onConfirmado={setZapConfirmado} />}
+          <label className="mt-4 block text-sm font-semibold">
+            Quer contar algo sobre você? <span className="font-normal text-grafite/50">(opcional)</span>
+            <textarea
+              value={sobre}
+              onChange={(e) => setSobre(e.target.value)}
+              rows={3}
+              maxLength={1200}
+              placeholder={descricaoPadrao({ tipo, ...perfil })}
+              className={`${estiloCampo} mt-1`}
+            />
+            <span className="mt-1 block text-xs font-normal text-grafite/50">Se deixar em branco, usamos o texto de exemplo acima.</span>
+          </label>
+          <div className="mt-4 rounded-2xl bg-fundo p-4 text-sm ring-1 ring-black/5">
+            <p className="text-xs font-bold uppercase tracking-wide text-grafite/50">Como vai aparecer</p>
+            <p className="mt-1 font-bold">{nome.trim() || "Seu nome"}</p>
+            <p className="text-grafite/70">{tituloPadrao(perfil.categoria, perfil.servicos)}</p>
+            <p className="mt-1">{perfil.regioes.map(nomeRegiao).join(", ")}</p>
+            <p className="mt-1 text-grafite/70">{faixaPreco({ precoMin: aCombinar ? undefined : (perfil.precoMin ?? undefined), precoMax: perfil.precoMax ?? undefined, unidadePreco: perfil.unidadePreco })}</p>
+          </div>
           <label className="mt-4 flex items-start gap-3 text-sm">
             <input type="checkbox" checked={aceite} onChange={(e) => setAceite(e.target.checked)} className="mt-1 h-4 w-4 accent-grafite" />
             <span>
@@ -356,8 +374,8 @@ export function CadastroProfissional({
             </span>
           </label>
           <div className="mt-6 flex flex-wrap gap-2">
-            <button type="button" onClick={() => setEtapa("revisar")} className={estiloBotaoClaro}>Voltar</button>
-            <button type="button" onClick={publicar} disabled={!zapValido || !aceite || publicando || (exigirCodigo && !zapConfirmado)} className={estiloBotao}>
+            <button type="button" onClick={() => setEtapa("onde")} className={estiloBotaoClaro}>Voltar</button>
+            <button type="button" onClick={publicar} disabled={nome.trim().length < 2 || !zapValido || !aceite || publicando || (exigirCodigo && !zapConfirmado)} className={estiloBotao}>
               {publicando ? "Salvando…" : editar ? "Salvar alterações" : "Publicar meu perfil"}
             </button>
           </div>
@@ -370,7 +388,7 @@ export function CadastroProfissional({
         </Cartao>
       )}
 
-      {etapa === "pronto" && perfil && (
+      {etapa === "pronto" && (
         <Cartao className="text-center">
           <p className="text-5xl" aria-hidden="true">🎉</p>
           <h2 className="mt-2 text-2xl font-extrabold">{editar ? "Alterações enviadas" : "Perfil enviado"}, {nome.split(" ")[0]}!</h2>
