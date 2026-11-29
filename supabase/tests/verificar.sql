@@ -118,6 +118,29 @@ do $$ begin
   assert not permitir_tentativa('teste', 3, 60), 'não barrou a 4ª tentativa';
 end $$;
 
+
+-- Vagas: data e horário estruturados aparecem na visão; período inválido é recusado
+do $$
+declare u uuid; v uuid;
+begin
+  insert into usuarios (nome_publico, telefone) values ('Contratante Datas', '5561988887777') returning id into u;
+  insert into oportunidades (contratante_id, contratante_nome, categoria_id, regiao_id, titulo, descricao, quando, tipo, data_inicio, hora_inicio, status)
+    values (u, 'Teste', 1, 1, 'Garçom', 'Vaga com data estruturada', 'Sáb, 05/12 · 18h', 'freelancer', current_date + 3, '18:00', 'aberta')
+    returning id into v;
+  assert (select tipo from vw_oportunidades where id = v) = 'freelancer', 'tipo não chegou na visão';
+  assert (select data_inicio from vw_oportunidades where id = v) = current_date + 3, 'data não chegou na visão';
+  begin
+    update oportunidades set data_fim = current_date where id = v;
+    raise exception 'aceitou data final antes da inicial';
+  exception when check_violation then null;
+  end;
+  begin
+    update oportunidades set tipo = 'bico' where id = v;
+    raise exception 'aceitou tipo inválido';
+  exception when check_violation then null;
+  end;
+end $$;
+
 -- A chave pública (anon) não lê nada direto
 set role anon;
 do $$ begin

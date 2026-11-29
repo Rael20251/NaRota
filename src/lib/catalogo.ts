@@ -125,3 +125,16 @@ export function regioesNoTexto(texto: string): string[] {
   }
   return regioes.map((r) => r.slug).filter((s) => achadas.includes(s));
 }
+
+/**
+ * Profissões que combinam com o que a pessoa digitou ("chuveiro" → eletricista,
+ * "faxina" → diarista). Usado na busca para achar perfis pela profissão também.
+ */
+export function categoriasDoTexto(texto: string): string[] {
+  const t = semAcento(texto).trim();
+  if (t.length < 3) return [];
+  return categorias
+    .filter((c) => c.slug !== "outros")
+    .filter((c) => semAcento(c.nome).includes(t) || c.palavras.some((p) => t.includes(p) || (p.length >= 4 && p.startsWith(t))))
+    .map((c) => c.slug);
+}

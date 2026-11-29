@@ -4,7 +4,8 @@
  * As funções têm a mesma forma que as consultas reais vão ter.
  */
 
-import { categorias, nomeCategoria, nomeRegiao, regioes } from "./catalogo";
+import { categorias, categoriasDoTexto, nomeCategoria, nomeRegiao, regioes } from "./catalogo";
+import { jaPassou, noPeriodo, type Periodo, type TipoOportunidade } from "./quando";
 
 export { categorias, nomeCategoria, nomeRegiao, regioes };
 export type { Categoria, Regiao } from "./catalogo";
@@ -52,6 +53,10 @@ export type Oportunidade = {
   whatsapp: string;
   destaque?: boolean;
   publicadaEm: string;
+  tipo?: TipoOportunidade;
+  dataInicio?: string;
+  dataFim?: string;
+  dataFlexivel?: boolean;
 };
 
 export const dias: { slug: Dia; nome: string; curto: string }[] = [
@@ -246,6 +251,7 @@ export const oportunidades: Oportunidade[] = [
     whatsapp: DEMO_ZAP,
     destaque: true,
     publicadaEm: "2026-11-27",
+    tipo: "freelancer",
   },
   {
     id: "o2",
@@ -268,6 +274,7 @@ export const oportunidades: Oportunidade[] = [
     titulo: "Ajudante de obra",
     descricao: "Reforma de cozinha. Carregar material e ajudar o pedreiro.",
     quando: "Seg a sex, 07/12 a 18/12 · 7h às 16h",
+    tipo: "temporaria",
     remuneracao: 120,
     unidade: "por dia",
     whatsapp: DEMO_ZAP,
@@ -295,6 +302,7 @@ export type FiltroPerfis = { categoria?: string; regiao?: string; dia?: string; 
 
 export function buscarPerfis(f: FiltroPerfis): Perfil[] {
   const q = f.q?.trim().toLowerCase();
+  const cats = q ? categoriasDoTexto(q) : [];
   const hoje = new Date().toISOString().slice(0, 10);
   return perfis
     .filter((p) => !f.categoria || p.categoria === f.categoria)
@@ -303,6 +311,7 @@ export function buscarPerfis(f: FiltroPerfis): Perfil[] {
     .filter(
       (p) =>
         !q ||
+        cats.includes(p.categoria) ||
         [p.titulo, p.descricao, p.nome, ...p.servicos].some((t) => t.toLowerCase().includes(q)),
     )
     .sort((a, b) => {
@@ -333,13 +342,37 @@ export function perfilPorId(id: string) {
   return perfis.find((p) => p.id === id) ?? null;
 }
 
-export type FiltroOportunidades = { categoria?: string; regiao?: string };
+export type OrdemOportunidades = "recentes" | "data" | "remuneracao";
+export type FiltroOportunidades = { categoria?: string; regiao?: string; tipo?: string; periodo?: string; ordem?: string };
 
-export function buscarOportunidades(f: FiltroOportunidades) {
-  return oportunidades
+/**
+ * Filtros de data, tipo e ordenação. Os mesmos para a demonstração e para o banco.
+ * Patrocinadas ficam no topo; vagas com data que já passou saem da lista.
+ */
+export function filtrarOportunidades(lista: Oportunidade[], f: FiltroOportunidades) {
+  const ordem = (f.ordem ?? "recentes") as OrdemOportunidades;
+  return lista
     .filter((o) => !f.categoria || o.categoria === f.categoria)
     .filter((o) => !f.regiao || o.regiao === f.regiao)
-    .sort((a, b) => Number(!!b.destaque) - Number(!!a.destaque) || b.publicadaEm.localeCompare(a.publicadaEm));
+    .filter((o) => !f.tipo || (o.tipo ?? "diaria") === f.tipo)
+    .filter((o) => !jaPassou(o))
+    .filter((o) => !f.periodo || noPeriodo(o, f.periodo as Periodo))
+    .sort((a, b) => {
+      const d = Number(!!b.destaque) - Number(!!a.destaque);
+      if (d) return d;
+      if (ordem === "data") {
+        // Sem data (flexível ou antigas) vão para o fim.
+        const da = a.dataFlexivel || !a.dataInicio ? "9999" : a.dataInicio;
+        const db = b.dataFlexivel || !b.dataInicio ? "9999" : b.dataInicio;
+        if (da !== db) return da.localeCompare(db);
+      }
+      if (ordem === "remuneracao" && (a.remuneracao ?? -1) !== (b.remuneracao ?? -1)) return (b.remuneracao ?? -1) - (a.remuneracao ?? -1);
+      return b.publicadaEm.localeCompare(a.publicadaEm);
+    });
+}
+
+export function buscarOportunidades(f: FiltroOportunidades) {
+  return filtrarOportunidades(oportunidades, f);
 }
 
 export function oportunidadePorId(id: string) {

@@ -10,7 +10,7 @@ export default function Termos() {
         <p className="!mt-0 rounded-xl bg-limao/30 p-3 text-sm font-semibold">Versão de rascunho · novembro de 2026</p>
         <h2>1. O que é o NaRota</h2>
         <p>
-          O NaRota é um site de classificados que ajuda pessoas em Brasília a encontrar quem faz serviços e oportunidades de trabalho. Ele
+          O NaRota é um site de classificados que ajuda pessoas do Distrito Federal e do Entorno a encontrar quem faz serviços e oportunidades de trabalho. Ele
           mostra perfis e vagas e permite iniciar uma conversa pelo WhatsApp.
         </p>
         <h2>2. O que o NaRota não é</h2>

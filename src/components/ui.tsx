@@ -10,6 +10,7 @@ import {
   nomeRegiao,
   reais,
 } from "@/lib/dados";
+import { nomeTipo } from "@/lib/quando";
 
 export function Estrelas({ nota, tamanho = "text-base" }: { nota: number; tamanho?: string }) {
   const cheias = Math.round(nota);
@@ -108,7 +109,9 @@ export function CartaoOportunidade({ o }: { o: Oportunidade }) {
             {o.contratante} · {nomeRegiao(o.regiao)}
           </p>
           <p className="mt-2 text-sm">{o.quando}</p>
-          <p className="mt-1 text-xs text-grafite/50">{nomeCategoria(o.categoria)}</p>
+          <p className="mt-1 text-xs text-grafite/50">
+            {nomeTipo(o.tipo)} · {nomeCategoria(o.categoria)}
+          </p>
         </div>
         {o.remuneracao && (
           <div className="shrink-0 text-right">

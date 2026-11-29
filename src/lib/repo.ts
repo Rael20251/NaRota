@@ -5,6 +5,8 @@ import * as demo from "./dados";
 import type { Avaliacao, Dia, FiltroOportunidades, FiltroPerfis, Oportunidade, Perfil } from "./dados";
 import * as pedidosDemo from "./pedidos";
 import { erroDoBanco } from "./erros";
+import type { Agenda } from "./quando";
+import { categoriasDoTexto } from "./catalogo";
 
 /**
  * Acesso aos dados do site.
@@ -111,6 +113,10 @@ type LinhaOportunidade = {
   requisitos: string | null;
   destaque: boolean;
   criado_em: string;
+  tipo?: string | null;
+  data_inicio?: string | null;
+  data_fim?: string | null;
+  data_flexivel?: boolean | null;
 };
 
 export function linhaParaOportunidade(l: LinhaOportunidade): Oportunidade {
@@ -128,6 +134,10 @@ export function linhaParaOportunidade(l: LinhaOportunidade): Oportunidade {
     whatsapp: l.whatsapp,
     destaque: l.destaque,
     publicadaEm: l.criado_em.slice(0, 10),
+    tipo: (l.tipo as Oportunidade["tipo"]) ?? "diaria",
+    dataInicio: l.data_inicio ?? undefined,
+    dataFim: l.data_fim ?? undefined,
+    dataFlexivel: !!l.data_flexivel,
   };
 }
 
@@ -155,7 +165,10 @@ export async function listarPerfis(f: FiltroPerfis): Promise<Perfil[]> {
   if (f.dia) q = q.contains("dias", [f.dia]);
   if (f.q?.trim()) {
     const termo = f.q.trim().replace(/[%,()]/g, " ");
-    q = q.or(`titulo.ilike.%${termo}%,descricao.ilike.%${termo}%,nome.ilike.%${termo}%`);
+    // Também acha pela profissão ("chuveiro" traz eletricistas).
+    const cats = categoriasDoTexto(termo);
+    const porCategoria = cats.length ? `,categoria.in.(${cats.join(",")})` : "";
+    q = q.or(`titulo.ilike.%${termo}%,descricao.ilike.%${termo}%,nome.ilike.%${termo}%${porCategoria}`);
   }
   const { data, error } = await q.limit(200);
   falhou("listarPerfis", error);
@@ -199,9 +212,11 @@ export async function listarOportunidades(f: FiltroOportunidades): Promise<Oport
   let q = s.from("vw_oportunidades").select("*").eq("status", "aberta");
   if (f.categoria) q = q.eq("categoria", f.categoria);
   if (f.regiao) q = q.eq("regiao", f.regiao);
-  const { data, error } = await q.order("destaque", { ascending: false }).order("criado_em", { ascending: false }).limit(200);
+  if (f.tipo) q = q.eq("tipo", f.tipo);
+  const { data, error } = await q.order("destaque", { ascending: false }).order("criado_em", { ascending: false }).limit(300);
   falhou("listarOportunidades", error);
-  return (data as LinhaOportunidade[]).map(linhaParaOportunidade);
+  // Período, vagas vencidas e ordenação: mesma regra da demonstração, sobre os registros do banco.
+  return demo.filtrarOportunidades((data as LinhaOportunidade[]).map(linhaParaOportunidade), f);
 }
 
 // cache: a página e o título (generateMetadata) fazem uma consulta só.
@@ -374,6 +389,8 @@ export type NovaVaga = {
   requisitos: string;
   motorista?: string;
   usuarioId?: string;
+  tipo?: string;
+  agenda?: Agenda;
 };
 
 export async function publicarVaga(v: NovaVaga): Promise<{ id: string } | null> {
@@ -392,6 +409,17 @@ export async function publicarVaga(v: NovaVaga): Promise<{ id: string } | null> 
       titulo: v.titulo,
       descricao: v.descricao,
       quando: v.quando,
+      tipo: v.tipo ?? "diaria",
+      ...(v.agenda
+        ? {
+            data_inicio: v.agenda.dataFlexivel ? null : v.agenda.dataInicio,
+            data_fim: v.agenda.dataFlexivel ? null : v.agenda.dataFim,
+            hora_inicio: v.agenda.horarioACombinar ? null : v.agenda.horaInicio,
+            hora_fim: v.agenda.horarioACombinar ? null : v.agenda.horaFim,
+            data_flexivel: v.agenda.dataFlexivel,
+            horario_a_combinar: v.agenda.horarioACombinar,
+          }
+        : {}),
       remuneracao_centavos: v.valor == null ? null : v.valor * 100,
       unidade: v.unidade,
       requisitos: v.requisitos || null,

@@ -1,26 +1,51 @@
 import { Pagina } from "@/components/Pagina";
 import { LimiteGratis, PrecisaEntrar } from "@/components/PrecisaEntrar";
-import { PublicarVaga } from "@/components/PublicarVaga";
+import { PublicarVaga, type SugestaoVaga } from "@/components/PublicarVaga";
+import { categorias, regioes } from "@/lib/catalogo";
+import { proximaData } from "@/lib/quando";
 import { situacaoParaPublicar } from "@/lib/publicar";
 import { formatarTelefone } from "@/lib/telefone";
 
 export const metadata = { title: "Publicar diária ou vaga · NaRota" };
 
-export default async function Contratar() {
+type Busca = { categoria?: string; regiao?: string; dia?: string; q?: string };
+
+/** Transforma os filtros da busca em sugestões para o formulário (a pessoa pode mudar tudo). */
+function sugestaoDaBusca(b: Busca): SugestaoVaga | undefined {
+  const s: SugestaoVaga = {
+    categoria: categorias.some((c) => c.slug === b.categoria) ? b.categoria : undefined,
+    regiao: regioes.some((r) => r.slug === b.regiao) ? b.regiao : undefined,
+    dataInicio: (b.dia && proximaData(b.dia)) || undefined,
+    titulo: b.q?.trim() ? (b.q.trim().charAt(0).toUpperCase() + b.q.trim().slice(1)).slice(0, 80) : undefined,
+  };
+  return Object.values(s).some(Boolean) ? s : undefined;
+}
+
+export default async function Contratar({ searchParams }: { searchParams: Promise<Busca> }) {
+  const busca = await searchParams;
+  const sugestao = sugestaoDaBusca(busca);
   const s = await situacaoParaPublicar();
-  let conteudo: React.ReactNode = <PublicarVaga />;
-  if (s.tipo === "entrar") conteudo = <PrecisaEntrar proximo="/contratar" oQue="publicar uma vaga" />;
+  let conteudo: React.ReactNode = <PublicarVaga sugestao={sugestao} />;
+  if (s.tipo === "entrar") {
+    const qs = new URLSearchParams(Object.entries(busca).filter(([, v]) => typeof v === "string" && v) as [string, string][]).toString();
+    conteudo = <PrecisaEntrar proximo={`/contratar${qs ? `?${qs}` : ""}`} oQue="publicar uma vaga" />;
+  }
   if (s.tipo === "conta") {
     const abertas = s.vagas.filter((v) => v.status === "em_revisao" || v.status === "aberta").length;
     conteudo =
       abertas >= (s.conta.plano === "pro" ? 10 : 1) ? (
         <LimiteGratis texto="No plano grátis cabe 1 vaga aberta por vez. Encerre a atual em “Minha conta” para publicar outra." />
       ) : (
-        <PublicarVaga inicial={{ quem: s.conta.contratanteNome ?? "", zap: formatarTelefone(s.conta.telefone) }} />
+        <PublicarVaga sugestao={sugestao} inicial={{ quem: s.conta.contratanteNome ?? "", zap: formatarTelefone(s.conta.telefone) }} />
       );
   }
   return (
     <Pagina titulo="Publique uma diária ou vaga" sub="Grátis. Os interessados te chamam direto no WhatsApp.">
+      {sugestao && (
+        <p className="mx-auto mb-4 max-w-2xl rounded-xl bg-limao/30 p-3 text-sm font-semibold">
+          Trouxemos o que você buscou. Confira e mude o que quiser antes de publicar.
+        </p>
+      )}
       {conteudo}
     </Pagina>
   );

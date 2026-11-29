@@ -1,12 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { OpcoesCategoria, OpcoesRegiao } from "./OpcoesCatalogo";
 import { enviar } from "@/lib/enviar";
+import { descreverQuando, hojeEmBrasilia, tiposOportunidade } from "@/lib/quando";
 import { CampoIsca, Cartao, estiloBotao, estiloBotaoClaro, estiloCampo } from "./ui";
 
-export function PublicarVaga({ inicial }: { inicial?: { quem: string; zap: string } }) {
+/** O que veio da busca (/buscar → "Publicar o que preciso"). */
+export type SugestaoVaga = { categoria?: string; regiao?: string; titulo?: string; dataInicio?: string };
+
+const RASCUNHO = "narota_rascunho_vaga";
+
+export function PublicarVaga({ inicial, sugestao }: { inicial?: { quem: string; zap: string }; sugestao?: SugestaoVaga }) {
   const [enviado, setEnviado] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState("");
@@ -14,10 +20,17 @@ export function PublicarVaga({ inicial }: { inicial?: { quem: string; zap: strin
   const isca = useRef<HTMLInputElement>(null);
   const [f, setF] = useState({
     quem: inicial?.quem ?? "",
-    titulo: "",
-    categoria: "",
-    regiao: "",
-    quando: "",
+    titulo: sugestao?.titulo ?? "",
+    categoria: sugestao?.categoria ?? "",
+    regiao: sugestao?.regiao ?? "",
+    tipo: "diaria",
+    dataInicio: sugestao?.dataInicio ?? "",
+    dataFim: "",
+    horaInicio: "",
+    horaFim: "",
+    dataFlexivel: false,
+    horarioACombinar: false,
+    detalheHorario: "",
     valor: "",
     unidade: "por diária",
     descricao: "",
@@ -27,16 +40,72 @@ export function PublicarVaga({ inicial }: { inicial?: { quem: string; zap: strin
   });
   const muda = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
     setF({ ...f, [k]: e.target.type === "checkbox" ? (e.target as HTMLInputElement).checked : e.target.value });
-  const valido = f.quem && f.categoria && f.regiao && f.titulo && f.quando && f.descricao && f.zap.replace(/\D/g, "").length >= 10 && f.aceite;
+  const hoje = hojeEmBrasilia();
+  const dataOk = f.dataFlexivel || (!!f.dataInicio && f.dataInicio >= hoje && (!f.dataFim || f.dataFim >= f.dataInicio));
+  const horaOk = f.horarioACombinar || !!f.horaInicio;
+  const valido = f.quem && f.categoria && f.regiao && f.titulo && dataOk && horaOk && f.descricao && f.zap.replace(/\D/g, "").length >= 10 && f.aceite;
+  const agenda = {
+    dataInicio: f.dataFlexivel ? null : f.dataInicio || null,
+    dataFim: f.dataFlexivel || !f.dataFim ? null : f.dataFim,
+    horaInicio: f.horarioACombinar ? null : f.horaInicio || null,
+    horaFim: f.horarioACombinar || !f.horaFim ? null : f.horaFim,
+    dataFlexivel: f.dataFlexivel,
+    horarioACombinar: f.horarioACombinar,
+    detalhe: f.detalheHorario,
+  };
+
+  // Rascunho: se a pessoa sair (ex.: para fazer login) e voltar, o que digitou continua aqui.
+  const restaurado = useRef(false);
+  useEffect(() => {
+    if (restaurado.current) return;
+    restaurado.current = true;
+    try {
+      const salvo = sessionStorage.getItem(RASCUNHO);
+      if (!salvo) return;
+      const r = JSON.parse(salvo) as Partial<typeof f>;
+      // O que veio da busca agora vale mais que o rascunho antigo.
+      const daBusca = Object.fromEntries(Object.entries(sugestao ?? {}).filter(([, v]) => v));
+      setF((atual) => ({ ...atual, ...r, ...daBusca, aceite: false, zap: r.zap || atual.zap, quem: r.quem || atual.quem }));
+    } catch {
+      // Sem acesso ao armazenamento do navegador: segue sem rascunho.
+    }
+  }, [sugestao]);
+  useEffect(() => {
+    if (!restaurado.current || enviado) return;
+    try {
+      sessionStorage.setItem(RASCUNHO, JSON.stringify({ ...f, aceite: false }));
+    } catch {
+      // idem
+    }
+  }, [f, enviado]);
 
   async function publicar() {
     setEnviando(true);
     setErro("");
     const valor = f.valor.trim() ? Math.round(Number(f.valor.replace(/[^\d,.]/g, "").replace(",", "."))) : null;
-    const { zap, valor: _v, ...resto } = f;
-    const r = await enviar<{ id: string }>("/api/vagas", { ...resto, telefone: zap, valor: Number.isFinite(valor) ? valor : null, site: isca.current?.value });
+    const r = await enviar<{ id: string }>("/api/vagas", {
+      quem: f.quem,
+      titulo: f.titulo,
+      categoria: f.categoria,
+      regiao: f.regiao,
+      tipo: f.tipo,
+      ...agenda,
+      detalheHorario: f.detalheHorario,
+      unidade: f.unidade,
+      descricao: f.descricao,
+      requisitos: f.requisitos,
+      aceite: f.aceite,
+      telefone: f.zap,
+      valor: Number.isFinite(valor) ? valor : null,
+      site: isca.current?.value,
+    });
     setEnviando(false);
     if (!r.ok) return setErro(r.erro);
+    try {
+      sessionStorage.removeItem(RASCUNHO);
+    } catch {
+      // idem
+    }
     setSalvoDeVerdade(r.dados.id !== "demo");
     setEnviado(true);
   }
@@ -92,10 +161,60 @@ export function PublicarVaga({ inicial }: { inicial?: { quem: string; zap: strin
               <OpcoesRegiao />
             </select>
           </label>
-          <label className="text-sm font-semibold sm:col-span-2">
-            Data e horário
-            <input value={f.quando} onChange={muda("quando")} placeholder="Ex.: Sábado, 12/12, das 18h às 23h" className={`${estiloCampo} mt-1`} />
-          </label>
+          <fieldset className="sm:col-span-2">
+            <legend className="text-sm font-semibold">Tipo de oportunidade</legend>
+            <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {tiposOportunidade.map((t) => (
+                <button
+                  key={t.slug}
+                  type="button"
+                  aria-pressed={f.tipo === t.slug}
+                  onClick={() => setF({ ...f, tipo: t.slug })}
+                  className={`rounded-xl px-3 py-2 text-left ring-1 transition ${
+                    f.tipo === t.slug ? "bg-grafite text-white ring-grafite" : "bg-white ring-black/10 hover:ring-grafite"
+                  }`}
+                >
+                  <span className="block text-sm font-bold">{t.nome}</span>
+                  <span className={`block text-xs ${f.tipo === t.slug ? "text-white/70" : "text-grafite/50"}`}>{t.ajuda}</span>
+                </button>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset className="grid gap-3 rounded-2xl bg-fundo p-4 ring-1 ring-black/5 sm:col-span-2 sm:grid-cols-2">
+            <legend className="sr-only">Data e horário</legend>
+            <label className="text-sm font-semibold">
+              {f.tipo === "temporaria" || f.tipo === "fixa" ? "Começa em" : "Data"}
+              <input type="date" min={hoje} disabled={f.dataFlexivel} value={f.dataInicio} onChange={muda("dataInicio")} className={`${estiloCampo} mt-1 disabled:opacity-40`} />
+            </label>
+            <label className="text-sm font-semibold">
+              Até <span className="font-normal text-grafite/50">(se for mais de um dia)</span>
+              <input type="date" min={f.dataInicio || hoje} disabled={f.dataFlexivel} value={f.dataFim} onChange={muda("dataFim")} className={`${estiloCampo} mt-1 disabled:opacity-40`} />
+            </label>
+            <label className="flex items-center gap-2 text-sm sm:col-span-2">
+              <input type="checkbox" checked={f.dataFlexivel} onChange={muda("dataFlexivel")} className="h-4 w-4 accent-grafite" />
+              Data flexível (combino com a pessoa)
+            </label>
+            <label className="text-sm font-semibold">
+              Começa às
+              <input type="time" disabled={f.horarioACombinar} value={f.horaInicio} onChange={muda("horaInicio")} className={`${estiloCampo} mt-1 disabled:opacity-40`} />
+            </label>
+            <label className="text-sm font-semibold">
+              Termina às <span className="font-normal text-grafite/50">(opcional)</span>
+              <input type="time" disabled={f.horarioACombinar} value={f.horaFim} onChange={muda("horaFim")} className={`${estiloCampo} mt-1 disabled:opacity-40`} />
+            </label>
+            <label className="flex items-center gap-2 text-sm sm:col-span-2">
+              <input type="checkbox" checked={f.horarioACombinar} onChange={muda("horarioACombinar")} className="h-4 w-4 accent-grafite" />
+              Horário a combinar
+            </label>
+            <label className="text-sm font-semibold sm:col-span-2">
+              Detalhe do horário <span className="font-normal text-grafite/50">(opcional)</span>
+              <input value={f.detalheHorario} maxLength={40} onChange={muda("detalheHorario")} placeholder="Ex.: 3 noites por semana" className={`${estiloCampo} mt-1`} />
+            </label>
+            <p className="text-xs text-grafite/60 sm:col-span-2">
+              Vai aparecer assim: <b>{descreverQuando(agenda)}</b>
+              {!f.dataFlexivel && f.dataInicio && f.dataInicio < hoje && <span className="ml-1 font-semibold text-red-700">A data já passou.</span>}
+            </p>
+          </fieldset>
           <label className="text-sm font-semibold">
             Pagamento (R$)
             <input inputMode="numeric" value={f.valor} onChange={muda("valor")} placeholder="Ex.: 150" className={`${estiloCampo} mt-1`} />

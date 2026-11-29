@@ -27,7 +27,7 @@ export default function Privacidade() {
         <h2>O que não fazemos</h2>
         <ul>
           <li>Não vendemos seus dados.</li>
-          <li>Não mostramos endereço residencial; só bairros.</li>
+          <li>Não mostramos endereço residencial; só a cidade ou região administrativa.</li>
           <li>Não exibimos seu telefone escrito no perfil; o contato abre pelo botão.</li>
           <li>Documentos de verificação não ficam públicos e são apagados depois da conferência.</li>
         </ul>

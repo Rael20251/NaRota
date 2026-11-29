@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "NaRota · Quem faz, perto de você",
     short_name: "NaRota",
-    description: "Profissionais e oportunidades de trabalho perto de você em Brasília.",
+    description: "Profissionais e oportunidades de trabalho perto de você, no DF e no Entorno.",
     lang: "pt-BR",
     start_url: "/",
     display: "standalone",
