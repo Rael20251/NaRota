@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { categorias } from "@/lib/catalogo";
-import { descricaoPadrao, servicosSugeridos, tituloPadrao } from "@/lib/servicos";
+import { descricaoPadrao, filtrarProfissoes, servicosSugeridos, tituloPadrao } from "@/lib/servicos";
 
 describe("formulário fácil", () => {
   it("toda profissão tem lista de sugestões (pode ser vazia em Outros)", () => {
@@ -21,5 +21,18 @@ describe("formulário fácil", () => {
     const t = descricaoPadrao({ tipo: "trabalho", categoria: "eventos", servicos: [], regioes: [] });
     expect(t).toBe("Estou disponível para trabalhar com eventos. Me chame no WhatsApp para combinar.");
     expect(t.length).toBeGreaterThanOrEqual(10);
+  });
+
+  it("acha a profissão pelo que a pessoa escreve, sem acento", () => {
+    const slugs = (t: string) => filtrarProfissoes(t).map((c) => c.slug);
+    expect(slugs("")).toHaveLength(categorias.length);
+    expect(slugs("eletricista")[0]).toBe("eletricista");
+    expect(slugs("ELETRICISTA")[0]).toBe("eletricista");
+    expect(slugs("faxineira")).toContain("diarista");
+    expect(slugs("manicure")).toContain("beleza");
+    expect(slugs("mecanico")).toContain("mecanico");
+    expect(slugs("eletrecista")[0]).toBe("eletricista");
+    expect(slugs("encanadô")).toContain("encanador");
+    expect(slugs("xyzqw")).toEqual(["outros"]);
   });
 });

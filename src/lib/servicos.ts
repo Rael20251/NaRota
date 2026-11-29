@@ -1,4 +1,4 @@
-import { categorias, nomeRegiao } from "./catalogo";
+import { categorias, nomeRegiao, semAcento } from "./catalogo";
 
 /** Serviços sugeridos por profissão, para a pessoa só tocar e marcar no cadastro. */
 export const servicosSugeridos: Record<string, string[]> = {
@@ -50,4 +50,44 @@ export function descricaoPadrao(p: { tipo: "servicos" | "trabalho"; categoria: s
   const onde = p.regioes.length ? ` Atendo em ${lista(p.regioes.slice(0, 5).map(nomeRegiao))}${p.regioes.length > 5 ? " e região" : ""}.` : "";
   const inicio = p.tipo === "trabalho" ? `Estou disponível para trabalhar com ${oque}.` : `Trabalho com ${oque}.`;
   return `${inicio}${onde} Me chame no WhatsApp para combinar.`;
+}
+
+/** Profissões em ordem alfabética, com "Outros serviços" no fim. */
+export const categoriasOrdenadas = [...categorias].sort((a, b) =>
+  a.slug === "outros" ? 1 : b.slug === "outros" ? -1 : a.nome.localeCompare(b.nome, "pt-BR"),
+);
+
+/** Filtra as profissões pelo que a pessoa escreveu (nome, palavras-chave e serviços), sem ligar para acento. "Outros" fica sempre no fim. */
+export function filtrarProfissoes(texto: string) {
+  const t = semAcento(texto).trim();
+  if (!t) return categoriasOrdenadas;
+  const tolerancia = t.length >= 8 ? 2 : t.length >= 5 ? 1 : 0;
+  const combina = (x: string) => {
+    const y = semAcento(x);
+    // Com 1 ou 2 letras, só o começo das palavras ("ar" acha ar-condicionado, não "Reparos").
+    if (t.length < 3) return y.split(/[^a-z0-9]+/).some((w) => w.startsWith(t));
+    if (y.includes(t) || (y.length >= 4 && t.includes(y))) return true;
+    // Aceita pequenos erros de digitação ("eletrecista", "encanadô").
+    return tolerancia > 0 && y.split(/[^a-z0-9]+/).some((w) => w.length >= 4 && Math.min(distancia(t, w.slice(0, t.length)), distancia(t, w.slice(0, t.length + 1))) <= tolerancia);
+  };
+  // Primeiro as profissões cujo nome combina, depois as que combinam por palavra-chave ou serviço.
+  const pontos = (c: (typeof categorias)[number]) =>
+    c.slug === "outros" ? 0 : combina(c.nome) ? 2 : [...c.palavras, ...(servicosSugeridos[c.slug] ?? [])].some(combina) ? 1 : 0;
+  const achadas = categoriasOrdenadas
+    .map((c) => ({ c, p: pontos(c) }))
+    .filter((x) => x.p > 0)
+    .sort((a, b) => b.p - a.p)
+    .map((x) => x.c);
+  return [...achadas, ...categoriasOrdenadas.filter((c) => c.slug === "outros")];
+}
+
+/** Distância de edição (Levenshtein) entre duas palavras curtas. */
+function distancia(a: string, b: string) {
+  let antes = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const agora = [i];
+    for (let j = 1; j <= b.length; j++) agora[j] = Math.min(antes[j] + 1, agora[j - 1] + 1, antes[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    antes = agora;
+  }
+  return antes[b.length];
 }

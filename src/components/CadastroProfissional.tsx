@@ -3,19 +3,13 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { nomeRegiao } from "@/lib/catalogo";
-import { categorias } from "@/lib/catalogo";
 import { dias, faixaPreco, type Dia } from "@/lib/dados";
-import { descricaoPadrao, servicosSugeridos, tituloPadrao } from "@/lib/servicos";
+import { categoriasOrdenadas, descricaoPadrao, filtrarProfissoes, servicosSugeridos, tituloPadrao } from "@/lib/servicos";
 import { EscolherRegioes } from "./EscolherRegioes";
 import { enviar } from "@/lib/enviar";
 import type { PerfilSugerido } from "@/lib/estruturar";
 import { ConfirmarTelefone } from "./ConfirmarTelefone";
 import { CampoIsca, Cartao, estiloBotao, estiloBotaoClaro, estiloCampo } from "./ui";
-
-// Profissões em ordem alfabética, com "Outros serviços" no fim.
-const categoriasOrdenadas = [...categorias].sort((a, b) =>
-  a.slug === "outros" ? 1 : b.slug === "outros" ? -1 : a.nome.localeCompare(b.nome, "pt-BR"),
-);
 
 type Etapa = "tipo" | "servico" | "onde" | "contato" | "pronto";
 type Tipo = "servicos" | "trabalho";
@@ -66,6 +60,12 @@ export function CadastroProfissional({
   // Texto livre só é usado se a pessoa escrever; senão montamos um a partir do que ela marcou.
   const [sobre, setSobre] = useState(editar?.descricao ?? "");
   const [outroServico, setOutroServico] = useState("");
+  const [buscaProfissao, setBuscaProfissao] = useState("");
+  const achadas = filtrarProfissoes(buscaProfissao);
+  // A profissão já escolhida continua visível mesmo que não combine com o que foi escrito.
+  const profissoesFiltradas = achadas.some((c) => c.slug === perfil.categoria) || !perfil.categoria
+    ? achadas
+    : [...categoriasOrdenadas.filter((c) => c.slug === perfil.categoria), ...achadas];
   const [aCombinar, setACombinar] = useState(editar ? editar.precoMin == null : true);
   const [nome, setNome] = useState(inicial?.nome ?? "");
   const [zap, setZap] = useState(inicial?.zap ?? "");
@@ -170,9 +170,20 @@ export function CadastroProfissional({
       {etapa === "servico" && (
         <Cartao>
           <h2 className="text-xl font-extrabold">{tipo === "servicos" ? "Qual é o seu trabalho?" : "Em que você quer trabalhar?"}</h2>
-          <p className="mt-1 text-grafite/60">Toque na sua profissão.</p>
-          <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
-            {categoriasOrdenadas.map((c) => (
+          <p className="mt-1 text-grafite/60">Escreva ou toque na sua profissão.</p>
+          <input
+            type="search"
+            value={buscaProfissao}
+            onChange={(e) => setBuscaProfissao(e.target.value)}
+            placeholder="Digite sua profissão: diarista, pintor…"
+            aria-label="Digite sua profissão"
+            className={`${estiloCampo} mt-4`}
+          />
+          {buscaProfissao.trim() && achadas.length === 1 && (
+            <p className="mt-2 text-sm text-grafite/60">Não achamos “{buscaProfissao.trim()}”. Toque em Outros serviços e escreva o que você faz.</p>
+          )}
+          <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {profissoesFiltradas.map((c) => (
               <button
                 key={c.slug}
                 type="button"
