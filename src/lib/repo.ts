@@ -7,6 +7,7 @@ import * as pedidosDemo from "./pedidos";
 import { erroDoBanco } from "./erros";
 import type { Agenda } from "./quando";
 import { categoriasDoTexto } from "./catalogo";
+import type { DadosMetas } from "./metas";
 
 /**
  * Acesso aos dados do site.
@@ -657,4 +658,27 @@ export async function resumoAdmin(): Promise<ResumoAdmin | null> {
   ]);
   falhou("resumo", p.error ?? o.error ?? c.error);
   return { perfis: p.count ?? 0, vagas: o.count ?? 0, contatosSemana: c.count ?? 0 };
+}
+
+// Metas do piloto -------------------------------------------------------------
+
+/** Números do piloto para o painel do /admin. Sem banco, devolve null. */
+export async function dadosMetasPiloto(): Promise<DadosMetas | null> {
+  const s = db();
+  if (!s) return null;
+  const [p, q, c, f, d] = await Promise.all([
+    s.from("vw_perfis").select("categoria, regioes").eq("status", "publicado").limit(5000),
+    s.from("acessos_qr").select("id", { count: "exact", head: true }),
+    s.from("pedidos_contato").select("id", { count: "exact", head: true }),
+    s.from("pedidos_contato").select("id", { count: "exact", head: true }).eq("estado_contratante", "fechou").eq("estado_profissional", "fechou"),
+    s.from("destaques").select("id", { count: "exact", head: true }).eq("pagamento", "pago"),
+  ]);
+  falhou("metas", p.error ?? q.error ?? c.error ?? f.error ?? d.error);
+  return {
+    perfis: (p.data ?? []).map((x) => ({ categoria: x.categoria as string, regioes: (x.regioes as string[]) ?? [] })),
+    acessosQr: q.count ?? 0,
+    contatos: c.count ?? 0,
+    contratacoes: f.count ?? 0,
+    pagos: d.count ?? 0,
+  };
 }
