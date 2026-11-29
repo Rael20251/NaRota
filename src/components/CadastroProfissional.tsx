@@ -355,7 +355,7 @@ export function CadastroProfissional({
           </div>
           {erro && <p role="alert" className="mt-3 text-sm font-semibold text-red-700">{erro}</p>}
           <p className="mt-4 text-xs text-grafite/50">
-            Vamos mandar um código no WhatsApp para confirmar o número. Com ele confirmado, seu perfil ganha o selo “Telefone confirmado”.
+            Antes de publicar, a equipe pode chamar você nesse número para confirmar que é você mesmo.
           </p>
         </Cartao>
       )}

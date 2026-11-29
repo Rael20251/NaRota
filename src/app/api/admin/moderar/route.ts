@@ -1,4 +1,5 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { after, NextResponse, type NextRequest } from "next/server";
+import { notificarAlertas } from "@/lib/alertas";
 import { z } from "zod";
 import { falhaInterna, lerCorpo } from "@/lib/api";
 import { moderar } from "@/lib/repo";
@@ -15,6 +16,9 @@ export async function POST(req: NextRequest) {
   if (c.erro) return c.erro;
   try {
     await moderar(c.dados.tipo, c.dados.id, c.dados.aprovar);
+    // Aprovado: avisa quem tinha alerta compatível (depois de responder ao painel).
+    const { tipo, id, aprovar } = c.dados;
+    if (aprovar && (tipo === "perfil" || tipo === "vaga")) after(() => notificarAlertas(tipo, id));
     return NextResponse.json({ ok: true });
   } catch (e) {
     return falhaInterna("moderar", e);

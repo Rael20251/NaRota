@@ -127,11 +127,21 @@ export default async function PerfilPage({ params }: Props) {
                         <span key={c} className="rounded-full bg-limao/40 px-2 py-0.5 text-xs font-semibold">{c}</span>
                       ))}
                     </div>
+                    {a.resposta && (
+                      <p className="mt-2 rounded-xl bg-black/5 p-3 text-sm">
+                        <b>Resposta de {p.nome.split(" ")[0]}:</b> {a.resposta}
+                      </p>
+                    )}
+                    {a.id && (
+                      <Link href={`/denunciar?avaliacao=${a.id}`} className="mt-2 inline-block text-xs text-grafite/50 underline underline-offset-4">
+                        Contestar
+                      </Link>
+                    )}
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="mt-3 text-grafite/60">Ainda sem avaliações. Elas só aparecem depois de uma contratação confirmada pelas duas partes.</p>
+              <p className="mt-3 text-grafite/60">Ainda sem avaliações. Só avalia quem confirmou a contratação, e a avaliação aparece depois que os dois avaliam ou em até 14 dias.</p>
             )}
           </Cartao>
       </div>

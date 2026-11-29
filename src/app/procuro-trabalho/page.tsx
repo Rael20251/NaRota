@@ -3,6 +3,8 @@ import { OpcoesCategoria, OpcoesRegiao } from "@/components/OpcoesCatalogo";
 import { Pagina } from "@/components/Pagina";
 import { CartaoOportunidade, estiloBotao, estiloBotaoEscuro, estiloCampo } from "@/components/ui";
 import { periodos, tiposOportunidade } from "@/lib/quando";
+import { AlertaBusca } from "@/components/AlertaBusca";
+import { alertasDisponiveis, descreverAlerta } from "@/lib/alertas";
 import { listarOportunidades } from "@/lib/repo";
 
 export const metadata = { title: "Diárias, freelas e vagas · NaRota" };
@@ -82,7 +84,15 @@ export default async function ProcuroTrabalho({ searchParams }: { searchParams: 
               <CartaoOportunidade key={o.id} o={o} />
             ))}
             {!lista.length && (
-              <p className="rounded-2xl bg-white p-6 text-center text-grafite/60 ring-1 ring-black/5">Nenhuma vaga com esses filtros agora.</p>
+              <div className="rounded-2xl bg-white p-6 text-center ring-1 ring-black/5">
+                <p className="text-grafite/60">Nenhuma vaga com esses filtros agora.</p>
+                {alertasDisponiveis() && (
+                  <AlertaBusca
+                    criterios={{ tipo: "vaga", categoria: f.categoria, regiao: f.regiao, tipoVaga: f.tipo }}
+                    descricao={descreverAlerta({ tipo: "vaga", categoria: f.categoria, regiao: f.regiao })}
+                  />
+                )}
+              </div>
             )}
           </div>
         </div>

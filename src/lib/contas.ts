@@ -219,3 +219,62 @@ export async function codigoDoMotorista(usuarioId: string) {
   return (data?.codigo as string) ?? null;
 }
 
+
+/** Situação de um código de motorista. Sem banco (demonstração), todo código vale. */
+export async function statusMotorista(codigo: string): Promise<MotoristaDaConta["status"] | null> {
+  const s = db();
+  if (!s) return "ativo";
+  const { data, error } = await s.from("motoristas").select("status, ativo").eq("codigo", codigo).maybeSingle();
+  falhou("statusMotorista", error);
+  if (!data) return null;
+  return data.status === "ativo" && !data.ativo ? "recusado" : (data.status as MotoristaDaConta["status"]);
+}
+
+/**
+ * Pedido para ser motorista parceiro sem conta (enquanto o login não está ligado).
+ * Fica "pendente" até a aprovação no /admin; um pedido por WhatsApp.
+ */
+export async function pedirMotoristaSemConta(d: { nome: string; telefone: string; aplicativo: string; carro: string; regiao: string | null }) {
+  const s = db();
+  if (!s) return { codigo: "DEMO", status: "pendente" as const, novo: true };
+  const existente = await s.from("motoristas").select("codigo, status").eq("telefone", d.telefone).limit(1).maybeSingle();
+  falhou("motorista", existente.error);
+  if (existente.data) return { ...(existente.data as { codigo: string; status: MotoristaDaConta["status"] }), novo: false };
+  const campos = { nome: d.nome, telefone: d.telefone, aplicativo: d.aplicativo, carro: d.carro, regiao_id: await idRegiao(s, d.regiao) };
+  for (let i = 0; i < 5; i++) {
+    const r = await s
+      .from("motoristas")
+      .insert({ ...campos, codigo: sugerirCodigo(d.nome), status: "pendente", ativo: false })
+      .select("codigo, status")
+      .single();
+    if (!r.error) return { ...(r.data as { codigo: string; status: MotoristaDaConta["status"] }), novo: true };
+    if (r.error.code !== "23505") falhou("pedirMotoristaSemConta", r.error);
+  }
+  throw new Error("Não deu para gerar um código livre.");
+}
+
+/** Cópia dos dados da conta (direito de acesso e portabilidade da LGPD). */
+export async function dadosDaConta(id: string) {
+  const s = db();
+  if (!s) return null;
+  const [u, p, o, m] = await Promise.all([
+    s.from("usuarios").select("nome_publico, email, telefone, contratante_nome, contratante_tipo, plano, aceitou_termos_em, criado_em").eq("id", id).maybeSingle(),
+    s.from("perfis").select("titulo, descricao, servicos, dias, preco_min_centavos, preco_max_centavos, unidade_preco, status, criado_em, atualizado_em").eq("usuario_id", id),
+    s.from("oportunidades").select("titulo, descricao, quando, tipo, data_inicio, data_fim, remuneracao_centavos, unidade, requisitos, status, criado_em").eq("contratante_id", id),
+    s.from("motoristas").select("codigo, nome, aplicativo, carro, status, criado_em").eq("usuario_id", id),
+  ]);
+  for (const r of [u, p, o, m]) falhou("dadosDaConta", r.error);
+  return { conta: u.data, anuncios: p.data, vagas: o.data, motorista_parceiro: m.data, gerado_em: new Date().toISOString() };
+}
+
+/** Apaga a conta: anúncios, vagas, pedido de motorista e o login. */
+export async function apagarConta(id: string, authId: string) {
+  const s = db();
+  if (!s) return;
+  const m = await s.from("motoristas").delete().eq("usuario_id", id);
+  falhou("apagar motorista", m.error);
+  const u = await s.from("usuarios").delete().eq("id", id);
+  falhou("apagar conta", u.error);
+  const a = await s.auth.admin.deleteUser(authId);
+  if (a.error) console.error("[apagarConta] login não apagado:", a.error.message);
+}

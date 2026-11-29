@@ -17,6 +17,8 @@ export type Avaliacao = {
   data: string;
   comentario: string;
   criterios: string[];
+  id?: string;
+  resposta?: string;
 };
 
 export type Perfil = {

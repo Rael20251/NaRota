@@ -1,9 +1,15 @@
 import { Pagina } from "@/components/Pagina";
+import Link from "next/link";
 import { Texto } from "@/components/Texto";
+import { canaisSuporte } from "@/lib/suporte";
 
 export const metadata = { title: "Política de Privacidade · NaRota" };
 
 export default function Privacidade() {
+  const canais = canaisSuporte();
+  // Encarregado (DPO): definido na Vercel. Sem os dados, o texto avisa que serão publicados.
+  const dpoNome = process.env.ENCARREGADO_NOME?.trim();
+  const dpoEmail = process.env.ENCARREGADO_EMAIL?.trim();
   return (
     <Pagina titulo="Política de Privacidade" sub="Como o NaRota trata seus dados, conforme a LGPD. Rascunho para o piloto.">
       <Texto>
@@ -13,14 +19,18 @@ export default function Privacidade() {
           <li>Conta: e-mail (ou o nome e o e-mail que o Google informa, se você entrar com Google), nome público, telefone (WhatsApp) e cidade.</li>
           <li>Anúncio e vagas: categoria, descrição, cidades, dias e faixa de preço.</li>
           <li>Motorista parceiro: aplicativo em que dirige, carro e região.</li>
-          <li>Verificação (opcional): foto de documento, selfie e certidão de antecedentes, só para conferência.</li>
-          <li>Uso: buscas, perfis vistos, cliques no botão de WhatsApp e o código do motorista parceiro quando você chega por um QR.</li>
+          <li>Verificação de documentos: o site ainda não recebe documentos. Quando receber, serão usados só para conferência.</li>
+          <li>
+            Uso: cliques no botão de WhatsApp (para registrar o pedido de contato), o código do motorista parceiro quando você chega por um
+            QR e um resumo do endereço IP (não dá para recuperar o IP) para barrar robôs, apagado em até 1 dia.
+          </li>
+          <li>Alertas de busca (opcional, com seu consentimento): e-mail e os filtros escolhidos. Cada e-mail traz um link para cancelar.</li>
           <li>Avaliações e denúncias que você envia ou recebe.</li>
         </ul>
         <h2>Para que usamos</h2>
         <ul>
           <li>Mostrar seu perfil ou vaga e permitir que as pessoas te chamem.</li>
-          <li>Perguntar se o serviço fechou e liberar avaliações.</li>
+          <li>Registrar se o serviço fechou e liberar avaliações.</li>
           <li>Prevenir golpes, perfis falsos e abusos.</li>
           <li>Medir quantas visitas e cadastros vieram de cada motorista parceiro, de forma agregada.</li>
         </ul>
@@ -43,8 +53,9 @@ export default function Privacidade() {
         </p>
         <h2>Seus direitos</h2>
         <p>
-          Você pode ver, corrigir, baixar e apagar seus dados, esconder seu perfil a qualquer momento e retirar consentimentos. Peça pelo
-          canal de contato.
+          Você pode ver, corrigir, baixar e apagar seus dados, apagar seu anúncio a qualquer momento e retirar consentimentos. Com conta,
+          faça isso em “Minha conta”; sem conta, peça pelos canais em <Link href="/ajuda">Ajuda e contato</Link>
+          {canais.email ? ` ou pelo e-mail ${canais.email}` : ""}. Alertas de busca são cancelados pelo link do próprio e-mail.
         </p>
         <h2>Por quanto tempo guardamos</h2>
         <p>
@@ -52,7 +63,13 @@ export default function Privacidade() {
           obrigar a guardar.
         </p>
         <h2>Encarregado (DPO)</h2>
-        <p>O nome e o contato do encarregado serão publicados aqui antes do lançamento.</p>
+        {dpoNome && dpoEmail ? (
+          <p>
+            {dpoNome} · <a href={`mailto:${dpoEmail}`}>{dpoEmail}</a>
+          </p>
+        ) : (
+          <p>O nome e o contato do encarregado serão publicados aqui antes do lançamento.</p>
+        )}
       </Texto>
     </Pagina>
   );

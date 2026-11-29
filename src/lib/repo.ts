@@ -50,6 +50,8 @@ type LinhaPerfil = {
 };
 
 type LinhaAvaliacao = {
+  id?: string;
+  resposta?: string | null;
   autor_rotulo: string;
   nota: number;
   criado_em: string;
@@ -96,6 +98,8 @@ export function linhaParaAvaliacao(l: LinhaAvaliacao): Avaliacao {
     data: l.criado_em.slice(0, 10),
     comentario: l.comentario ?? "",
     criterios: l.criterios ?? [],
+    id: l.id,
+    resposta: l.resposta ?? undefined,
   };
 }
 
@@ -197,7 +201,7 @@ export const obterPerfil = cache(async (id: string): Promise<Perfil | null> => {
   if (!data) return null;
   const av = await s
     .from("vw_avaliacoes_publicas")
-    .select("autor_rotulo, nota, criado_em, comentario, criterios")
+    .select("id, resposta, autor_rotulo, nota, criado_em, comentario, criterios")
     .eq("perfil_id", id)
     .eq("papel", "profissional")
     .order("criado_em", { ascending: false })
@@ -275,6 +279,20 @@ export async function obterPedido(id: string): Promise<ResumoPedido | null> {
 }
 
 export type RespostaFechou = "fechou" | "ainda_nao" | "nao_fechou";
+
+/**
+ * Só avalia quem confirmou que o serviço fechou: o cliente (que avalia o profissional)
+ * ou o profissional (que avalia o cliente). Na demonstração, sempre pode.
+ */
+export async function podeAvaliar(pedidoId: string, papelAvaliado: "profissional" | "contratante") {
+  const s = db();
+  if (!s) return true;
+  if (!/^[0-9a-f-]{36}$/i.test(pedidoId)) return false;
+  const { data, error } = await s.from("pedidos_contato").select("estado_contratante, estado_profissional").eq("id", pedidoId).maybeSingle();
+  falhou("podeAvaliar", error);
+  if (!data) return false;
+  return papelAvaliado === "profissional" ? data.estado_contratante === "fechou" : data.estado_profissional === "fechou";
+}
 
 export async function responderFechou(id: string, papel: "contratante" | "profissional", resposta: RespostaFechou) {
   const s = db();
@@ -559,12 +577,14 @@ export async function moderar(tipo: ItemModeracao["tipo"], id: string, aprovar: 
   return true;
 }
 
-/** Denúncia aceita: oculta o perfil ou a vaga denunciada. Nos dois casos a denúncia é encerrada. */
+/** Denúncia aceita: oculta o perfil, a vaga ou a avaliação denunciada. Nos dois casos a denúncia é encerrada. */
 async function resolverDenuncia(s: SupabaseClient, id: string, aceitar: boolean) {
   if (aceitar) {
     const { data } = await s.from("denuncias").select("alvo_tipo, alvo_id").eq("id", id).maybeSingle();
     if (data?.alvo_id && data.alvo_tipo === "perfil") await s.from("perfis").update({ status: "oculto" }).eq("id", data.alvo_id);
     if (data?.alvo_id && data.alvo_tipo === "oportunidade") await s.from("oportunidades").update({ status: "oculta" }).eq("id", data.alvo_id);
+    // Contestação aceita: a avaliação sai do ar.
+    if (data?.alvo_id && data.alvo_tipo === "avaliacao") await s.from("avaliacoes").update({ moderacao: "oculta" }).eq("id", data.alvo_id);
   }
   return s.from("denuncias").update({ resolvida: true }).eq("id", id);
 }

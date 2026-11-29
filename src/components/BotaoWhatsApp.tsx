@@ -57,9 +57,9 @@ export function BotaoWhatsApp({
       </button>
       {pedido && (
         <p className="mt-3 rounded-xl bg-black/5 p-3 text-sm">
-          Contato registrado. Em 2 dias vamos perguntar se o serviço fechou.{" "}
+          Contato registrado. Depois de combinar, conte se o serviço fechou para poder avaliar.{" "}
           <a href={`/fechou/${pedido}`} className="font-semibold underline">
-            Ver como funciona
+            Guardar este link
           </a>
         </p>
       )}

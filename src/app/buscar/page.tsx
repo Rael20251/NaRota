@@ -3,6 +3,8 @@ import { OpcoesCategoria, OpcoesRegiao } from "@/components/OpcoesCatalogo";
 import { Pagina } from "@/components/Pagina";
 import { CartaoPerfil, estiloBotaoEscuro, estiloCampo } from "@/components/ui";
 import { dias } from "@/lib/dados";
+import { AlertaBusca } from "@/components/AlertaBusca";
+import { alertasDisponiveis, descreverAlerta } from "@/lib/alertas";
 import { listarPerfis } from "@/lib/repo";
 
 export const metadata = { title: "Buscar profissional · NaRota" };
@@ -74,6 +76,12 @@ export default async function Buscar({ searchParams }: { searchParams: Promise<B
           <p className="text-lg font-bold">Ninguém por aqui ainda.</p>
           <p className="mt-1 text-grafite/60">Tente outra cidade ou dia, ou publique o que você precisa e receba interessados.</p>
           <Link href={linkPublicar} className={`${estiloBotaoEscuro} mt-4`}>Publicar o que preciso</Link>
+          {alertasDisponiveis() && temFiltro && (
+            <AlertaBusca
+              criterios={{ tipo: "perfil", categoria: f.categoria, regiao: f.regiao, dia: f.dia, termo: f.q }}
+              descricao={descreverAlerta({ tipo: "perfil", categoria: f.categoria, regiao: f.regiao, termo: f.q })}
+            />
+          )}
         </div>
       )}
 
@@ -85,7 +93,7 @@ export default async function Buscar({ searchParams }: { searchParams: Promise<B
       )}
 
       <p className="mt-6 text-xs text-grafite/50">
-        Perfis marcados como Patrocinado pagaram por destaque. Os demais aparecem por verificação, avaliações e comparecimento.
+        Perfis marcados como Patrocinado pagaram por destaque. Os demais aparecem por verificação e avaliações.
       </p>
     </Pagina>
   );

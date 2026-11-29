@@ -28,7 +28,7 @@ export function Fechou({ id, nome, papel }: { id: string; nome: string; papel: "
           <p className="text-sm font-semibold text-grafite/60">Pergunta rápida</p>
           <h2 className="mt-1 text-2xl font-extrabold">Fechou o serviço com {outro}?</h2>
           <p className="mt-2 text-sm text-grafite/60">
-            Sua resposta não aparece para ninguém. Quando os dois confirmam, cada um pode avaliar o outro.
+            Sua resposta não aparece para ninguém. Quem confirma que fechou pode avaliar; a avaliação só aparece quando os dois avaliam ou depois de 14 dias.
           </p>
           <div className="mt-6 grid gap-2">
             <button disabled={enviando} onClick={() => responder("sim")} className={estiloBotao}>Sim, fechou</button>
@@ -54,7 +54,7 @@ export function Fechou({ id, nome, papel }: { id: string; nome: string; papel: "
       {resposta === "ainda" && (
         <>
           <h2 className="text-2xl font-extrabold">Combinado</h2>
-          <p className="mt-2 text-sm text-grafite/60">Perguntamos de novo em 3 dias.</p>
+          <p className="mt-2 text-sm text-grafite/60">Quando fechar, volte por este mesmo link para contar e avaliar.</p>
         </>
       )}
       {resposta === "nao" && (
