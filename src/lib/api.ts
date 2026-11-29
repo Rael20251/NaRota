@@ -11,8 +11,10 @@ export async function lerCorpo<S extends z.ZodTypeAny>(req: NextRequest, esquema
   const bruto = await req.json().catch(() => null);
   const r = esquema.safeParse(bruto);
   if (!r.success) {
-    const campo = r.error.issues[0]?.path.join(".") || "dados";
-    return { erro: NextResponse.json({ erro: `Confira o campo: ${campo}.` }, { status: 400 }) } as const;
+    const problema = r.error.issues[0];
+    const campo = problema?.path.join(".") || "dados";
+    const msg = problema?.code === "custom" ? problema.message : `Confira o campo: ${campo}.`;
+    return { erro: NextResponse.json({ erro: msg }, { status: 400 }) } as const;
   }
   return { dados: r.data as z.infer<S> } as const;
 }

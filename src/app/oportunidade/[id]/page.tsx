@@ -4,6 +4,7 @@ import { BotaoWhatsApp } from "@/components/BotaoWhatsApp";
 import { Pagina } from "@/components/Pagina";
 import { Cartao, Etiqueta } from "@/components/ui";
 import { dataCurta, nomeCategoria, nomeRegiao, reais } from "@/lib/dados";
+import { nomeTipo } from "@/lib/quando";
 import { obterOportunidade } from "@/lib/repo";
 
 type Props = { params: Promise<{ id: string }> };
@@ -22,7 +23,7 @@ export default async function OportunidadePage({ params }: Props) {
       <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_340px]">
         <Cartao>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-sm font-semibold text-grafite/60">{nomeCategoria(o.categoria)}</span>
+            <span className="text-sm font-semibold text-grafite/60">{nomeTipo(o.tipo)} · {nomeCategoria(o.categoria)}</span>
             {o.destaque && <Etiqueta>Patrocinado</Etiqueta>}
           </div>
           <h1 className="mt-1 text-2xl font-extrabold tracking-tight">{o.titulo}</h1>

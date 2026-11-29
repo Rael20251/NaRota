@@ -20,7 +20,7 @@ export default function Imagem() {
           Quem faz,&nbsp;<span style={{ color: "#C6F432" }}>perto de você.</span>
         </div>
         <div style={{ display: "flex", marginTop: 24, fontSize: 32, color: "rgba(255,255,255,0.7)" }}>
-          Diaristas e reparos em Brasília. Chame no WhatsApp, sem taxa.
+          Profissionais e vagas no DF e no Entorno. Chame no WhatsApp, sem taxa.
         </div>
       </div>
     ),

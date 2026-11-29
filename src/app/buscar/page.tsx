@@ -13,6 +13,11 @@ export default async function Buscar({ searchParams }: { searchParams: Promise<B
   const f = await searchParams;
   const resultado = await listarPerfis(f);
   const temFiltro = !!(f.categoria || f.regiao || f.dia || f.q);
+  // Leva o que a pessoa buscou para o formulário de vaga.
+  const paraPublicar = new URLSearchParams(
+    Object.entries({ categoria: f.categoria, regiao: f.regiao, dia: f.dia, q: f.q }).filter(([, v]) => v) as [string, string][],
+  ).toString();
+  const linkPublicar = `/contratar${paraPublicar ? `?${paraPublicar}` : ""}`;
 
   return (
     <Pagina titulo="Buscar profissional" sub="Escolha o serviço e a cidade, no DF ou no Entorno. Compare avaliações, verificação e preço.">
@@ -27,7 +32,7 @@ export default async function Buscar({ searchParams }: { searchParams: Promise<B
         <label className="text-sm font-semibold">
           Cidade
           <select name="regiao" defaultValue={f.regiao ?? ""} className={`${estiloCampo} mt-1`}>
-            <option value="">Todos</option>
+            <option value="">Todas</option>
             <OpcoesRegiao />
           </select>
         </label>
@@ -68,8 +73,15 @@ export default async function Buscar({ searchParams }: { searchParams: Promise<B
         <div className="mt-3 rounded-2xl bg-white p-8 text-center ring-1 ring-black/5">
           <p className="text-lg font-bold">Ninguém por aqui ainda.</p>
           <p className="mt-1 text-grafite/60">Tente outra cidade ou dia, ou publique o que você precisa e receba interessados.</p>
-          <Link href="/contratar" className={`${estiloBotaoEscuro} mt-4`}>Publicar o que preciso</Link>
+          <Link href={linkPublicar} className={`${estiloBotaoEscuro} mt-4`}>Publicar o que preciso</Link>
         </div>
+      )}
+
+      {resultado.length > 0 && (
+        <p className="mt-6 text-sm text-grafite/70">
+          Não achou quem queria?{" "}
+          <Link href={linkPublicar} className="font-semibold underline underline-offset-4">Publique o que precisa</Link> e receba interessados.
+        </p>
       )}
 
       <p className="mt-6 text-xs text-grafite/50">

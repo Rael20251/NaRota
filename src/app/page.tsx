@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
+import { OpcoesRegiao } from "@/components/OpcoesCatalogo";
 import { AvisoDemo, Rodape } from "@/components/Pagina";
 
 const entradas = [
@@ -35,8 +36,23 @@ export default function Home() {
             Quem faz, <span className="text-limao">perto de você.</span>
           </h1>
           <p className="mt-4 max-w-lg text-lg text-white/70">
-            Profissionais e oportunidades de trabalho em Brasília. Encontre, compare e chame no WhatsApp.
+            Profissionais e oportunidades de trabalho no DF e no Entorno. Encontre, compare e chame no WhatsApp.
           </p>
+          <form action="/buscar" method="get" role="search" className="mt-6 grid max-w-2xl gap-2 rounded-2xl bg-white p-2 sm:grid-cols-[1fr_200px_auto]">
+            <label className="sr-only" htmlFor="busca-q">Profissão ou serviço</label>
+            <input
+              id="busca-q"
+              name="q"
+              placeholder="Profissão ou serviço: diarista, chuveiro…"
+              className="w-full rounded-xl px-3 py-3 text-base outline-none focus:ring-2 focus:ring-limao"
+            />
+            <label className="sr-only" htmlFor="busca-regiao">Cidade</label>
+            <select id="busca-regiao" name="regiao" defaultValue="" className="w-full rounded-xl bg-black/5 px-3 py-3 text-base outline-none focus:ring-2 focus:ring-limao">
+              <option value="">Todas as cidades</option>
+              <OpcoesRegiao />
+            </select>
+            <button className="rounded-xl bg-limao px-5 py-3 font-bold text-grafite transition hover:brightness-95">Buscar</button>
+          </form>
         </div>
       </header>
       <AvisoDemo />

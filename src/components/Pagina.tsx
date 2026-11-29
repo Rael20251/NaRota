@@ -71,10 +71,11 @@ export function Rodape() {
   return (
     <footer className="border-t border-black/5">
       <div className="mx-auto flex max-w-5xl flex-col gap-3 px-4 py-6 text-sm text-grafite/60 sm:flex-row sm:items-center sm:justify-between">
-        <span>NaRota · Brasília</span>
+        <span>NaRota · Brasília, DF e Entorno</span>
         <nav className="flex flex-wrap gap-x-4 gap-y-1">
           <Link href="/destaque" className="hover:text-grafite">Destaque</Link>
           <Link href="/motorista" className="hover:text-grafite">Motorista parceiro</Link>
+          <Link href="/ajuda" className="hover:text-grafite">Ajuda e contato</Link>
           <Link href="/termos" className="hover:text-grafite">Termos</Link>
           <Link href="/privacidade" className="hover:text-grafite">Privacidade</Link>
         </nav>

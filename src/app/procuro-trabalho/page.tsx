@@ -2,18 +2,29 @@ import Link from "next/link";
 import { OpcoesCategoria, OpcoesRegiao } from "@/components/OpcoesCatalogo";
 import { Pagina } from "@/components/Pagina";
 import { CartaoOportunidade, estiloBotao, estiloBotaoEscuro, estiloCampo } from "@/components/ui";
+import { periodos, tiposOportunidade } from "@/lib/quando";
 import { listarOportunidades } from "@/lib/repo";
 
 export const metadata = { title: "Diárias, freelas e vagas · NaRota" };
 
-export default async function ProcuroTrabalho({ searchParams }: { searchParams: Promise<{ categoria?: string; regiao?: string }> }) {
+type Filtro = { categoria?: string; regiao?: string; tipo?: string; periodo?: string; ordem?: string };
+
+export default async function ProcuroTrabalho({ searchParams }: { searchParams: Promise<Filtro> }) {
   const f = await searchParams;
   const lista = await listarOportunidades(f);
+  // Ordenar por pagamento só faz sentido quando há pelo menos 2 vagas com valor informado.
+  const comValor = lista.filter((o) => o.remuneracao).length;
+  const ordens = [
+    { slug: "recentes", nome: "Mais recentes" },
+    { slug: "data", nome: "Data mais próxima" },
+    ...(comValor >= 2 || f.ordem === "remuneracao" ? [{ slug: "remuneracao", nome: "Maior pagamento" }] : []),
+  ];
+  const temFiltro = !!(f.categoria || f.regiao || f.tipo || f.periodo || (f.ordem && f.ordem !== "recentes"));
   return (
-    <Pagina titulo="Diárias, freelas e vagas" sub="Oportunidades publicadas por famílias, condomínios e empresas de Brasília.">
+    <Pagina titulo="Diárias, freelas e vagas" sub="Oportunidades publicadas por famílias, condomínios e empresas do DF e do Entorno.">
       <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
         <div>
-          <form method="get" className="grid gap-3 rounded-2xl bg-white p-4 ring-1 ring-black/5 sm:grid-cols-[1fr_1fr_auto]">
+          <form method="get" className="grid grid-cols-2 gap-3 rounded-2xl bg-white p-4 ring-1 ring-black/5 sm:grid-cols-3">
             <label className="text-sm font-semibold">
               Área
               <select name="categoria" defaultValue={f.categoria ?? ""} className={`${estiloCampo} mt-1`}>
@@ -24,15 +35,48 @@ export default async function ProcuroTrabalho({ searchParams }: { searchParams: 
             <label className="text-sm font-semibold">
               Cidade
               <select name="regiao" defaultValue={f.regiao ?? ""} className={`${estiloCampo} mt-1`}>
-                <option value="">Todos</option>
+                <option value="">Todas</option>
                 <OpcoesRegiao />
+              </select>
+            </label>
+            <label className="text-sm font-semibold">
+              Tipo
+              <select name="tipo" defaultValue={f.tipo ?? ""} className={`${estiloCampo} mt-1`}>
+                <option value="">Todos</option>
+                {tiposOportunidade.map((t) => (
+                  <option key={t.slug} value={t.slug}>{t.nome}</option>
+                ))}
+              </select>
+            </label>
+            <label className="text-sm font-semibold">
+              Quando
+              <select name="periodo" defaultValue={f.periodo ?? ""} className={`${estiloCampo} mt-1`}>
+                <option value="">Qualquer data</option>
+                {periodos.map((p) => (
+                  <option key={p.slug} value={p.slug}>{p.nome}</option>
+                ))}
+              </select>
+            </label>
+            <label className="text-sm font-semibold">
+              Ordenar
+              <select name="ordem" defaultValue={f.ordem ?? "recentes"} className={`${estiloCampo} mt-1`}>
+                {ordens.map((o) => (
+                  <option key={o.slug} value={o.slug}>{o.nome}</option>
+                ))}
               </select>
             </label>
             <div className="flex items-end">
               <button className={`${estiloBotaoEscuro} w-full`}>Filtrar</button>
             </div>
           </form>
-          <p className="mt-6 font-semibold">{lista.length} oportunidades</p>
+          <div className="mt-6 flex items-baseline justify-between">
+            <p className="font-semibold">
+              {lista.length} {lista.length === 1 ? "oportunidade" : "oportunidades"}
+            </p>
+            {temFiltro && (
+              <Link href="/procuro-trabalho" className="text-sm underline underline-offset-4">Limpar filtros</Link>
+            )}
+          </div>
           <div className="mt-3 grid gap-3">
             {lista.map((o) => (
               <CartaoOportunidade key={o.id} o={o} />

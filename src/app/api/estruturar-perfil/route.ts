@@ -18,7 +18,7 @@ const Saida = z.object({
   avisos: z.array(z.string()),
 });
 
-const INSTRUCOES = `Você ajuda trabalhadores autônomos de Brasília a montar o perfil no NaRota, um site que liga quem faz serviços a quem precisa contratar.
+const INSTRUCOES = `Você ajuda trabalhadores autônomos do Distrito Federal e do Entorno a montar o perfil no NaRota, um site que liga quem faz serviços a quem precisa contratar.
 Recebe a descrição livre (às vezes transcrita de áudio, com erros) e devolve o perfil estruturado, em português do Brasil.
 
 Regras:

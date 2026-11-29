@@ -4,7 +4,7 @@ import "./globals.css";
 import { SITE_URL } from "@/lib/site";
 
 const descricao =
-  "Encontre diarista, eletricista e outros profissionais perto de você em Brasília, ou divulgue seu trabalho de graça.";
+  "Encontre diarista, eletricista e outros profissionais perto de você no DF e no Entorno, ou divulgue seu trabalho de graça.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
