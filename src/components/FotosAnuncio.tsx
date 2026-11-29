@@ -59,7 +59,7 @@ export function FotosAnuncio({ fotos, aoMudar }: { fotos: FotoDaConta[]; aoMudar
   }
 
   return (
-    <div className="mt-4 rounded-xl bg-fundo p-4">
+    <div className="mt-4 rounded-xl bg-nevoa p-4">
       <p className="font-bold">Fotos dos seus trabalhos</p>
       <p className="text-sm text-grafite/60">
         Até {MAX_FOTOS} fotos de serviços que você fez. Perfil com foto passa mais confiança. Cada foto passa por uma revisão rápida.

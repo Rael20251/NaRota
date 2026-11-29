@@ -403,7 +403,7 @@ export function CadastroProfissional({
             />
             <span className="mt-1 block text-xs font-normal text-grafite/50">Se deixar em branco, usamos o texto de exemplo acima.</span>
           </label>
-          <div className="mt-4 rounded-2xl bg-fundo p-4 text-sm ring-1 ring-black/5">
+          <div className="mt-4 rounded-2xl bg-nevoa p-4 text-sm ring-1 ring-black/5">
             <p className="text-xs font-bold uppercase tracking-wide text-grafite/50">Como vai aparecer</p>
             <p className="mt-1 font-bold">{nome.trim() || "Seu nome"}</p>
             <p className="text-grafite/70">{tituloPadrao(perfil.categoria, perfil.servicos)}</p>
@@ -454,7 +454,7 @@ export function CadastroProfissional({
               ? "Recebemos seu perfil. Ele entra na busca depois de uma revisão rápida da equipe, e avisamos você pelo WhatsApp."
               : "Na versão de demonstração ele não é salvo. Na versão real, o perfil entra na busca depois de uma revisão rápida."}
           </p>
-          <div className="mx-auto mt-6 max-w-md rounded-2xl bg-fundo p-4 text-left ring-1 ring-black/5">
+          <div className="mx-auto mt-6 max-w-md rounded-2xl bg-nevoa p-4 text-left ring-1 ring-black/5">
             <p className="font-bold">{nome}</p>
             <p className="text-sm text-grafite/70">{perfil.titulo}</p>
             <p className="mt-1 text-sm">{perfil.regioes.map(nomeRegiao).join(", ")}</p>

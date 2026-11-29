@@ -23,7 +23,7 @@ const dataBr = (iso: string) => new Date(iso).toLocaleDateString("pt-BR", { day:
 
 function Numero({ v, t }: { v: number | string; t: string }) {
   return (
-    <div className="rounded-xl bg-fundo p-3 text-center">
+    <div className="rounded-xl bg-nevoa p-3 text-center">
       <p className="text-2xl font-extrabold">{v}</p>
       <p className="text-xs text-grafite/60">{t}</p>
     </div>

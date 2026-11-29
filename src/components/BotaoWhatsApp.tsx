@@ -16,6 +16,7 @@ export function BotaoWhatsApp({
   rotulo = "Chamar no WhatsApp",
   lembrete = false,
   titulo,
+  compacto = false,
 }: {
   perfilId?: string;
   oportunidadeId?: string;
@@ -26,6 +27,8 @@ export function BotaoWhatsApp({
   lembrete?: boolean;
   /** Nome que aparece em "Meus profissionais" (ex.: "Maria S. · Diarista"). */
   titulo?: string;
+  /** Versão menor, para a barra fixa no pé da tela. */
+  compacto?: boolean;
 }) {
   const [enviando, setEnviando] = useState(false);
   const [pedido, setPedido] = useState<string | null>(null);
@@ -59,7 +62,9 @@ export function BotaoWhatsApp({
         type="button"
         onClick={chamar}
         disabled={enviando}
-        className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#25D366] px-5 py-3.5 text-lg font-bold text-white transition hover:brightness-95 disabled:opacity-60"
+        className={`toque inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-zap font-bold text-white shadow-leve transition hover:brightness-95 disabled:opacity-60 ${
+          compacto ? "px-4 py-3 text-base" : "px-5 py-3.5 text-lg"
+        }`}
       >
         <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current" aria-hidden="true">
           <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.3-.8-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.7-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3Z" />
@@ -67,7 +72,7 @@ export function BotaoWhatsApp({
         {enviando ? "Abrindo…" : rotulo}
       </button>
       {pedido && (
-        <div className="mt-3 rounded-xl bg-black/5 p-3 text-sm">
+        <div className="mt-3 rounded-2xl bg-nevoa p-3 text-sm">
           <p>
             Contato registrado. Depois de combinar, conte se o serviço fechou para poder avaliar.{" "}
             <a href={`/fechou/${pedido}`} className="font-semibold underline">

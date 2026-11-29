@@ -1,15 +1,16 @@
 import Link from "next/link";
-import { Logo } from "@/components/Logo";
+import { ChevronRight, MapPin, MessageCircle, Search, Star } from "lucide-react";
 import { OpcoesRegiao } from "@/components/OpcoesCatalogo";
-import { AvisoDemo, Rodape } from "@/components/Pagina";
+import { AvisoDemo, Cabecalho, Rodape, estaLogado } from "@/components/Pagina";
+import { BarraInferior } from "@/components/BarraInferior";
+import { IconeProfissao, visual, visualTodas } from "@/components/Profissao";
+import { CartaoPerfil } from "@/components/ui";
+import { nomeCategoria } from "@/lib/catalogo";
+import { mediaNotas } from "@/lib/dados";
+import { listarPerfis } from "@/lib/repo";
 
-const entradas = [
-  {
-    href: "/buscar",
-    titulo: "Buscar um profissional",
-    sub: "Diarista, eletricista, encanador…",
-    destaque: true,
-  },
+// Os outros caminhos, em atalhos discretos. A busca fica no topo.
+const atalhos = [
   { href: "/pedir", titulo: "Pedir orçamentos", sub: "Conte uma vez, até 3 profissionais te chamam", tag: "Novo" },
   { href: "/ofereco", titulo: "Ofereço meus serviços", sub: "Divulgue seu trabalho", tag: "Grátis" },
   { href: "/procuro-trabalho", titulo: "Procuro trabalho", sub: "Diárias, freelas e vagas", tag: "Grátis" },
@@ -17,102 +18,167 @@ const entradas = [
 ];
 
 const passos = [
-  { n: "1", t: "Escolha o serviço e a cidade", d: "Veja quem atende perto de você." },
-  { n: "2", t: "Compare os perfis", d: "Avaliações de quem já contratou e selos que dizem o que foi conferido." },
-  { n: "3", t: "Chame no WhatsApp", d: "Combine direto com o profissional. Sem taxa por contato." },
+  { Icone: Search, t: "Escolha o serviço e a cidade", d: "Veja quem atende perto de você." },
+  { Icone: Star, t: "Compare os perfis", d: "Notas de quem já contratou e selos que dizem o que foi conferido." },
+  { Icone: MessageCircle, t: "Chame no WhatsApp", d: "Combine direto com o profissional. Sem taxa por contato." },
 ];
 
-export default function Home() {
+// Profissões da grade: as mais buscadas maiores. A última leva a todas.
+const grade = [
+  { slug: "diarista", forma: "row-span-2 sm:col-span-2" },
+  { slug: "reparos", forma: "row-span-2" },
+  { slug: "eletricista", forma: "" },
+  { slug: "encanador", forma: "" },
+  { slug: "cuidados", forma: "" },
+  { slug: "pintor", forma: "" },
+];
+
+export default async function Home() {
+  const [logado, perfis] = await Promise.all([estaLogado(), listarPerfis({})]);
+  const porCategoria = perfis.reduce<Record<string, number>>((m, p) => ({ ...m, [p.categoria]: (m[p.categoria] ?? 0) + 1 }), {});
+  const bemAvaliados = perfis
+    .filter((p) => !p.pausado && (mediaNotas(p) ?? 0) >= 4)
+    .sort((a, b) => (mediaNotas(b) ?? 0) - (mediaNotas(a) ?? 0))
+    .slice(0, 4);
+
   return (
     <>
-      <header className="bg-grafite">
-        <div className="mx-auto max-w-5xl px-4 pb-14 pt-6 sm:pb-20">
-          <div className="flex items-center justify-between gap-4">
-            <Logo />
-            <Link href="/entrar" className="rounded-full bg-white/10 px-3 py-1.5 text-sm font-semibold text-white/80 hover:bg-white/20">
-              Entrar
-            </Link>
-          </div>
-          <h1 className="mt-10 max-w-xl text-4xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl">
-            Quem faz, <span className="text-limao">perto de você.</span>
+      <Cabecalho logado={logado} />
+      <AvisoDemo />
+      <section className="bg-gradient-to-b from-limao-claro via-white to-white">
+        <div className="mx-auto max-w-5xl px-4 pb-6 pt-8 sm:pb-10 sm:pt-14">
+          <h1 className="max-w-xl text-[2.1rem] font-extrabold leading-[1.08] tracking-tight sm:text-5xl">
+            Quem faz, <span className="bg-[linear-gradient(transparent_62%,#C6F432_62%)]">perto de você</span>
           </h1>
-          <p className="mt-4 max-w-lg text-lg text-white/70">
-            Profissionais e oportunidades de trabalho no DF e no Entorno. Encontre, compare e chame no WhatsApp.
+          <p className="mt-3 max-w-lg text-grafite/60 sm:text-lg">
+            Profissionais do DF e do Entorno. Compare e chame no WhatsApp, sem taxa.
           </p>
-          <form action="/buscar" method="get" role="search" className="mt-6 grid max-w-2xl gap-2 rounded-2xl bg-white p-2 sm:grid-cols-[1fr_200px_auto]">
-            <label className="sr-only" htmlFor="busca-q">Profissão ou serviço</label>
-            <input
-              id="busca-q"
-              name="q"
-              placeholder="Profissão ou serviço: diarista, chuveiro…"
-              className="w-full rounded-xl px-3 py-3 text-base outline-none focus:ring-2 focus:ring-limao"
-            />
-            <label className="sr-only" htmlFor="busca-regiao">Cidade</label>
-            <select id="busca-regiao" name="regiao" defaultValue="" className="w-full rounded-xl bg-black/5 px-3 py-3 text-base outline-none focus:ring-2 focus:ring-limao">
-              <option value="">Todas as cidades</option>
-              <OpcoesRegiao />
-            </select>
-            <button className="rounded-xl bg-limao px-5 py-3 font-bold text-grafite transition hover:brightness-95">Buscar</button>
+          <form action="/buscar" method="get" role="search" className="mt-6 max-w-2xl rounded-3xl bg-white p-2 shadow-flutua">
+            <div className="flex items-center gap-2">
+              <Search aria-hidden="true" className="ml-3 h-5 w-5 shrink-0 text-grafite/40" />
+              <label className="sr-only" htmlFor="busca-q">Profissão ou serviço</label>
+              <input
+                id="busca-q"
+                name="q"
+                placeholder="Diarista, chuveiro, pintor…"
+                className="min-w-0 flex-1 bg-transparent py-3 text-base outline-none placeholder:text-grafite/40"
+              />
+              <button className="toque rounded-2xl bg-grafite px-5 py-3 font-bold text-white">Buscar</button>
+            </div>
+            <div className="mt-1 flex items-center gap-2 border-t border-linha px-3 pt-2">
+              <MapPin aria-hidden="true" className="h-4 w-4 shrink-0 text-grafite/40" />
+              <label className="sr-only" htmlFor="busca-regiao">Cidade</label>
+              <select id="busca-regiao" name="regiao" defaultValue="" className="w-full bg-transparent py-1.5 text-sm font-medium text-grafite/70 outline-none">
+                <option value="">Todas as cidades</option>
+                <OpcoesRegiao />
+              </select>
+            </div>
           </form>
         </div>
-      </header>
-      <AvisoDemo />
+      </section>
 
-      <main className="mx-auto mt-6 max-w-5xl px-4 pb-16">
-        <nav aria-label="O que você precisa hoje?" className="grid gap-3 sm:grid-cols-2">
-          {entradas.map((e) => (
+      <main className="mx-auto max-w-5xl px-4 pb-16">
+        <section aria-labelledby="t-profissoes">
+          <h2 id="t-profissoes" className="text-xl font-bold">O que você precisa?</h2>
+          <div className="mt-4 grid auto-rows-[84px] grid-cols-2 gap-3 sm:grid-cols-4">
+            {grade.map(({ slug, forma }, i) => {
+              const { Icone, tom } = visual(slug);
+              const n = porCategoria[slug] ?? 0;
+              const grande = i < 2;
+              return (
+                <Link
+                  key={slug}
+                  href={`/buscar?categoria=${slug}`}
+                  className={`toque flex flex-col justify-between rounded-[26px] p-4 shadow-leve transition-shadow hover:shadow-flutua ${forma}`}
+                  style={{ background: tom }}
+                >
+                  <Icone aria-hidden="true" className={`${grande ? "h-9 w-9" : "h-6 w-6"} text-grafite/80`} strokeWidth={1.8} />
+                  <span>
+                    <span className={`block font-titulo font-bold leading-tight ${grande ? "text-lg" : "text-sm"}`}>{nomeCategoria(slug).split(/ e | \(/)[0]}</span>
+                    {n > 0 && <span className="text-xs text-grafite/60">{n} {n === 1 ? "profissional" : "profissionais"}</span>}
+                  </span>
+                </Link>
+              );
+            })}
             <Link
-              key={e.href}
-              href={e.href}
-              className={`group flex items-center justify-between gap-4 rounded-2xl p-5 shadow-sm ring-1 transition hover:-translate-y-0.5 hover:shadow-md ${
-                e.destaque
-                  ? "bg-limao ring-limao sm:col-span-2"
-                  : "bg-white ring-black/5"
-              }`}
+              href="/buscar"
+              className="toque col-span-2 flex items-center justify-between rounded-[26px] p-4 shadow-leve transition-shadow hover:shadow-flutua sm:col-span-2"
+              style={{ background: visualTodas.tom }}
             >
-              <span>
-                <span className="block text-lg font-bold">{e.titulo}</span>
-                <span className={`block text-sm ${e.destaque ? "text-grafite/70" : "text-grafite/60"}`}>{e.sub}</span>
+              <span className="flex items-center gap-3">
+                <visualTodas.Icone aria-hidden="true" className="h-6 w-6 text-grafite/80" strokeWidth={1.8} />
+                <span className="font-titulo text-sm font-bold">Ver todas as 24 profissões</span>
               </span>
-              {e.tag ? (
-                <span className="shrink-0 rounded-full bg-grafite px-3 py-1 text-xs font-bold text-limao">{e.tag}</span>
-              ) : (
-                <span aria-hidden="true" className="text-2xl font-bold transition group-hover:translate-x-1">→</span>
-              )}
+              <ChevronRight aria-hidden="true" className="h-5 w-5 text-grafite/50" />
             </Link>
-          ))}
-        </nav>
+          </div>
+        </section>
 
-        <section className="mt-14">
-          <h2 className="text-2xl font-extrabold tracking-tight">Como funciona</h2>
-          <ol className="mt-5 grid gap-4 sm:grid-cols-3">
-            {passos.map((p) => (
-              <li key={p.n} className="rounded-2xl bg-white p-5 ring-1 ring-black/5">
-                <span className="grid h-8 w-8 place-items-center rounded-full bg-limao font-extrabold">{p.n}</span>
-                <p className="mt-3 font-bold">{p.t}</p>
-                <p className="mt-1 text-sm text-grafite/60">{p.d}</p>
+        {bemAvaliados.length > 0 && (
+          <section aria-labelledby="t-avaliados" className="mt-12">
+            <div className="flex items-baseline justify-between">
+              <h2 id="t-avaliados" className="text-xl font-bold">Bem avaliados</h2>
+              <Link href="/buscar" className="text-sm font-semibold text-verde">Ver todos</Link>
+            </div>
+            <div className="mt-4 grid gap-3 md:grid-cols-2">
+              {bemAvaliados.map((p) => (
+                <CartaoPerfil key={p.id} p={p} />
+              ))}
+            </div>
+          </section>
+        )}
+
+        <section aria-labelledby="t-fazer" className="mt-12">
+          <h2 id="t-fazer" className="text-xl font-bold">O que você quer fazer?</h2>
+          <nav className="mt-4 grid gap-2 sm:grid-cols-2">
+            {atalhos.map((e) => (
+              <Link key={e.href} href={e.href} className="toque group flex items-center justify-between gap-4 rounded-2xl bg-nevoa px-4 py-4 transition-colors hover:bg-linha">
+                <span>
+                  <span className="flex items-center gap-2 font-semibold">
+                    {e.titulo}
+                    <span className="rounded-full bg-limao-claro px-2 py-0.5 text-[11px] font-bold text-verde">{e.tag}</span>
+                  </span>
+                  <span className="block text-sm text-grafite/60">{e.sub}</span>
+                </span>
+                <ChevronRight aria-hidden="true" className="h-5 w-5 shrink-0 text-grafite/40 transition group-hover:translate-x-0.5" />
+              </Link>
+            ))}
+          </nav>
+        </section>
+
+        <section aria-labelledby="t-como" className="mt-12">
+          <h2 id="t-como" className="text-xl font-bold">Como funciona</h2>
+          <ol className="mt-4 grid gap-4 sm:grid-cols-3">
+            {passos.map(({ Icone, t, d }) => (
+              <li key={t} className="flex gap-3">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-limao">
+                  <Icone aria-hidden="true" className="h-5 w-5" />
+                </span>
+                <span>
+                  <span className="block font-semibold">{t}</span>
+                  <span className="block text-sm text-grafite/60">{d}</span>
+                </span>
               </li>
             ))}
           </ol>
         </section>
 
-        <section className="mt-14 rounded-2xl bg-grafite p-6 text-white sm:p-8">
-          <h2 className="text-2xl font-extrabold tracking-tight">
-            Faz algum serviço? <span className="text-limao">Cadastre-se grátis.</span>
-          </h2>
-          <p className="mt-2 max-w-xl text-white/70">
-            Toque na sua profissão, marque o que faz e onde atende. Em 2 minutos seu anúncio fica pronto.
-          </p>
-          <Link
-            href="/ofereco"
-            className="mt-5 inline-block rounded-full bg-limao px-5 py-3 font-bold text-grafite"
-          >
+        <section className="mt-12 flex flex-col gap-4 rounded-[28px] bg-limao-claro p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+          <div className="flex items-start gap-4">
+            <IconeProfissao slug="diarista" tamanho="lg" />
+            <div>
+              <h2 className="text-xl font-bold">Faz algum serviço?</h2>
+              <p className="mt-1 max-w-md text-grafite/70">Toque na sua profissão, marque o que faz e onde atende. Em 2 minutos seu anúncio fica pronto, de graça.</p>
+            </div>
+          </div>
+          <Link href="/ofereco" className="toque inline-flex shrink-0 items-center justify-center rounded-2xl bg-grafite px-5 py-3 font-bold text-white">
             Divulgar meu trabalho
           </Link>
         </section>
       </main>
 
       <Rodape />
+      <BarraInferior logado={logado} />
     </>
   );
 }

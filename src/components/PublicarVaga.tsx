@@ -193,7 +193,7 @@ export function PublicarVaga({
               ))}
             </div>
           </fieldset>
-          <fieldset className="grid gap-3 rounded-2xl bg-fundo p-4 ring-1 ring-black/5 sm:col-span-2 sm:grid-cols-2">
+          <fieldset className="grid gap-3 rounded-2xl bg-nevoa p-4 ring-1 ring-black/5 sm:col-span-2 sm:grid-cols-2">
             <legend className="sr-only">Data e horário</legend>
             <label className="text-sm font-semibold">
               {f.tipo === "temporaria" || f.tipo === "fixa" ? "Começa em" : "Data"}
