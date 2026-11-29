@@ -24,7 +24,6 @@ export default function Termos() {
         <h2>3. Cadastro</h2>
         <ul>
           <li>Você precisa ter 18 anos ou mais e informar dados verdadeiros.</li>
-          <li>O perfil pode ser montado com ajuda de IA, mas você revisa e é responsável pelo que publica.</li>
           <li>Não informe formação, registro ou experiência que você não tem.</li>
           <li>Profissões regulamentadas (por exemplo, saúde) só podem anunciar com registro válido e seguindo as regras do conselho.</li>
         </ul>

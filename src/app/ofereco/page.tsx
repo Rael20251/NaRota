@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CadastroProfissional } from "@/components/CadastroProfissional";
 import { Pagina } from "@/components/Pagina";
-import { LimiteGratis, PrecisaEntrar } from "@/components/PrecisaEntrar";
+import { LimiteGratis } from "@/components/PrecisaEntrar";
 import { anuncioParaEditar } from "@/lib/contas";
 import { situacaoParaPublicar } from "@/lib/publicar";
 import { formatarTelefone } from "@/lib/telefone";
@@ -9,12 +9,12 @@ import { whatsappAtivo } from "@/lib/whatsapp";
 
 export const metadata = { title: "Divulgar meu trabalho · NaRota" };
 
-export default async function Ofereco({ searchParams }: { searchParams: Promise<{ tipo?: string; editar?: string }> }) {
-  const { tipo, editar } = await searchParams;
+export default async function Ofereco({ searchParams }: { searchParams: Promise<{ tipo?: string; editar?: string; retomar?: string }> }) {
+  const { tipo, editar, retomar } = await searchParams;
   const tipoInicial = tipo === "trabalho" ? "trabalho" : tipo === "servicos" ? "servicos" : undefined;
   const s = await situacaoParaPublicar();
   const moldura = (filho: React.ReactNode, titulo = "Divulgue seu trabalho de graça") => (
-    <Pagina titulo={titulo} sub="Conte o que você faz em texto ou áudio. A gente monta o perfil, você confere e publica.">
+    <Pagina titulo={titulo} sub="Toque na sua profissão, marque o que faz e onde atende. Leva uns 2 minutos.">
       {filho}
       <p className="mt-6 text-center text-sm text-grafite/60">
         Quer receber mais chamadas? Veja as <Link href="/dicas" className="font-semibold underline underline-offset-4">dicas para montar um bom anúncio</Link>.
@@ -22,8 +22,9 @@ export default async function Ofereco({ searchParams }: { searchParams: Promise<
     </Pagina>
   );
 
-  if (s.tipo === "livre") return moldura(<CadastroProfissional exigirCodigo={whatsappAtivo()} tipoInicial={tipoInicial} />);
-  if (s.tipo === "entrar") return moldura(<PrecisaEntrar proximo={`/ofereco${tipo ? `?tipo=${tipo}` : ""}`} oQue="anunciar seu trabalho" />);
+  if (s.tipo === "livre") return moldura(<CadastroProfissional exigirCodigo={whatsappAtivo()} tipoInicial={tipoInicial} retomar={retomar === "1"} />);
+  // Sem conta, a pessoa preenche tudo primeiro e só entra na hora de publicar.
+  if (s.tipo === "entrar") return moldura(<CadastroProfissional exigirCodigo={whatsappAtivo()} tipoInicial={tipoInicial} entrarAntes="/ofereco?retomar=1" />);
 
   const inicial = { nome: s.conta.nome, zap: formatarTelefone(s.conta.telefone) };
   const atual = await anuncioParaEditar(s.conta.id);
@@ -32,5 +33,5 @@ export default async function Ofereco({ searchParams }: { searchParams: Promise<
   if (s.anuncios.filter((a) => a.status !== "oculto").length >= limite) {
     return moldura(<LimiteGratis texto="No plano grátis cabe 1 anúncio ativo. Você pode editar o seu ou excluir para criar outro." />);
   }
-  return moldura(<CadastroProfissional exigirCodigo={whatsappAtivo()} tipoInicial={tipoInicial} inicial={inicial} />);
+  return moldura(<CadastroProfissional exigirCodigo={whatsappAtivo()} tipoInicial={tipoInicial} inicial={inicial} retomar={retomar === "1"} />);
 }

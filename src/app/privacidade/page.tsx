@@ -65,11 +65,6 @@ export default function Privacidade() {
           As mensagens automáticas são enviadas pela plataforma oficial do WhatsApp (Meta), que recebe o número e o texto da mensagem
           só para entregá-la.
         </p>
-        <h2>Inteligência artificial</h2>
-        <p>
-          O texto ou áudio que você envia para montar o perfil é processado por um provedor de IA apenas para organizar as informações.
-          Você revisa tudo antes de publicar.
-        </p>
         <h2>Seus direitos</h2>
         <p>
           Você pode ver, corrigir, baixar e apagar seus dados, apagar seu anúncio a qualquer momento e retirar consentimentos. Com conta,
