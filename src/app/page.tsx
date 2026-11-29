@@ -26,7 +26,7 @@ const flutuantes: [string, string, number, number][] = [
   ["diarista", "left-[4%] top-[18%]", 1.2, 0.35],
   ["eletricista", "right-[6%] top-[14%]", 0.8, 0.5],
   ["encanador", "right-[16%] bottom-[18%]", 1.5, 0.25],
-  ["pintor", "left-[12%] bottom-[10%]", 0.6, 0.6],
+  ["pintor", "right-[28%] bottom-[12%]", 0.6, 0.6],
   ["jardinagem", "right-[38%] top-[6%]", 1, 0.4],
 ];
 
@@ -69,7 +69,7 @@ export default async function Home() {
         {flutuantes.map(([slug, pos, forca, paralaxe], i) => {
           const { Icone, tom } = visual(slug);
           return (
-            <span key={slug} aria-hidden="true" className={`absolute hidden md:block ${pos}`}>
+            <span key={slug} aria-hidden="true" className={`absolute hidden xl:block ${pos}`}>
               <span data-paralaxe={paralaxe} className="block">
                 <span data-flutua={forca} className="block">
                   <span
@@ -85,7 +85,7 @@ export default async function Home() {
         })}
         <div className="relative mx-auto max-w-5xl px-4 pb-14 pt-10 sm:pb-20 sm:pt-24">
           {/* No celular, os ícones viram uma pilha em leque acima do título. */}
-          <div className="mb-5 flex md:hidden" aria-hidden="true">
+          <div className="mb-5 flex xl:hidden" aria-hidden="true">
             {flutuantes.map(([slug], i) => {
               const { Icone, tom } = visual(slug);
               return (
@@ -137,13 +137,17 @@ export default async function Home() {
           </form>
           <dl data-revela-grupo className="mt-10 grid max-w-2xl grid-cols-3 gap-3 border-t border-white/10 pt-6">
             {[
-              { n: nProfissionais, t: nProfissionais === 1 ? "profissional" : "profissionais" },
+              // Enquanto não há perfis publicados, mostra "R$ 0 de taxa" no lugar de "0 profissionais".
+              nProfissionais > 0
+                ? { n: nProfissionais, t: nProfissionais === 1 ? "profissional" : "profissionais" }
+                : { n: 0, t: "de taxa por contato", prefixo: "R$ " },
               { n: categorias.length, t: "profissões" },
               { n: regioes.length, t: "cidades" },
-            ].map((x) => (
+            ].map((x: { n: number; t: string; prefixo?: string }) => (
               <div key={x.t}>
                 <dt className="sr-only">{x.t}</dt>
                 <dd className="font-titulo text-3xl font-extrabold text-white sm:text-5xl">
+                  {x.prefixo}
                   <span data-contador={x.n}>{x.n}</span>
                 </dd>
                 <dd className="text-xs font-medium text-white/50 sm:text-sm">{x.t}</dd>
