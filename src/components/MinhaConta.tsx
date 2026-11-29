@@ -111,6 +111,8 @@ export function MinhaConta({ conta, anuncios, vagas, motorista }: Props) {
         <form action="/auth/sair" method="post">
           <button className={`${estiloBotaoClaro} w-full`}>Sair da conta</button>
         </form>
+
+        <SeusDados />
       </div>
     </div>
   );
@@ -359,6 +361,47 @@ function Motorista({ motorista, temTelefone, aoPedir }: { motorista: MotoristaDa
         </button>
         {erro && <p role="alert" className="text-sm font-semibold text-red-700">{erro}</p>}
       </form>
+    </Cartao>
+  );
+}
+
+/** Baixar e apagar dados (LGPD). Apagar pede que a pessoa digite APAGAR. */
+function SeusDados() {
+  const [confirmacao, setConfirmacao] = useState("");
+  const [aberto, setAberto] = useState(false);
+  const [erro, setErro] = useState("");
+  const [apagando, setApagando] = useState(false);
+  return (
+    <Cartao>
+      <h2 className="font-bold">Seus dados</h2>
+      <a href="/api/conta/dados" className="mt-2 inline-block text-sm font-semibold underline underline-offset-4">Baixar meus dados</a>
+      {!aberto ? (
+        <button type="button" onClick={() => setAberto(true)} className="mt-2 block text-sm text-red-700 underline underline-offset-4">
+          Apagar minha conta
+        </button>
+      ) : (
+        <div className="mt-3 rounded-xl bg-red-50 p-3 text-sm">
+          <p>Isso apaga seu anúncio, suas vagas e seu cadastro de motorista. Não dá para desfazer. Digite APAGAR para confirmar.</p>
+          <input value={confirmacao} onChange={(e) => setConfirmacao(e.target.value)} className={`${estiloCampo} mt-2`} aria-label="Digite APAGAR" />
+          <button
+            type="button"
+            disabled={confirmacao !== "APAGAR" || apagando}
+            onClick={async () => {
+              setApagando(true);
+              const r = await enviar("/api/conta", { confirmacao }, "DELETE");
+              if (!r.ok) {
+                setApagando(false);
+                return setErro(r.erro);
+              }
+              window.location.assign("/");
+            }}
+            className="mt-2 rounded-full bg-red-700 px-4 py-2 font-bold text-white disabled:opacity-40"
+          >
+            {apagando ? "Apagando…" : "Apagar de vez"}
+          </button>
+          {erro && <p role="alert" className="mt-2 font-semibold text-red-700">{erro}</p>}
+        </div>
+      )}
     </Cartao>
   );
 }

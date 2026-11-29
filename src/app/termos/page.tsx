@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Pagina } from "@/components/Pagina";
 import { Texto } from "@/components/Texto";
 
@@ -36,9 +37,9 @@ export default function Termos() {
         </ul>
         <h2>5. Avaliações</h2>
         <p>
-          Só pode avaliar quem teve uma contratação confirmada pelas duas partes. As avaliações ficam ocultas até as duas partes avaliarem ou
-          até 14 dias. Quem foi avaliado pode responder publicamente e contestar. Avaliações com ofensas, dados pessoais ou acusações sem
-          relação com o serviço são removidas.
+          Só pode avaliar quem confirmou que o serviço foi contratado. As avaliações passam por moderação e ficam ocultas até as duas partes
+          avaliarem ou até 14 dias. Quem foi avaliado pode contestar uma avaliação pelo link “Contestar” ao lado dela; a equipe analisa.
+          Avaliações com ofensas, dados pessoais ou acusações sem relação com o serviço são removidas.
         </p>
         <h2>6. Destaque pago</h2>
         <p>
@@ -56,7 +57,10 @@ export default function Termos() {
           pedir revisão da decisão pelo canal de contato.
         </p>
         <h2>9. Contato</h2>
-        <p>Dúvidas, denúncias e pedidos: pelo botão de denúncia em cada perfil ou vaga, ou pelo e-mail de contato que será publicado aqui.</p>
+        <p>
+          Dúvidas, denúncias e pedidos: pelo botão de denúncia em cada perfil ou vaga, ou pelos canais da página{" "}
+          <Link href="/ajuda">Ajuda e contato</Link>.
+        </p>
       </Texto>
     </Pagina>
   );

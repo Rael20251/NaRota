@@ -1,13 +1,15 @@
 import { redirect } from "next/navigation";
 import { Logo } from "@/components/Logo";
 import { BotaoImprimir } from "@/components/BotaoImprimir";
+import { statusMotorista } from "@/lib/contas";
 import { linkMotorista, normalizarCodigo, qrSvg } from "@/lib/site";
 
 export const metadata = { title: "Adesivo do motorista · NaRota" };
 
 export default async function Adesivo({ searchParams }: { searchParams: Promise<{ codigo?: string }> }) {
   const codigo = normalizarCodigo((await searchParams).codigo);
-  if (!codigo) redirect("/motorista");
+  // Só imprime adesivo de código aprovado (evita QR que não conta acesso).
+  if (!codigo || (await statusMotorista(codigo)) !== "ativo") redirect(codigo ? `/motorista?codigo=${codigo}` : "/motorista");
   const svg = await qrSvg(linkMotorista(codigo));
   return (
     <main className="min-h-screen bg-fundo p-4 print:bg-white print:p-0">

@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { sessaoAtual } from "@/lib/auth";
-import { codigoDoMotorista, contaDaSessao } from "@/lib/contas";
+import { authAtiva } from "@/lib/auth";
+import { codigoDoMotorista, contaDaSessao, statusMotorista } from "@/lib/contas";
+import { PedidoMotorista } from "@/components/PedidoMotorista";
 import { Pagina } from "@/components/Pagina";
 import { Cartao, estiloBotao, estiloBotaoEscuro, estiloCampo } from "@/components/ui";
 import { metricasMotorista } from "@/lib/repo";
@@ -25,8 +27,10 @@ export default async function Motorista({ searchParams }: { searchParams: Promis
     const meu = conta && (await codigoDoMotorista(conta.id));
     if (meu) redirect(`/motorista?codigo=${meu}`);
   }
-  const svg = codigo ? await qrSvg(linkMotorista(codigo)) : null;
-  const doBanco = codigo ? await metricasMotorista(codigo) : null;
+  const status = codigo ? await statusMotorista(codigo) : null;
+  const aprovado = status === "ativo";
+  const svg = codigo && aprovado ? await qrSvg(linkMotorista(codigo)) : null;
+  const doBanco = codigo && aprovado ? await metricasMotorista(codigo) : null;
   const demo = doBanco === null;
   const semanas = demo
     ? semanasDemo
@@ -40,18 +44,35 @@ export default async function Motorista({ searchParams }: { searchParams: Promis
 
   return (
     <Pagina titulo="Motorista parceiro" sub="Seu QR no encosto do banco leva passageiros ao NaRota. Aqui você acompanha quantos vieram pelo seu carro.">
-      {!codigo ? (
-        <Cartao className="mx-auto max-w-md">
-          <form method="get">
-            <h2 className="text-xl font-extrabold">Seu código de parceiro</h2>
-            <p className="mt-1 text-sm text-grafite/60">
-              Use o código que você recebeu ao entrar no programa. Ainda não é parceiro?{" "}
-              <Link href="/conta" className="font-semibold underline">Peça pela sua conta</Link>.
-            </p>
-            <input name="codigo" required pattern="[A-Za-z0-9_\-]{2,32}" className={`${estiloCampo} mt-4 uppercase`} placeholder="RAEL" />
-            <button className={`${estiloBotao} mt-4 w-full`}>Ver meu painel</button>
-          </form>
-        </Cartao>
+      {!codigo || !aprovado ? (
+        <div className="mx-auto grid max-w-4xl items-start gap-4 md:grid-cols-2">
+          <Cartao>
+            <form method="get">
+              <h2 className="text-xl font-extrabold">Já sou parceiro</h2>
+              <p className="mt-1 text-sm text-grafite/60">Use o código que você recebeu quando seu pedido foi aprovado.</p>
+              {codigo && (
+                <p role="alert" className="mt-3 rounded-xl bg-limao/30 p-3 text-sm font-semibold">
+                  {status === "pendente"
+                    ? `O código ${codigo} ainda está em análise. Avisamos pelo WhatsApp quando for aprovado.`
+                    : status === "recusado"
+                      ? `O código ${codigo} não está ativo. Fale com a equipe pela página de ajuda.`
+                      : `Não encontramos o código ${codigo}. Confira se digitou certo.`}
+                </p>
+              )}
+              <input name="codigo" required pattern="[A-Za-z0-9_\-]{2,32}" defaultValue={codigo ?? ""} className={`${estiloCampo} mt-4 uppercase`} placeholder="Seu código" />
+              <button className={`${estiloBotao} mt-4 w-full`}>Ver meu painel</button>
+            </form>
+          </Cartao>
+          {authAtiva() ? (
+            <Cartao>
+              <h2 className="text-xl font-extrabold">Quero ser motorista parceiro</h2>
+              <p className="mt-1 text-sm text-grafite/60">Faça o pedido pela sua conta. A equipe aprova e você recebe um código e um QR só seus.</p>
+              <Link href="/conta" className={`${estiloBotaoEscuro} mt-4 w-full`}>Pedir pela minha conta</Link>
+            </Cartao>
+          ) : (
+            <PedidoMotorista />
+          )}
+        </div>
       ) : (
         <div className="grid gap-4 lg:grid-cols-[320px_1fr]">
           <Cartao className="text-center">
@@ -60,6 +81,10 @@ export default async function Motorista({ searchParams }: { searchParams: Promis
             <div className="mx-auto mt-4 w-56 rounded-xl bg-white p-2 ring-1 ring-black/10" dangerouslySetInnerHTML={{ __html: svg! }} />
             <p className="mt-3 break-all text-xs text-grafite/50">{linkMotorista(codigo)}</p>
             <Link href={`/motorista/adesivo?codigo=${codigo}`} className={`${estiloBotaoEscuro} mt-4 w-full`}>Imprimir adesivo</Link>
+            <div className="mt-2 grid grid-cols-2 gap-2 text-sm font-semibold">
+              <a href={`/motorista/qr?codigo=${codigo}&formato=png`} download className="rounded-full bg-black/5 px-3 py-2 hover:bg-black/10">Baixar PNG</a>
+              <a href={`/motorista/qr?codigo=${codigo}&formato=svg`} download className="rounded-full bg-black/5 px-3 py-2 hover:bg-black/10">Baixar SVG</a>
+            </div>
           </Cartao>
           <div className="space-y-4">
             <div className="grid grid-cols-3 gap-3">

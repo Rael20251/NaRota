@@ -141,6 +141,21 @@ begin
   end;
 end $$;
 
+
+-- Alertas: o mesmo anúncio não é avisado duas vezes para o mesmo alerta
+do $$
+declare a uuid; alvo uuid := gen_random_uuid();
+begin
+  insert into alertas_busca (tipo, categoria, email, token, consentiu_em)
+    values ('perfil', 'diarista', 'alerta@exemplo.com', 'token-de-teste-1234567890', now()) returning id into a;
+  insert into alertas_enviados (alerta_id, alvo_id) values (a, alvo);
+  begin
+    insert into alertas_enviados (alerta_id, alvo_id) values (a, alvo);
+    raise exception 'aviso duplicado foi aceito';
+  exception when unique_violation then null;
+  end;
+end $$;
+
 -- A chave pública (anon) não lê nada direto
 set role anon;
 do $$ begin
@@ -152,6 +167,11 @@ do $$ begin
   begin
     perform registrar_acesso_qr('demo');
     raise exception 'anon conseguiu chamar registrar_acesso_qr';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform 1 from alertas_busca limit 1;
+    raise exception 'anon conseguiu ler alertas_busca';
   exception when insufficient_privilege then null;
   end;
   begin

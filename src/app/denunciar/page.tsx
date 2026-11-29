@@ -4,14 +4,15 @@ import { obterOportunidade, obterPerfil } from "@/lib/repo";
 
 export const metadata = { title: "Denunciar · NaRota" };
 
-export default async function DenunciarPage({ searchParams }: { searchParams: Promise<{ perfil?: string; oportunidade?: string }> }) {
+export default async function DenunciarPage({ searchParams }: { searchParams: Promise<{ perfil?: string; oportunidade?: string; avaliacao?: string }> }) {
   const s = await searchParams;
   const perfil = s.perfil ? await obterPerfil(s.perfil) : null;
   const vaga = s.oportunidade ? await obterOportunidade(s.oportunidade) : null;
-  const alvo = perfil ? `o perfil de ${perfil.nome}` : vaga ? `a vaga “${vaga.titulo}”` : "um problema";
+  const avaliacao = !perfil && !vaga && s.avaliacao && /^[0-9a-f-]{36}$/i.test(s.avaliacao) ? s.avaliacao : null;
+  const alvo = perfil ? `o perfil de ${perfil.nome}` : vaga ? `a vaga “${vaga.titulo}”` : avaliacao ? "uma avaliação (contestação)" : "um problema";
   return (
     <Pagina>
-      <Denunciar alvo={alvo} alvoTipo={perfil ? "perfil" : vaga ? "oportunidade" : "outro"} alvoId={perfil?.id ?? vaga?.id} />
+      <Denunciar alvo={alvo} alvoTipo={perfil ? "perfil" : vaga ? "oportunidade" : avaliacao ? "avaliacao" : "outro"} alvoId={perfil?.id ?? vaga?.id ?? avaliacao ?? undefined} />
     </Pagina>
   );
 }
