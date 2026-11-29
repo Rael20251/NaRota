@@ -5,7 +5,7 @@ import { moderar } from "@/lib/repo";
 
 // Protegida pela senha do /admin no middleware.
 const Esquema = z.object({
-  tipo: z.enum(["perfil", "vaga", "avaliacao", "denuncia"]),
+  tipo: z.enum(["perfil", "vaga", "avaliacao", "denuncia", "motorista"]),
   id: z.string().uuid(),
   aprovar: z.boolean(),
 });

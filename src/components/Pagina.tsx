@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { Logo } from "./Logo";
 
 const links = [
@@ -8,7 +9,7 @@ const links = [
 ];
 
 /** Moldura das telas internas: barra escura com logo, título e rodapé. */
-export function Pagina({
+export async function Pagina({
   titulo,
   sub,
   children,
@@ -19,6 +20,8 @@ export function Pagina({
   children: React.ReactNode;
   largura?: string;
 }) {
+  // Só olha se existe o cookie do login (sem consultar o servidor de login a cada página).
+  const logado = (await cookies()).getAll().some((c) => c.name.startsWith("sb-") && c.name.includes("auth-token"));
   return (
     <>
       <header className="bg-grafite text-white">
@@ -34,8 +37,8 @@ export function Pagina({
                 </Link>
               ))}
               <Link href="/buscar" className="hover:text-limao sm:hidden">Buscar</Link>
-              <Link href="/entrar" className="rounded-full bg-white/10 px-3 py-1.5 hover:bg-white/20">
-                Entrar
+              <Link href={logado ? "/conta" : "/entrar"} className="rounded-full bg-white/10 px-3 py-1.5 hover:bg-white/20">
+                {logado ? "Minha conta" : "Entrar"}
               </Link>
             </nav>
           </div>

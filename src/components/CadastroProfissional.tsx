@@ -8,7 +8,7 @@ import { EscolherRegioes } from "./EscolherRegioes";
 import { OpcoesCategoria } from "./OpcoesCatalogo";
 import { enviar } from "@/lib/enviar";
 import type { PerfilSugerido } from "@/lib/estruturar";
-import { Cartao, estiloBotao, estiloBotaoClaro, estiloBotaoEscuro, estiloCampo } from "./ui";
+import { CampoIsca, Cartao, estiloBotao, estiloBotaoClaro, estiloBotaoEscuro, estiloCampo } from "./ui";
 
 type Etapa = "tipo" | "contar" | "revisar" | "contato" | "pronto";
 type Tipo = "servicos" | "trabalho";
@@ -32,16 +32,30 @@ type Reconhecimento = {
   onerror: (() => void) | null;
 };
 
-export function CadastroProfissional({ tipoInicial }: { tipoInicial?: Tipo }) {
-  const [etapa, setEtapa] = useState<Etapa>(tipoInicial ? "contar" : "tipo");
-  const [tipo, setTipo] = useState<Tipo>(tipoInicial ?? "servicos");
+/** Anúncio já publicado, para editar (vem de "Minha conta"). */
+export type AnuncioEditavel = Omit<PerfilSugerido, "avisos" | "dias"> & { id: string; tipo: Tipo; dias: string[] };
+
+export function CadastroProfissional({
+  tipoInicial,
+  inicial,
+  editar,
+}: {
+  tipoInicial?: Tipo;
+  inicial?: { nome: string; zap: string };
+  editar?: AnuncioEditavel;
+}) {
+  const [etapa, setEtapa] = useState<Etapa>(editar ? "revisar" : tipoInicial ? "contar" : "tipo");
+  const [tipo, setTipo] = useState<Tipo>(editar?.tipo ?? tipoInicial ?? "servicos");
+  const isca = useRef<HTMLInputElement>(null);
   const [texto, setTexto] = useState("");
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState("");
   const [fonte, setFonte] = useState<"ia" | "local" | null>(null);
-  const [perfil, setPerfil] = useState<PerfilSugerido | null>(null);
-  const [nome, setNome] = useState("");
-  const [zap, setZap] = useState("");
+  const [perfil, setPerfil] = useState<PerfilSugerido | null>(
+    editar ? { ...editar, dias: editar.dias as Dia[], avisos: [] } : null,
+  );
+  const [nome, setNome] = useState(inicial?.nome ?? "");
+  const [zap, setZap] = useState(inicial?.zap ?? "");
   const [aceite, setAceite] = useState(false);
   const [publicando, setPublicando] = useState(false);
   const [salvoDeVerdade, setSalvoDeVerdade] = useState(false);
@@ -51,6 +65,8 @@ export function CadastroProfissional({ tipoInicial }: { tipoInicial?: Tipo }) {
     setPublicando(true);
     setErro("");
     const { avisos: _avisos, ...dados } = perfil;
+    delete (dados as Partial<AnuncioEditavel>).id;
+    delete (dados as Partial<AnuncioEditavel>).tipo;
     const r = await enviar<{ id: string }>("/api/perfis", {
       ...dados,
       nome: nome.trim(),
@@ -58,6 +74,8 @@ export function CadastroProfissional({ tipoInicial }: { tipoInicial?: Tipo }) {
       aceite,
       tipo,
       geradoPorIa: fonte === "ia",
+      editarId: editar?.id,
+      site: isca.current?.value,
     });
     setPublicando(false);
     if (!r.ok) return setErro(r.erro);
@@ -124,7 +142,8 @@ export function CadastroProfissional({ tipoInicial }: { tipoInicial?: Tipo }) {
   const zapValido = zap.replace(/\D/g, "").length >= 10;
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="relative mx-auto max-w-2xl">
+      <CampoIsca ref={isca} />
       {etapa !== "pronto" && (
         <ol className="mb-6 grid grid-cols-4 gap-2 text-center text-xs font-bold">
           {passos.map((p, i) => {
@@ -202,9 +221,11 @@ export function CadastroProfissional({ tipoInicial }: { tipoInicial?: Tipo }) {
 
       {etapa === "revisar" && perfil && (
         <Cartao>
-          <h2 className="text-xl font-extrabold">Confira seu perfil</h2>
+          <h2 className="text-xl font-extrabold">{editar ? "Editar meu anúncio" : "Confira seu perfil"}</h2>
           <p className="mt-1 text-sm text-grafite/60">
-            {fonte === "ia" ? "Montado pela IA a partir do que você contou." : "Organizado a partir do que você contou."} Mude o que quiser.
+            {editar
+              ? "Mude o que quiser. Depois de salvar, o anúncio passa por uma revisão rápida antes de voltar para a busca."
+              : `${fonte === "ia" ? "Montado pela IA a partir do que você contou." : "Organizado a partir do que você contou."} Mude o que quiser.`}
           </p>
           {perfil.avisos.length > 0 && (
             <ul className="mt-4 space-y-1 rounded-xl bg-limao/30 p-3 text-sm">
@@ -285,7 +306,11 @@ export function CadastroProfissional({ tipoInicial }: { tipoInicial?: Tipo }) {
             </div>
           </div>
           <div className="mt-6 flex flex-wrap gap-2">
-            <button type="button" onClick={() => setEtapa("contar")} className={estiloBotaoClaro}>Voltar</button>
+            {editar ? (
+              <Link href="/conta" className={estiloBotaoClaro}>Cancelar</Link>
+            ) : (
+              <button type="button" onClick={() => setEtapa("contar")} className={estiloBotaoClaro}>Voltar</button>
+            )}
             <button
               type="button"
               onClick={() => setEtapa("contato")}
@@ -325,7 +350,7 @@ export function CadastroProfissional({ tipoInicial }: { tipoInicial?: Tipo }) {
           <div className="mt-6 flex flex-wrap gap-2">
             <button type="button" onClick={() => setEtapa("revisar")} className={estiloBotaoClaro}>Voltar</button>
             <button type="button" onClick={publicar} disabled={!zapValido || !aceite || publicando} className={estiloBotao}>
-              {publicando ? "Publicando…" : "Publicar meu perfil"}
+              {publicando ? "Salvando…" : editar ? "Salvar alterações" : "Publicar meu perfil"}
             </button>
           </div>
           {erro && <p role="alert" className="mt-3 text-sm font-semibold text-red-700">{erro}</p>}
@@ -338,7 +363,7 @@ export function CadastroProfissional({ tipoInicial }: { tipoInicial?: Tipo }) {
       {etapa === "pronto" && perfil && (
         <Cartao className="text-center">
           <p className="text-5xl" aria-hidden="true">🎉</p>
-          <h2 className="mt-2 text-2xl font-extrabold">Perfil enviado, {nome.split(" ")[0]}!</h2>
+          <h2 className="mt-2 text-2xl font-extrabold">{editar ? "Alterações enviadas" : "Perfil enviado"}, {nome.split(" ")[0]}!</h2>
           <p className="mx-auto mt-2 max-w-md text-grafite/70">
             {salvoDeVerdade
               ? "Recebemos seu perfil. Ele entra na busca depois de uma revisão rápida da equipe, e avisamos você pelo WhatsApp."
@@ -351,7 +376,7 @@ export function CadastroProfissional({ tipoInicial }: { tipoInicial?: Tipo }) {
           </div>
           <div className="mt-6 flex flex-wrap justify-center gap-2">
             <Link href="/destaque" className={estiloBotao}>Aparecer em destaque</Link>
-            <Link href="/" className={estiloBotaoClaro}>Ir para o início</Link>
+            <Link href={inicial ? "/conta" : "/"} className={estiloBotaoClaro}>{inicial ? "Ir para minha conta" : "Ir para o início"}</Link>
           </div>
         </Cartao>
       )}

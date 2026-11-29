@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { enviar } from "@/lib/enviar";
-import { Cartao, estiloBotao, estiloBotaoClaro, estiloCampo } from "./ui";
+import { CampoIsca, Cartao, estiloBotao, estiloBotaoClaro, estiloCampo } from "./ui";
 
 const motivos = [
   "Perfil ou vaga falsa",
@@ -20,11 +20,12 @@ export function Denunciar({ alvo, alvoTipo, alvoId }: { alvo: string; alvoTipo: 
   const [enviado, setEnviado] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState("");
+  const isca = useRef<HTMLInputElement>(null);
 
   async function enviarDenuncia() {
     setEnviando(true);
     setErro("");
-    const r = await enviar("/api/denuncias", { alvoTipo, alvoId, motivo, detalhe: detalhe.slice(0, 1000) });
+    const r = await enviar("/api/denuncias", { alvoTipo, alvoId, motivo, detalhe: detalhe.slice(0, 1000), site: isca.current?.value });
     setEnviando(false);
     if (r.ok) setEnviado(true);
     else setErro(r.erro);
@@ -38,7 +39,8 @@ export function Denunciar({ alvo, alvoTipo, alvoId }: { alvo: string; alvoTipo: 
       </Cartao>
     );
   return (
-    <Cartao className="mx-auto max-w-lg">
+    <Cartao className="relative mx-auto max-w-lg">
+      <CampoIsca ref={isca} />
       <h2 className="text-xl font-extrabold">Denunciar {alvo}</h2>
       <fieldset className="mt-4 grid gap-2">
         <legend className="sr-only">Motivo</legend>

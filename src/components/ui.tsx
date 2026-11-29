@@ -155,3 +155,18 @@ export const estiloBotaoEscuro =
 
 export const estiloBotaoClaro =
   "inline-flex items-center justify-center gap-2 rounded-full bg-black/5 px-5 py-3 font-bold text-grafite transition hover:bg-black/10";
+
+/** Campo escondido que só robôs preenchem (anti-spam). Quem usa o site nunca vê. */
+export function CampoIsca({ ref }: { ref: React.Ref<HTMLInputElement> }) {
+  return (
+    <input
+      ref={ref}
+      name="site"
+      type="text"
+      tabIndex={-1}
+      autoComplete="off"
+      aria-hidden="true"
+      className="pointer-events-none absolute -left-[9999px] h-px w-px opacity-0"
+    />
+  );
+}

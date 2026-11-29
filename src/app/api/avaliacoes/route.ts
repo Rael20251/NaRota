@@ -1,9 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
+import { caiuNaIsca, chaveIp, dentroDoLimite } from "@/lib/antispam";
 import { falhaInterna, lerCorpo } from "@/lib/api";
 import { enviarAvaliacao, obterPedido } from "@/lib/repo";
 
 const Esquema = z.object({
+  site: z.string().optional(),
   pedidoId: z.string().max(64),
   papel: z.enum(["profissional", "contratante"]),
   nota: z.number().int().min(1).max(5),
@@ -14,6 +16,8 @@ const Esquema = z.object({
 export async function POST(req: NextRequest) {
   const c = await lerCorpo(req, Esquema);
   if (c.erro) return c.erro;
+  if (caiuNaIsca(c.dados)) return NextResponse.json({ ok: true }, { status: 201 });
+  if (!(await dentroDoLimite(`avaliacoes:${chaveIp(req)}`, 10, 60))) return NextResponse.json({ erro: "Muitas avaliações deste aparelho. Tente mais tarde." }, { status: 429 });
   try {
     if (!(await obterPedido(c.dados.pedidoId))) return NextResponse.json({ erro: "Contato não encontrado." }, { status: 404 });
     // Quem avalia o profissional é o cliente, e vice-versa. O nome de quem avalia não é publicado.

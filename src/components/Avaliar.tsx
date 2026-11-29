@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { enviar } from "@/lib/enviar";
-import { Cartao, estiloBotao, estiloBotaoClaro, estiloCampo } from "./ui";
+import { CampoIsca, Cartao, estiloBotao, estiloBotaoClaro, estiloCampo } from "./ui";
 
 const criterios = {
   profissional: ["Pontualidade", "Qualidade do serviço", "Comunicação", "Organização", "Profissionalismo"],
@@ -17,11 +17,12 @@ export function Avaliar({ id, papel, nome }: { id: string; papel: "profissional"
   const [enviado, setEnviado] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState("");
+  const isca = useRef<HTMLInputElement>(null);
 
   async function enviarAvaliacao() {
     setEnviando(true);
     setErro("");
-    const r = await enviar("/api/avaliacoes", { pedidoId: id, papel, nota, criterios: marcados, comentario });
+    const r = await enviar("/api/avaliacoes", { pedidoId: id, papel, nota, criterios: marcados, comentario, site: isca.current?.value });
     setEnviando(false);
     if (r.ok) setEnviado(true);
     else setErro(r.erro);
@@ -42,7 +43,8 @@ export function Avaliar({ id, papel, nome }: { id: string; papel: "profissional"
   }
 
   return (
-    <Cartao className="mx-auto max-w-lg">
+    <Cartao className="relative mx-auto max-w-lg">
+      <CampoIsca ref={isca} />
       <p className="text-sm font-semibold text-grafite/60">Serviço concluído</p>
       <h2 className="mt-1 text-2xl font-extrabold">Como foi com {papel === "profissional" ? nome : "o cliente"}?</h2>
       <div className="mt-4 flex gap-1" role="radiogroup" aria-label="Nota de 1 a 5">

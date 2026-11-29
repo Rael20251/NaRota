@@ -1,18 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { OpcoesCategoria, OpcoesRegiao } from "./OpcoesCatalogo";
 import { enviar } from "@/lib/enviar";
-import { Cartao, estiloBotao, estiloBotaoClaro, estiloCampo } from "./ui";
+import { CampoIsca, Cartao, estiloBotao, estiloBotaoClaro, estiloCampo } from "./ui";
 
-export function PublicarVaga() {
+export function PublicarVaga({ inicial }: { inicial?: { quem: string; zap: string } }) {
   const [enviado, setEnviado] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState("");
   const [salvoDeVerdade, setSalvoDeVerdade] = useState(false);
+  const isca = useRef<HTMLInputElement>(null);
   const [f, setF] = useState({
-    quem: "",
+    quem: inicial?.quem ?? "",
     titulo: "",
     categoria: "",
     regiao: "",
@@ -21,7 +22,7 @@ export function PublicarVaga() {
     unidade: "por diária",
     descricao: "",
     requisitos: "",
-    zap: "",
+    zap: inicial?.zap ?? "",
     aceite: false,
   });
   const muda = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
@@ -33,7 +34,7 @@ export function PublicarVaga() {
     setErro("");
     const valor = f.valor.trim() ? Math.round(Number(f.valor.replace(/[^\d,.]/g, "").replace(",", "."))) : null;
     const { zap, valor: _v, ...resto } = f;
-    const r = await enviar<{ id: string }>("/api/vagas", { ...resto, telefone: zap, valor: Number.isFinite(valor) ? valor : null });
+    const r = await enviar<{ id: string }>("/api/vagas", { ...resto, telefone: zap, valor: Number.isFinite(valor) ? valor : null, site: isca.current?.value });
     setEnviando(false);
     if (!r.ok) return setErro(r.erro);
     setSalvoDeVerdade(r.dados.id !== "demo");
@@ -64,8 +65,9 @@ export function PublicarVaga() {
         e.preventDefault();
         if (valido) publicar();
       }}
-      className="mx-auto max-w-2xl"
+      className="relative mx-auto max-w-2xl"
     >
+      <CampoIsca ref={isca} />
       <Cartao>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="text-sm font-semibold sm:col-span-2">

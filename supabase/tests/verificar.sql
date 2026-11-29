@@ -53,6 +53,71 @@ do $$ begin
   end;
 end $$;
 
+
+-- Contas: plano grátis permite 1 anúncio ativo e 1 vaga aberta
+do $$
+declare u uuid;
+begin
+  insert into usuarios (nome_publico, email, auth_id) values ('Conta Teste', 'teste@exemplo.com', null) returning id into u;
+  insert into perfis (usuario_id, categoria_id, titulo, descricao) values (u, 1, 'Primeiro', 'Primeiro anúncio de teste');
+  begin
+    insert into perfis (usuario_id, categoria_id, titulo, descricao) values (u, 1, 'Segundo', 'Segundo anúncio de teste');
+    raise exception 'o plano grátis aceitou 2 anúncios';
+  exception when raise_exception then
+    if sqlerrm not like 'limite_plano%' then raise; end if;
+  end;
+  -- Anúncio escondido não conta
+  update perfis set status = 'oculto' where usuario_id = u;
+  insert into perfis (usuario_id, categoria_id, titulo, descricao) values (u, 1, 'Segundo', 'Segundo anúncio de teste');
+  -- Plano pro aceita mais
+  update usuarios set plano = 'pro' where id = u;
+  insert into perfis (usuario_id, categoria_id, titulo, descricao) values (u, 1, 'Terceiro', 'Terceiro anúncio de teste');
+  update usuarios set plano = 'gratis' where id = u;
+
+  insert into oportunidades (contratante_id, contratante_nome, categoria_id, regiao_id, titulo, descricao, quando)
+    values (u, 'Teste', 1, 1, 'Vaga 1', 'Primeira vaga de teste', 'sábado');
+  begin
+    insert into oportunidades (contratante_id, contratante_nome, categoria_id, regiao_id, titulo, descricao, quando)
+      values (u, 'Teste', 1, 1, 'Vaga 2', 'Segunda vaga de teste', 'sábado');
+    raise exception 'o plano grátis aceitou 2 vagas abertas';
+  exception when raise_exception then
+    if sqlerrm not like 'limite_plano%' then raise; end if;
+  end;
+  update oportunidades set status = 'encerrada' where contratante_id = u;
+  insert into oportunidades (contratante_id, contratante_nome, categoria_id, regiao_id, titulo, descricao, quando)
+    values (u, 'Teste', 1, 1, 'Vaga 2', 'Segunda vaga de teste', 'sábado');
+end $$;
+
+-- Conta sem WhatsApp é aceita; o mesmo número em duas contas com login, não
+do $$ begin
+  insert into auth.users (id) values ('00000000-0000-0000-0000-0000000000a1'), ('00000000-0000-0000-0000-0000000000a2');
+  insert into usuarios (nome_publico, auth_id, telefone) values ('Conta A', '00000000-0000-0000-0000-0000000000a1', '5561999990001');
+  begin
+    insert into usuarios (nome_publico, auth_id, telefone) values ('Conta B', '00000000-0000-0000-0000-0000000000a2', '5561999990001');
+    raise exception 'o mesmo WhatsApp entrou em duas contas';
+  exception when unique_violation then null;
+  end;
+end $$;
+
+-- Motorista pendente não conta acesso pelo QR; aprovado conta
+do $$
+declare antes bigint;
+begin
+  insert into motoristas (codigo, nome, status, ativo) values ('PENDENTE1', 'Motorista Pendente', 'pendente', false);
+  select count(*) into antes from acessos_qr;
+  perform registrar_acesso_qr('pendente1');
+  assert (select count(*) from acessos_qr) = antes, 'motorista pendente contou acesso';
+  update motoristas set status = 'ativo', ativo = true where codigo = 'PENDENTE1';
+  perform registrar_acesso_qr('pendente1');
+  assert (select count(*) from acessos_qr) = antes + 1, 'motorista aprovado não contou acesso';
+end $$;
+
+-- Anti-spam: a 4ª tentativa dentro da janela é barrada
+do $$ begin
+  assert permitir_tentativa('teste', 3, 60) and permitir_tentativa('teste', 3, 60) and permitir_tentativa('teste', 3, 60), 'barrou cedo demais';
+  assert not permitir_tentativa('teste', 3, 60), 'não barrou a 4ª tentativa';
+end $$;
+
 -- A chave pública (anon) não lê nada direto
 set role anon;
 do $$ begin
@@ -64,6 +129,11 @@ do $$ begin
   begin
     perform registrar_acesso_qr('demo');
     raise exception 'anon conseguiu chamar registrar_acesso_qr';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform permitir_tentativa('x', 1, 1);
+    raise exception 'anon conseguiu chamar permitir_tentativa';
   exception when insufficient_privilege then null;
   end;
 end $$;

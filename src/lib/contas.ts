@@ -1,0 +1,221 @@
+import "server-only";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { db } from "./repo";
+import { ErroConta } from "./erros";
+import type { Sessao } from "./auth";
+import { erroDoBanco as falhou } from "./erros";
+
+/** Dados da conta de quem está logado (a linha de `usuarios` ligada ao login). */
+export type Conta = {
+  id: string;
+  nome: string;
+  email: string | null;
+  telefone: string | null;
+  regiao: string | null;
+  contratanteNome: string | null;
+  contratanteTipo: "pessoa" | "empresa" | null;
+  plano: "gratis" | "pro";
+};
+
+export type AnuncioDaConta = { id: string; titulo: string; status: string; categoria: string };
+export type VagaDaConta = { id: string; titulo: string; status: string; quando: string };
+export type MotoristaDaConta = { codigo: string; status: "pendente" | "ativo" | "recusado"; aplicativo: string | null; carro: string | null };
+
+function linhaParaConta(l: Record<string, unknown>, regiao: string | null): Conta {
+  return {
+    id: l.id as string,
+    nome: l.nome_publico as string,
+    email: (l.email as string) ?? null,
+    telefone: (l.telefone as string) ?? null,
+    regiao,
+    contratanteNome: (l.contratante_nome as string) ?? null,
+    contratanteTipo: (l.contratante_tipo as Conta["contratanteTipo"]) ?? null,
+    plano: (l.plano as Conta["plano"]) ?? "gratis",
+  };
+}
+
+/** Acha a conta pelo login; na primeira vez, cria. `motorista` é o código do QR por onde a pessoa chegou. */
+export async function contaDaSessao(sessao: Sessao, motorista?: string): Promise<Conta | null> {
+  const s = db();
+  if (!s) return null;
+  const sel = "id, nome_publico, email, telefone, contratante_nome, contratante_tipo, plano, regioes(slug)";
+  const atual = await s.from("usuarios").select(sel).eq("auth_id", sessao.authId).maybeSingle();
+  falhou("conta", atual.error);
+  if (atual.data) {
+    const d = atual.data as unknown as Record<string, unknown> & { regioes: { slug: string } | null };
+    return linhaParaConta(d, d.regioes?.slug ?? null);
+  }
+  const origem = motorista ? (await s.from("motoristas").select("id").eq("codigo", motorista).eq("status", "ativo").maybeSingle()).data : null;
+  const nome = (sessao.nome ?? sessao.email?.split("@")[0] ?? "Usuário").slice(0, 60).padEnd(2, ".");
+  const novo = await s
+    .from("usuarios")
+    .insert({ auth_id: sessao.authId, email: sessao.email, nome_publico: nome, origem_motorista: origem?.id ?? null })
+    .select("id, nome_publico, email, telefone, contratante_nome, contratante_tipo, plano")
+    .single();
+  falhou("criar conta", novo.error);
+  return linhaParaConta(novo.data as Record<string, unknown>, null);
+}
+
+async function idRegiao(s: SupabaseClient, slug: string | null | undefined) {
+  if (!slug) return null;
+  const { data } = await s.from("regioes").select("id").eq("slug", slug).maybeSingle();
+  if (!data) throw new ErroConta("Cidade inválida.");
+  return data.id as number;
+}
+
+export type DadosConta = {
+  nome: string;
+  telefone: string | null;
+  regiao: string | null;
+  contratanteNome: string | null;
+  contratanteTipo: "pessoa" | "empresa" | null;
+  aceitouTermos?: boolean;
+};
+
+export async function salvarConta(id: string, d: Partial<DadosConta>) {
+  const s = db();
+  if (!s) return;
+  const campos: Record<string, unknown> = {};
+  if (d.nome !== undefined) campos.nome_publico = d.nome;
+  if (d.telefone !== undefined) campos.telefone = d.telefone;
+  if (d.regiao !== undefined) campos.regiao_id = await idRegiao(s, d.regiao);
+  if (d.contratanteNome !== undefined) campos.contratante_nome = d.contratanteNome || null;
+  if (d.contratanteTipo !== undefined) campos.contratante_tipo = d.contratanteTipo;
+  if (d.aceitouTermos) campos.aceitou_termos_em = new Date().toISOString();
+  if (!Object.keys(campos).length) return;
+  const { error } = await s.from("usuarios").update(campos).eq("id", id);
+  falhou("salvarConta", error);
+}
+
+/** Tudo o que aparece em "Minha conta". */
+export async function resumoDaConta(id: string) {
+  const s = db();
+  if (!s) return { anuncios: [], vagas: [], motorista: null };
+  const [a, v, m] = await Promise.all([
+    s.from("perfis").select("id, titulo, status, categorias(slug)").eq("usuario_id", id).order("criado_em", { ascending: false }),
+    s.from("oportunidades").select("id, titulo, status, quando").eq("contratante_id", id).order("criado_em", { ascending: false }).limit(20),
+    s.from("motoristas").select("codigo, status, aplicativo, carro").eq("usuario_id", id).maybeSingle(),
+  ]);
+  falhou("anuncios", a.error);
+  falhou("vagas", v.error);
+  falhou("motorista", m.error);
+  return {
+    anuncios: (a.data ?? []).map((x) => ({
+      id: x.id as string,
+      titulo: x.titulo as string,
+      status: x.status as string,
+      categoria: (x.categorias as unknown as { slug: string } | null)?.slug ?? "",
+    })) as AnuncioDaConta[],
+    vagas: (v.data ?? []) as VagaDaConta[],
+    motorista: (m.data as MotoristaDaConta | null) ?? null,
+  };
+}
+
+/** O anúncio da conta para editar (com regiões), se puder ser editado. */
+export async function anuncioParaEditar(usuarioId: string) {
+  const s = db();
+  if (!s) return null;
+  const { data, error } = await s
+    .from("perfis")
+    .select("id, tipo, titulo, descricao, servicos, dias, preco_min_centavos, preco_max_centavos, unidade_preco, status, categorias(slug), perfil_regioes(regioes(slug))")
+    .eq("usuario_id", usuarioId)
+    .in("status", ["em_revisao", "publicado"])
+    .order("criado_em", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  falhou("anuncioParaEditar", error);
+  if (!data) return null;
+  const d = data as unknown as {
+    id: string;
+    tipo: "servicos" | "trabalho";
+    titulo: string;
+    descricao: string;
+    servicos: string[];
+    dias: string[];
+    preco_min_centavos: number | null;
+    preco_max_centavos: number | null;
+    unidade_preco: string;
+    categorias: { slug: string } | null;
+    perfil_regioes: { regioes: { slug: string } | null }[];
+  };
+  return {
+    id: d.id,
+    tipo: d.tipo,
+    categoria: d.categorias?.slug ?? "outros",
+    titulo: d.titulo,
+    descricao: d.descricao,
+    servicos: d.servicos ?? [],
+    dias: d.dias ?? [],
+    regioes: d.perfil_regioes.map((r) => r.regioes?.slug).filter((x): x is string => !!x),
+    precoMin: d.preco_min_centavos == null ? null : Math.round(d.preco_min_centavos / 100),
+    precoMax: d.preco_max_centavos == null ? null : Math.round(d.preco_max_centavos / 100),
+    unidadePreco: d.unidade_preco,
+  };
+}
+
+export async function excluirAnuncio(usuarioId: string, id: string) {
+  const s = db();
+  if (!s) return true;
+  // Anúncio escondido pela moderação não pode ser apagado pela conta (fica o registro).
+  const { error, count } = await s.from("perfis").delete({ count: "exact" }).eq("id", id).eq("usuario_id", usuarioId).neq("status", "oculto");
+  falhou("excluirAnuncio", error);
+  return (count ?? 0) > 0;
+}
+
+export async function encerrarVaga(usuarioId: string, id: string) {
+  const s = db();
+  if (!s) return true;
+  const { error, count } = await s
+    .from("oportunidades")
+    .update({ status: "encerrada" }, { count: "exact" })
+    .eq("id", id)
+    .eq("contratante_id", usuarioId)
+    .in("status", ["em_revisao", "aberta"]);
+  falhou("encerrarVaga", error);
+  return (count ?? 0) > 0;
+}
+
+/** Gera um código curto e legível a partir do nome (ex.: "MARIA" + 3 dígitos). */
+export function sugerirCodigo(nome: string) {
+  const base = nome
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toUpperCase()
+    .replace(/[^A-Z]/g, "")
+    .slice(0, 8);
+  return `${base.length >= 2 ? base : "NR"}${Math.floor(100 + Math.random() * 900)}`;
+}
+
+/** Pedido para ser motorista parceiro. Fica "pendente" até o Rael aprovar no /admin. */
+export async function pedirMotorista(conta: Conta, d: { aplicativo: string; carro: string; regiao: string | null }) {
+  const s = db();
+  if (!s) return { codigo: "DEMO", status: "pendente" as const };
+  const existente = await s.from("motoristas").select("codigo, status").eq("usuario_id", conta.id).maybeSingle();
+  falhou("motorista", existente.error);
+  const campos = { aplicativo: d.aplicativo, carro: d.carro, regiao_id: await idRegiao(s, d.regiao) };
+  if (existente.data) {
+    const up = await s.from("motoristas").update(campos).eq("usuario_id", conta.id);
+    falhou("atualizar motorista", up.error);
+    return existente.data as { codigo: string; status: MotoristaDaConta["status"] };
+  }
+  for (let i = 0; i < 5; i++) {
+    const codigo = sugerirCodigo(conta.nome);
+    const r = await s
+      .from("motoristas")
+      .insert({ ...campos, codigo, nome: conta.nome, telefone: conta.telefone, usuario_id: conta.id, status: "pendente", ativo: false })
+      .select("codigo, status")
+      .single();
+    if (!r.error) return r.data as { codigo: string; status: MotoristaDaConta["status"] };
+    if (r.error.code !== "23505") falhou("pedirMotorista", r.error);
+  }
+  throw new Error("Não deu para gerar um código livre.");
+}
+
+/** O motorista logado só vê o painel do próprio código. */
+export async function codigoDoMotorista(usuarioId: string) {
+  const s = db();
+  if (!s) return null;
+  const { data } = await s.from("motoristas").select("codigo").eq("usuario_id", usuarioId).eq("status", "ativo").maybeSingle();
+  return (data?.codigo as string) ?? null;
+}
+

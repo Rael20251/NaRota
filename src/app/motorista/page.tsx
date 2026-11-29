@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { sessaoAtual } from "@/lib/auth";
+import { codigoDoMotorista, contaDaSessao } from "@/lib/contas";
 import { Pagina } from "@/components/Pagina";
 import { Cartao, estiloBotao, estiloBotaoEscuro, estiloCampo } from "@/components/ui";
 import { metricasMotorista } from "@/lib/repo";
@@ -15,6 +18,13 @@ const semanasDemo = [
 
 export default async function Motorista({ searchParams }: { searchParams: Promise<{ codigo?: string }> }) {
   const codigo = normalizarCodigo((await searchParams).codigo);
+  if (!codigo) {
+    // Motorista logado com código aprovado vai direto para o próprio painel.
+    const sessao = await sessaoAtual();
+    const conta = sessao && (await contaDaSessao(sessao));
+    const meu = conta && (await codigoDoMotorista(conta.id));
+    if (meu) redirect(`/motorista?codigo=${meu}`);
+  }
   const svg = codigo ? await qrSvg(linkMotorista(codigo)) : null;
   const doBanco = codigo ? await metricasMotorista(codigo) : null;
   const demo = doBanco === null;
@@ -34,7 +44,10 @@ export default async function Motorista({ searchParams }: { searchParams: Promis
         <Cartao className="mx-auto max-w-md">
           <form method="get">
             <h2 className="text-xl font-extrabold">Seu código de parceiro</h2>
-            <p className="mt-1 text-sm text-grafite/60">Use o código que você recebeu ao entrar no programa. Se ainda não tem, peça ao Rael.</p>
+            <p className="mt-1 text-sm text-grafite/60">
+              Use o código que você recebeu ao entrar no programa. Ainda não é parceiro?{" "}
+              <Link href="/conta" className="font-semibold underline">Peça pela sua conta</Link>.
+            </p>
             <input name="codigo" required pattern="[A-Za-z0-9_\-]{2,32}" className={`${estiloCampo} mt-4 uppercase`} placeholder="RAEL" />
             <button className={`${estiloBotao} mt-4 w-full`}>Ver meu painel</button>
           </form>
