@@ -110,6 +110,23 @@ Cada conta tem 1 anúncio de perfil ativo e 1 vaga aberta por vez. Para liberar 
 
 Com `RESEND_API_KEY` e `AVISO_EMAIL` na Vercel, chega um e-mail a cada anúncio, vaga, denúncia ou pedido de motorista parceiro novo.
 
+### Alertas de busca
+
+Quem não acha resultado pode pedir um aviso por e-mail. Os alertas só são enviados com `RESEND_API_KEY` **e** `AVISO_REMETENTE` (domínio verificado no Resend). Cada e-mail traz o link para cancelar.
+
+### Ajuda e encarregado (LGPD)
+
+A página `/ajuda` mostra os canais de `SUPORTE_WHATSAPP`, `SUPORTE_EMAIL` e `SUPORTE_HORARIO`. A Política de Privacidade mostra `ENCARREGADO_NOME` e `ENCARREGADO_EMAIL`. Sem eles, o site não inventa contato: só mostra as respostas e o aviso de que o encarregado será publicado.
+
+## 7. Pix dos destaques (Mercado Pago)
+
+1. Em mercadopago.com.br/developers, **Suas integrações > Criar aplicação** (pagamentos on-line, Checkout API).
+2. Em **Credenciais de produção**, copie o *Access Token* e coloque na Vercel como `MERCADOPAGO_ACCESS_TOKEN`. Ele é secreto: nunca use `NEXT_PUBLIC_`.
+3. Em **Webhooks**, cadastre `https://SEU-SITE/api/pagamentos/mercadopago` com o evento **Pagamentos**. Copie a *assinatura secreta* para `MERCADOPAGO_WEBHOOK_SECRET`.
+4. Faça um Redeploy. O botão "Pagar com Pix" aparece em `/destaque`, no perfil e na vaga.
+
+Como funciona: o site cria a cobrança Pix (vale 60 minutos) e só liga o destaque quando o próprio servidor consulta o Mercado Pago e vê o pagamento aprovado, no valor certo. Notificações repetidas não ativam duas vezes. Um segundo destaque comprado para o mesmo anúncio começa quando o primeiro termina. O destaque sai sozinho no fim do prazo; estorno tira na hora.
+
 ## Como funciona a moderação
 
 - Todo perfil e toda vaga nova entram **em revisão** e só aparecem depois de aprovados em `/admin`.
@@ -121,4 +138,4 @@ Com `RESEND_API_KEY` e `AVISO_EMAIL` na Vercel, chega um e-mail a cada anúncio,
 ## O que ainda não está ligado
 
 - **Mensagem automática "Fechou?"**: o site já registra cada contato e a data para perguntar; o envio pelo WhatsApp entra na Fase 5.
-- **Pagamento do destaque**: a página `/destaque` explica os planos; o link de Pix entra na Fase 5.
+- **Pagamento do destaque**: pronto, mas só aparece depois de configurar o Mercado Pago (seção 7).

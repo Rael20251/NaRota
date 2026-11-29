@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Pagina } from "@/components/Pagina";
 import { Cartao, estiloBotao, estiloBotaoEscuro } from "@/components/ui";
+import { pixAtivo } from "@/lib/pagamentos";
 
 export const metadata = { title: "Destaque · NaRota" };
 
@@ -10,7 +11,15 @@ const planos = [
   { id: "vaga", nome: "Vaga em destaque", preco: "R$ 19,90", para: "Empresas e condomínios", itens: ["Vaga no topo de Procuro trabalho", "Fica em destaque até ser preenchida (máx. 15 dias)", "Mais candidatos, mais rápido"], ancora: "vaga" },
 ];
 
-export default function Destaque() {
+export default async function Destaque({ searchParams }: { searchParams: Promise<{ perfil?: string; vaga?: string }> }) {
+  const b = await searchParams;
+  const pix = pixAtivo();
+  // Se veio de um anúncio, o link de pagamento já leva o anúncio junto.
+  const linkPagar = (plano: string) => {
+    const q = new URLSearchParams({ plano });
+    if (plano === "vaga" ? b.vaga : b.perfil) q.set(plano === "vaga" ? "vaga" : "perfil", (plano === "vaga" ? b.vaga : b.perfil)!);
+    return `/destaque/pagar?${q}`;
+  };
   return (
     <Pagina titulo="Apareça primeiro" sub="Perfil e contato são sempre grátis. O destaque é para quem quer mais visibilidade.">
       <div className="grid gap-4 md:grid-cols-3">
@@ -27,7 +36,11 @@ export default function Destaque() {
                 <li key={i} className="flex gap-2"><span className="text-limao-escuro">✓</span>{i}</li>
               ))}
             </ul>
-            <button disabled className={`${p.melhor ? estiloBotao : estiloBotaoEscuro} mt-6 w-full`}>Pagar com Pix (em breve)</button>
+            {pix ? (
+              <Link href={linkPagar(p.id)} className={`${p.melhor ? estiloBotao : estiloBotaoEscuro} mt-6 w-full`}>Pagar com Pix</Link>
+            ) : (
+              <button disabled className={`${p.melhor ? estiloBotao : estiloBotaoEscuro} mt-6 w-full`}>Pagar com Pix (em breve)</button>
+            )}
           </Cartao>
         ))}
       </div>
@@ -37,6 +50,7 @@ export default function Destaque() {
           <li>• Todo destaque aparece marcado como Patrocinado.</li>
           <li>• Destaque não muda avaliações nem esconde outros profissionais.</li>
           <li>• Pagamento avulso por Pix. Não é assinatura e não renova sozinho.</li>
+          <li>• O destaque só começa depois que o pagamento é confirmado e termina sozinho no fim do prazo.</li>
           <li>• O NaRota nunca cobra para alguém ser encontrado ou chamado.</li>
         </ul>
         <Link href="/ofereco" className="mt-4 inline-block font-semibold underline underline-offset-4">Ainda não tem perfil? Crie grátis</Link>
