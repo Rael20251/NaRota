@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { enviar } from "@/lib/enviar";
 
 /**
  * Registra o pedido de contato antes de abrir o WhatsApp.
@@ -12,12 +13,15 @@ export function BotaoWhatsApp({
   numero,
   mensagem,
   rotulo = "Chamar no WhatsApp",
+  lembrete = false,
 }: {
   perfilId?: string;
   oportunidadeId?: string;
   numero: string;
   mensagem: string;
   rotulo?: string;
+  /** Oferece receber o "Fechou?" pelo WhatsApp (só quando o envio automático está ligado). */
+  lembrete?: boolean;
 }) {
   const [enviando, setEnviando] = useState(false);
   const [pedido, setPedido] = useState<string | null>(null);
@@ -56,13 +60,62 @@ export function BotaoWhatsApp({
         {enviando ? "Abrindo…" : rotulo}
       </button>
       {pedido && (
-        <p className="mt-3 rounded-xl bg-black/5 p-3 text-sm">
-          Contato registrado. Depois de combinar, conte se o serviço fechou para poder avaliar.{" "}
-          <a href={`/fechou/${pedido}`} className="font-semibold underline">
-            Guardar este link
-          </a>
-        </p>
+        <div className="mt-3 rounded-xl bg-black/5 p-3 text-sm">
+          <p>
+            Contato registrado. Depois de combinar, conte se o serviço fechou para poder avaliar.{" "}
+            <a href={`/fechou/${pedido}`} className="font-semibold underline">
+              Guardar este link
+            </a>
+          </p>
+          {lembrete && <Lembrete pedido={pedido} />}
+        </div>
       )}
     </div>
+  );
+}
+
+/** Quem clicou pode pedir para receber o "Fechou?" no WhatsApp em 2 dias. */
+function Lembrete({ pedido }: { pedido: string }) {
+  const [telefone, setTelefone] = useState("");
+  const [aceite, setAceite] = useState(false);
+  const [estado, setEstado] = useState<"aberto" | "enviando" | "ok">("aberto");
+  const [erro, setErro] = useState("");
+
+  async function salvar(e: React.FormEvent) {
+    e.preventDefault();
+    setEstado("enviando");
+    setErro("");
+    const r = await enviar(`/api/pedidos/${pedido}/telefone`, { telefone, aceite: true });
+    if (r.ok) setEstado("ok");
+    else {
+      setEstado("aberto");
+      setErro(r.erro);
+    }
+  }
+
+  if (estado === "ok") return <p className="mt-2 font-semibold">Combinado: em 2 dias perguntamos pelo WhatsApp se deu certo.</p>;
+  return (
+    <form onSubmit={salvar} className="mt-3 border-t border-black/10 pt-3">
+      <label htmlFor={`lembrete-${pedido}`} className="font-semibold">Prefere que a gente pergunte pelo WhatsApp?</label>
+      <div className="mt-2 flex gap-2">
+        <input
+          id={`lembrete-${pedido}`}
+          inputMode="tel"
+          autoComplete="tel"
+          placeholder="(61) 99999-0000"
+          value={telefone}
+          onChange={(e) => setTelefone(e.target.value)}
+          className="min-w-0 flex-1 rounded-xl border border-black/15 bg-white px-3 py-2"
+        />
+        <button type="submit" disabled={!aceite || !telefone || estado === "enviando"} className="rounded-xl bg-grafite px-4 py-2 font-bold text-white disabled:opacity-50">
+          Quero
+        </button>
+      </div>
+      <label className="mt-2 flex items-start gap-2 text-xs text-grafite/70">
+        <input type="checkbox" checked={aceite} onChange={(e) => setAceite(e.target.checked)} className="mt-0.5" />
+        Aceito receber do NaRota uma mensagem sobre este contato. O número não aparece para ninguém.
+      </label>
+      {erro && <p role="alert" className="mt-2 font-semibold text-red-700">{erro}</p>}
+    </form>
   );
 }

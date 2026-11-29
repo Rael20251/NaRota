@@ -235,7 +235,13 @@ export const obterOportunidade = cache(async (id: string): Promise<Oportunidade 
 
 // Pedidos de contato e "Fechou?" -----------------------------------------------
 
-export type ResumoPedido = { id: string; nomeProfissional: string | null; tituloVaga: string | null };
+export type Papel = "contratante" | "profissional";
+/**
+ * Quem está respondendo a um contato. Quem clicou no WhatsApp usa o link do próprio contato;
+ * quem publicou (dono) só entra com o token que chega pelo WhatsApp.
+ * No perfil, quem clica é o contratante; na vaga, é o profissional.
+ */
+export type ResumoPedido = { id: string; nomeProfissional: string | null; tituloVaga: string | null; papel: Papel; lado: "dono" | "clicou"; token: string | null };
 
 export async function criarPedido(d: { perfilId?: string; oportunidadeId?: string; motorista?: string }) {
   const s = db();
@@ -259,48 +265,97 @@ export async function criarPedido(d: { perfilId?: string; oportunidadeId?: strin
   return { id: data!.id as string, perguntarEm: data!.perguntar_em as string };
 }
 
-export async function obterPedido(id: string): Promise<ResumoPedido | null> {
+type LinhaPedidoResumo = {
+  id: string;
+  token_dono: string;
+  token_clicou: string;
+  perfil_id: string | null;
+  perfis: { usuarios: { nome_publico: string } } | null;
+  oportunidades: { titulo: string } | null;
+};
+
+function resumir(d: LinhaPedidoResumo, token?: string | null): ResumoPedido | null {
+  const clicou: Papel = d.perfil_id ? "contratante" : "profissional";
+  const dono: Papel = clicou === "contratante" ? "profissional" : "contratante";
+  let lado: "dono" | "clicou" = "clicou";
+  if (token) {
+    if (token === d.token_dono) lado = "dono";
+    else if (token !== d.token_clicou) return null;
+  }
+  const papel = lado === "dono" ? dono : clicou;
+  return { id: d.id, nomeProfissional: d.perfis?.usuarios.nome_publico ?? null, tituloVaga: d.oportunidades?.titulo ?? null, papel, lado, token: token ?? null };
+}
+
+const COLUNAS_PEDIDO = "id, token_dono, token_clicou, perfil_id, perfis(usuarios(nome_publico)), oportunidades(titulo)";
+
+/** Sem token: visão de quem clicou. Com token: a parte dona do token (token errado = não encontrado). */
+export async function obterPedido(id: string, token?: string | null): Promise<ResumoPedido | null> {
   const s = db();
   if (!s) {
     const p = pedidosDemo.pedidoPorId(id);
     const perfil = demo.perfilPorId(p?.perfilId ?? "p1");
-    return { id, nomeProfissional: perfil?.nome ?? null, tituloVaga: null };
+    return { id, nomeProfissional: perfil?.nome ?? null, tituloVaga: null, papel: "contratante", lado: "clicou", token: null };
   }
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
-  const { data, error } = await s
-    .from("pedidos_contato")
-    .select("id, perfis(usuarios(nome_publico)), oportunidades(titulo)")
-    .eq("id", id)
-    .maybeSingle();
+  const { data, error } = await s.from("pedidos_contato").select(COLUNAS_PEDIDO).eq("id", id).maybeSingle();
   falhou("obterPedido", error);
-  if (!data) return null;
-  const d = data as unknown as { id: string; perfis: { usuarios: { nome_publico: string } } | null; oportunidades: { titulo: string } | null };
-  return { id: d.id, nomeProfissional: d.perfis?.usuarios.nome_publico ?? null, tituloVaga: d.oportunidades?.titulo ?? null };
+  return data ? resumir(data as unknown as LinhaPedidoResumo, token) : null;
+}
+
+/** Link curto do WhatsApp: /f/<token>. */
+export async function pedidoPorToken(token: string): Promise<ResumoPedido | null> {
+  const s = db();
+  if (!s || !/^[0-9a-f]{32}$/.test(token)) return null;
+  const { data, error } = await s.from("pedidos_contato").select(COLUNAS_PEDIDO).or(`token_dono.eq.${token},token_clicou.eq.${token}`).maybeSingle();
+  falhou("pedidoPorToken", error);
+  return data ? resumir(data as unknown as LinhaPedidoResumo, token) : null;
 }
 
 export type RespostaFechou = "fechou" | "ainda_nao" | "nao_fechou";
+const outroPapel = (p: Papel): Papel => (p === "contratante" ? "profissional" : "contratante");
 
 /**
- * Só avalia quem confirmou que o serviço fechou: o cliente (que avalia o profissional)
- * ou o profissional (que avalia o cliente). Na demonstração, sempre pode.
+ * Só avalia quem confirmou que o serviço fechou. Quem responde como contratante avalia o profissional,
+ * e vice-versa. Na demonstração, sempre pode.
  */
-export async function podeAvaliar(pedidoId: string, papelAvaliado: "profissional" | "contratante") {
+export async function podeAvaliar(pedido: ResumoPedido) {
   const s = db();
   if (!s) return true;
-  if (!/^[0-9a-f-]{36}$/i.test(pedidoId)) return false;
-  const { data, error } = await s.from("pedidos_contato").select("estado_contratante, estado_profissional").eq("id", pedidoId).maybeSingle();
+  const { data, error } = await s.from("pedidos_contato").select("estado_contratante, estado_profissional").eq("id", pedido.id).maybeSingle();
   falhou("podeAvaliar", error);
   if (!data) return false;
-  return papelAvaliado === "profissional" ? data.estado_contratante === "fechou" : data.estado_profissional === "fechou";
+  return (pedido.papel === "contratante" ? data.estado_contratante : data.estado_profissional) === "fechou";
+}
+export const papelAvaliado = (pedido: ResumoPedido) => outroPapel(pedido.papel);
+
+export async function responderFechou(pedido: ResumoPedido, resposta: RespostaFechou) {
+  const s = db();
+  if (!s) return !!pedidosDemo.responderPedido(pedido.id, resposta === "ainda_nao" ? "aberto" : resposta);
+  const campo = pedido.papel === "contratante" ? "estado_contratante" : "estado_profissional";
+  // "Ainda não": volta a perguntar em 3 dias para este lado.
+  const extra =
+    resposta === "ainda_nao"
+      ? { perguntar_em: new Date(Date.now() + 3 * 86400000).toISOString(), perguntado_em: null, [pedido.lado === "dono" ? "avisado_dono_em" : "avisado_clicou_em"]: null }
+      : { perguntado_em: new Date().toISOString() };
+  const { error, count } = await s
+    .from("pedidos_contato")
+    .update({ [campo]: resposta, ...extra }, { count: "exact" })
+    .eq("id", pedido.id);
+  falhou("responderFechou", error);
+  return (count ?? 0) > 0;
 }
 
-export async function responderFechou(id: string, papel: "contratante" | "profissional", resposta: RespostaFechou) {
+/** Quem clicou pode deixar o número (com consentimento) para receber o "Fechou?" — só no primeiro dia. */
+export async function guardarTelefoneDoClique(id: string, telefone: string) {
   const s = db();
-  if (!s) return !!pedidosDemo.responderPedido(id, resposta === "ainda_nao" ? "aberto" : resposta);
-  const campo = papel === "contratante" ? "estado_contratante" : "estado_profissional";
-  const extra = resposta === "ainda_nao" ? { perguntar_em: new Date(Date.now() + 3 * 86400000).toISOString(), perguntado_em: null } : {};
-  const { error, count } = await s.from("pedidos_contato").update({ [campo]: resposta, ...extra }, { count: "exact" }).eq("id", id);
-  falhou("responderFechou", error);
+  if (!s || !/^[0-9a-f-]{36}$/i.test(id)) return false;
+  const { error, count } = await s
+    .from("pedidos_contato")
+    .update({ telefone_clicou: telefone }, { count: "exact" })
+    .eq("id", id)
+    .is("telefone_clicou", null)
+    .gte("criado_em", new Date(Date.now() - 86400000).toISOString());
+  falhou("guardarTelefoneDoClique", error);
   return (count ?? 0) > 0;
 }
 

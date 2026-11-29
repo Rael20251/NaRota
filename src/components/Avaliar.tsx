@@ -10,7 +10,7 @@ const criterios = {
   contratante: ["Respeito", "Combinado claro", "Boas condições de trabalho", "Pagou o combinado"],
 };
 
-export function Avaliar({ id, papel, nome }: { id: string; papel: "profissional" | "contratante"; nome: string }) {
+export function Avaliar({ id, papel, nome, token }: { id: string; papel: "profissional" | "contratante"; nome: string; token?: string | null }) {
   const [nota, setNota] = useState(0);
   const [marcados, setMarcados] = useState<string[]>([]);
   const [comentario, setComentario] = useState("");
@@ -22,7 +22,7 @@ export function Avaliar({ id, papel, nome }: { id: string; papel: "profissional"
   async function enviarAvaliacao() {
     setEnviando(true);
     setErro("");
-    const r = await enviar("/api/avaliacoes", { pedidoId: id, papel, nota, criterios: marcados, comentario, site: isca.current?.value });
+    const r = await enviar("/api/avaliacoes", { pedidoId: id, ...(token ? { token } : {}), nota, criterios: marcados, comentario, site: isca.current?.value });
     setEnviando(false);
     if (r.ok) setEnviado(true);
     else setErro(r.erro);

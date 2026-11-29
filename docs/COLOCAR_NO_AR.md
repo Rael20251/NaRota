@@ -46,7 +46,7 @@ A chave `service_role` é **secreta**: ela abre o banco inteiro. Nunca mande por
 A IA transforma o texto ou áudio do profissional num perfil organizado. Sem ela, o site usa uma organização simples por palavras-chave.
 
 1. Crie uma conta em [console.anthropic.com](https://console.anthropic.com).
-2. Em **Billing**, coloque um crédito pequeno (US$ 5 dá para milhares de cadastros) e defina um limite mensal.
+2. Em **Billing**, coloque um crédito pequeno (US$ 5 dá para algumas centenas de cadastros) e defina um limite mensal. O site limita a IA a 12 pedidos por hora por aparelho; passando disso, usa a organização simples.
 3. Em **API Keys**, crie uma chave chamada `narota`. Ela é a `ANTHROPIC_API_KEY`.
 
 ---
@@ -127,15 +127,34 @@ A página `/ajuda` mostra os canais de `SUPORTE_WHATSAPP`, `SUPORTE_EMAIL` e `SU
 
 Como funciona: o site cria a cobrança Pix (vale 60 minutos) e só liga o destaque quando o próprio servidor consulta o Mercado Pago e vê o pagamento aprovado, no valor certo. Notificações repetidas não ativam duas vezes. Um segundo destaque comprado para o mesmo anúncio começa quando o primeiro termina. O destaque sai sozinho no fim do prazo; estorno tira na hora.
 
+## 8. WhatsApp automático (código e "Fechou?")
+
+Com isso ligado, quem publica confirma o número por código (e ganha o selo "Telefone confirmado"), e as duas partes de um contato recebem o "Fechou?" pelo WhatsApp.
+
+1. Em developers.facebook.com, crie um app do tipo **Empresa** e adicione o produto **WhatsApp**. Use um número que **não** esteja no WhatsApp do celular (pode ser um chip novo).
+2. Em **WhatsApp > Configuração da API**, copie o **ID do número de telefone** para `WHATSAPP_PHONE_NUMBER_ID`.
+3. Crie um **usuário do sistema** (Configurações do negócio > Usuários do sistema), dê acesso ao app e gere um token permanente com `whatsapp_business_messaging`. Coloque em `WHATSAPP_TOKEN`. É secreto: nunca use `NEXT_PUBLIC_`.
+4. Cadastre um **método de pagamento** na conta do WhatsApp Business (a Meta cobra por mensagem de modelo).
+5. Em **Gerenciador do WhatsApp > Modelos de mensagem**, crie e espere aprovar:
+   - `narota_codigo`, categoria **Autenticação**, idioma Português (BR), botão **Copiar código**. A Meta monta o texto ("*123456* é seu código de verificação.").
+   - `narota_fechou`, categoria **Utilidade**, idioma Português (BR). Texto:
+     > Olá! Há alguns dias {{1}} pelo NaRota. O serviço fechou? Conte em 1 toque. Se fechou, você pode avaliar.
+
+     Exemplo para {{1}}: "um cliente te chamou pelo seu anúncio de eletricista". Botão **Visitar site**, URL dinâmica: `https://SEU-SITE/f/{{1}}` (exemplo: `https://SEU-SITE/f/abc123`).
+6. Na Vercel, coloque também `CRON_SECRET` (qualquer frase longa). A Vercel chama `/api/cron/fechou` todo dia às 10h de Brasília (arquivo `vercel.json`).
+7. Redeploy. A partir daí, publicar pede o código, e o "Fechou?" sai 2 dias depois de cada contato.
+
+Se mudar o domínio (narota.com.br), edite a URL do botão do modelo `narota_fechou`.
+
 ## Como funciona a moderação
 
 - Todo perfil e toda vaga nova entram **em revisão** e só aparecem depois de aprovados em `/admin`.
-- Antes de aprovar, mande uma mensagem no WhatsApp para o número cadastrado e confirme que é a própria pessoa. O site ainda não confirma o número por código (isso vem na fase do WhatsApp).
+- Com o WhatsApp automático ligado (seção 8), só publica quem confirmou o número por código; na fila aparece "verificação nível 1". Sem ele, mande uma mensagem no WhatsApp para o número cadastrado antes de aprovar.
 - Avaliações também passam pela fila. Elas só ficam visíveis quando as duas partes avaliaram, ou depois de 14 dias.
 - Em denúncias, "Ocultar anúncio" tira o perfil ou a vaga do ar; "Arquivar" só encerra a denúncia.
 - Pedidos de **motorista parceiro** chegam na fila. Ao aprovar, o código passa a contar os acessos do QR e a pessoa vê o painel em "Minha conta".
 
 ## O que ainda não está ligado
 
-- **Mensagem automática "Fechou?"**: o site já registra cada contato e a data para perguntar; o envio pelo WhatsApp entra na Fase 5.
+- **Mensagem automática "Fechou?"**: pronta, liga com a seção 8.
 - **Pagamento do destaque**: pronto, mas só aparece depois de configurar o Mercado Pago (seção 7).

@@ -5,6 +5,7 @@ import { categorias, regioes } from "@/lib/catalogo";
 import { proximaData } from "@/lib/quando";
 import { situacaoParaPublicar } from "@/lib/publicar";
 import { formatarTelefone } from "@/lib/telefone";
+import { whatsappAtivo } from "@/lib/whatsapp";
 
 export const metadata = { title: "Publicar diária ou vaga · NaRota" };
 
@@ -25,7 +26,7 @@ export default async function Contratar({ searchParams }: { searchParams: Promis
   const busca = await searchParams;
   const sugestao = sugestaoDaBusca(busca);
   const s = await situacaoParaPublicar();
-  let conteudo: React.ReactNode = <PublicarVaga sugestao={sugestao} />;
+  let conteudo: React.ReactNode = <PublicarVaga exigirCodigo={whatsappAtivo()} sugestao={sugestao} />;
   if (s.tipo === "entrar") {
     const qs = new URLSearchParams(Object.entries(busca).filter(([, v]) => typeof v === "string" && v) as [string, string][]).toString();
     conteudo = <PrecisaEntrar proximo={`/contratar${qs ? `?${qs}` : ""}`} oQue="publicar uma vaga" />;
@@ -36,7 +37,7 @@ export default async function Contratar({ searchParams }: { searchParams: Promis
       abertas >= (s.conta.plano === "pro" ? 10 : 1) ? (
         <LimiteGratis texto="No plano grátis cabe 1 vaga aberta por vez. Encerre a atual em “Minha conta” para publicar outra." />
       ) : (
-        <PublicarVaga sugestao={sugestao} inicial={{ quem: s.conta.contratanteNome ?? "", zap: formatarTelefone(s.conta.telefone) }} />
+        <PublicarVaga exigirCodigo={whatsappAtivo()} sugestao={sugestao} inicial={{ quem: s.conta.contratanteNome ?? "", zap: formatarTelefone(s.conta.telefone) }} />
       );
   }
   return (

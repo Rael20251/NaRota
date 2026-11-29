@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { OpcoesCategoria, OpcoesRegiao } from "./OpcoesCatalogo";
 import { enviar } from "@/lib/enviar";
 import { descreverQuando, hojeEmBrasilia, tiposOportunidade } from "@/lib/quando";
+import { ConfirmarTelefone } from "./ConfirmarTelefone";
 import { CampoIsca, Cartao, estiloBotao, estiloBotaoClaro, estiloCampo } from "./ui";
 
 /** O que veio da busca (/buscar → "Publicar o que preciso"). */
@@ -12,7 +13,17 @@ export type SugestaoVaga = { categoria?: string; regiao?: string; titulo?: strin
 
 const RASCUNHO = "narota_rascunho_vaga";
 
-export function PublicarVaga({ inicial, sugestao }: { inicial?: { quem: string; zap: string }; sugestao?: SugestaoVaga }) {
+export function PublicarVaga({
+  inicial,
+  sugestao,
+  exigirCodigo = false,
+}: {
+  inicial?: { quem: string; zap: string };
+  sugestao?: SugestaoVaga;
+  /** Pede o código do WhatsApp antes de publicar (quando o envio automático está ligado). */
+  exigirCodigo?: boolean;
+}) {
+  const [zapConfirmado, setZapConfirmado] = useState(false);
   const [enviado, setEnviado] = useState(false);
   const [vagaId, setVagaId] = useState("");
   const [enviando, setEnviando] = useState(false);
@@ -44,7 +55,7 @@ export function PublicarVaga({ inicial, sugestao }: { inicial?: { quem: string; 
   const hoje = hojeEmBrasilia();
   const dataOk = f.dataFlexivel || (!!f.dataInicio && f.dataInicio >= hoje && (!f.dataFim || f.dataFim >= f.dataInicio));
   const horaOk = f.horarioACombinar || !!f.horaInicio;
-  const valido = f.quem && f.categoria && f.regiao && f.titulo && dataOk && horaOk && f.descricao && f.zap.replace(/\D/g, "").length >= 10 && f.aceite;
+  const valido = f.quem && f.categoria && f.regiao && f.titulo && dataOk && horaOk && f.descricao && f.zap.replace(/\D/g, "").length >= 10 && f.aceite && (!exigirCodigo || zapConfirmado);
   const agenda = {
     dataInicio: f.dataFlexivel ? null : f.dataInicio || null,
     dataFim: f.dataFlexivel || !f.dataFim ? null : f.dataFim,
@@ -241,6 +252,11 @@ export function PublicarVaga({ inicial, sugestao }: { inicial?: { quem: string; 
             Seu WhatsApp
             <input inputMode="tel" value={f.zap} onChange={muda("zap")} placeholder="(61) 9 0000-0000" className={`${estiloCampo} mt-1`} />
           </label>
+          {exigirCodigo && (
+            <div className="sm:col-span-2">
+              <ConfirmarTelefone telefone={f.zap} confirmado={zapConfirmado} onConfirmado={setZapConfirmado} />
+            </div>
+          )}
           <label className="flex items-start gap-3 text-sm sm:col-span-2">
             <input type="checkbox" checked={f.aceite} onChange={muda("aceite")} className="mt-1 h-4 w-4 accent-grafite" />
             <span>

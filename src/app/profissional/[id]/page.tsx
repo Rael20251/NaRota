@@ -14,6 +14,7 @@ import {
   nomeRegiao,
 } from "@/lib/dados";
 import { pixAtivo } from "@/lib/pagamentos";
+import { whatsappAtivo } from "@/lib/whatsapp";
 import { obterPerfil } from "@/lib/repo";
 
 type Props = { params: Promise<{ id: string }> };
@@ -84,6 +85,7 @@ export default async function PerfilPage({ params }: Props) {
             )}
             <div className="mt-5">
               <BotaoWhatsApp
+                lembrete={whatsappAtivo()}
                 perfilId={p.id}
                 numero={p.whatsapp}
                 mensagem={`Olá, ${p.nome.split(" ")[0]}! Vi seu perfil no NaRota e queria um orçamento.`}

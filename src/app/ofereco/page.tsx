@@ -4,6 +4,7 @@ import { LimiteGratis, PrecisaEntrar } from "@/components/PrecisaEntrar";
 import { anuncioParaEditar } from "@/lib/contas";
 import { situacaoParaPublicar } from "@/lib/publicar";
 import { formatarTelefone } from "@/lib/telefone";
+import { whatsappAtivo } from "@/lib/whatsapp";
 
 export const metadata = { title: "Divulgar meu trabalho · NaRota" };
 
@@ -17,15 +18,15 @@ export default async function Ofereco({ searchParams }: { searchParams: Promise<
     </Pagina>
   );
 
-  if (s.tipo === "livre") return moldura(<CadastroProfissional tipoInicial={tipoInicial} />);
+  if (s.tipo === "livre") return moldura(<CadastroProfissional exigirCodigo={whatsappAtivo()} tipoInicial={tipoInicial} />);
   if (s.tipo === "entrar") return moldura(<PrecisaEntrar proximo={`/ofereco${tipo ? `?tipo=${tipo}` : ""}`} oQue="anunciar seu trabalho" />);
 
   const inicial = { nome: s.conta.nome, zap: formatarTelefone(s.conta.telefone) };
   const atual = await anuncioParaEditar(s.conta.id);
-  if (editar && atual) return moldura(<CadastroProfissional inicial={inicial} editar={atual} />, "Editar meu anúncio");
+  if (editar && atual) return moldura(<CadastroProfissional exigirCodigo={whatsappAtivo()} inicial={inicial} editar={atual} />, "Editar meu anúncio");
   const limite = s.conta.plano === "pro" ? 10 : 1;
   if (s.anuncios.filter((a) => a.status !== "oculto").length >= limite) {
     return moldura(<LimiteGratis texto="No plano grátis cabe 1 anúncio ativo. Você pode editar o seu ou excluir para criar outro." />);
   }
-  return moldura(<CadastroProfissional tipoInicial={tipoInicial} inicial={inicial} />);
+  return moldura(<CadastroProfissional exigirCodigo={whatsappAtivo()} tipoInicial={tipoInicial} inicial={inicial} />);
 }
