@@ -7,7 +7,8 @@ import { CartaoPerfil, estiloBotaoEscuro } from "@/components/ui";
 import { dias } from "@/lib/dados";
 import { AlertaBusca } from "@/components/AlertaBusca";
 import { alertasDisponiveis, descreverAlerta } from "@/lib/alertas";
-import { listarPerfis } from "@/lib/repo";
+import { after } from "next/server";
+import { listarPerfis, registrarBusca } from "@/lib/repo";
 
 export const metadata = { title: "Buscar profissional · NaRota" };
 
@@ -24,6 +25,10 @@ type Busca = { categoria?: string; regiao?: string; dia?: string; q?: string };
 export default async function Buscar({ searchParams }: { searchParams: Promise<Busca> }) {
   const f = await searchParams;
   const resultado = await listarPerfis(f);
+  // Conta a busca para o painel do admin, depois de responder (não atrasa a página).
+  const cat = categorias.some((c) => c.slug === f.categoria) ? f.categoria : undefined;
+  const reg = regioesPorGrupo.some((g) => g.regioes.some((r) => r.slug === f.regiao)) ? f.regiao : undefined;
+  after(() => registrarBusca(cat, reg, !!f.q?.trim()));
   const temFiltro = !!(f.categoria || f.regiao || f.dia || f.q);
   // Leva o que a pessoa buscou para o formulário de vaga.
   const paraPublicar = new URLSearchParams(

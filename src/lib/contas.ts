@@ -142,7 +142,7 @@ export async function anuncioParaEditar(usuarioId: string) {
   if (!s) return null;
   const { data, error } = await s
     .from("perfis")
-    .select("id, tipo, titulo, descricao, servicos, dias, preco_min_centavos, preco_max_centavos, unidade_preco, status, categorias(slug), perfil_regioes(regioes(slug))")
+    .select("id, tipo, titulo, descricao, servicos, dias, turnos, preco_min_centavos, preco_max_centavos, unidade_preco, status, categorias(slug), perfil_regioes(regioes(slug))")
     .eq("usuario_id", usuarioId)
     .in("status", ["em_revisao", "publicado"])
     .order("criado_em", { ascending: false })
@@ -157,6 +157,7 @@ export async function anuncioParaEditar(usuarioId: string) {
     descricao: string;
     servicos: string[];
     dias: string[];
+    turnos: string[] | null;
     preco_min_centavos: number | null;
     preco_max_centavos: number | null;
     unidade_preco: string;
@@ -171,6 +172,7 @@ export async function anuncioParaEditar(usuarioId: string) {
     descricao: d.descricao,
     servicos: d.servicos ?? [],
     dias: d.dias ?? [],
+    turnos: d.turnos ?? [],
     regioes: d.perfil_regioes.map((r) => r.regioes?.slug).filter((x): x is string => !!x),
     precoMin: d.preco_min_centavos == null ? null : Math.round(d.preco_min_centavos / 100),
     precoMax: d.preco_max_centavos == null ? null : Math.round(d.preco_max_centavos / 100),

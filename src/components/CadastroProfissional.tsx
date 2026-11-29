@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { nomeRegiao } from "@/lib/catalogo";
-import { dias, faixaPreco, type Dia } from "@/lib/dados";
+import { dias, faixaPreco, turnos, type Dia, type Turno } from "@/lib/dados";
 import { categoriasOrdenadas, descricaoPadrao, filtrarProfissoes, servicosSugeridos, tituloPadrao } from "@/lib/servicos";
 import { EscolherRegioes } from "./EscolherRegioes";
 import { enviar } from "@/lib/enviar";
@@ -26,7 +26,7 @@ const passos: { id: Etapa; nome: string }[] = [
 const unidades = ["por diária", "por hora", "por visita", "por serviço", "por evento", "por plantão"];
 
 /** Anúncio já publicado, para editar (vem de "Minha conta"). */
-export type AnuncioEditavel = Omit<PerfilSugerido, "avisos" | "dias"> & { id: string; tipo: Tipo; dias: string[] };
+export type AnuncioEditavel = Omit<PerfilSugerido, "avisos" | "dias" | "turnos"> & { id: string; tipo: Tipo; dias: string[]; turnos?: string[] };
 
 // Rascunho guardado no aparelho enquanto a pessoa entra na conta (vale 2 dias).
 const CHAVE_RASCUNHO = "narota:rascunho-ofereco";
@@ -39,6 +39,7 @@ const vazio: PerfilSugerido = {
   servicos: [],
   regioes: [],
   dias: [],
+  turnos: [],
   precoMin: null,
   precoMax: null,
   unidadePreco: "por diária",
@@ -68,7 +69,7 @@ export function CadastroProfissional({
   const [tipo, setTipo] = useState<Tipo>(editar?.tipo ?? tipoInicial ?? "servicos");
   const isca = useRef<HTMLInputElement>(null);
   const [erro, setErro] = useState("");
-  const [perfil, setPerfil] = useState<PerfilSugerido>(editar ? { ...editar, dias: editar.dias as Dia[], avisos: [] } : vazio);
+  const [perfil, setPerfil] = useState<PerfilSugerido>(editar ? { ...editar, dias: editar.dias as Dia[], turnos: (editar.turnos ?? []) as Turno[], avisos: [] } : vazio);
   // Texto livre só é usado se a pessoa escrever; senão montamos um a partir do que ela marcou.
   const [sobre, setSobre] = useState(editar?.descricao ?? "");
   const [outroServico, setOutroServico] = useState("");
@@ -323,6 +324,16 @@ export function CadastroProfissional({
                 >
                   Todos os dias
                 </Chip>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend className="text-sm font-semibold">Em que turnos? <span className="font-normal text-grafite/50">(pode marcar mais de um)</span></legend>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {turnos.map((t) => (
+                  <Chip key={t.slug} ativo={!!perfil.turnos?.includes(t.slug)} onClick={() => atualizar({ turnos: alternar<Turno>(perfil.turnos ?? [], t.slug) })}>
+                    {t.nome}
+                  </Chip>
+                ))}
               </div>
             </fieldset>
             <fieldset>

@@ -1,6 +1,7 @@
 import {
   Armchair, Baby, Car, ChefHat, Drill, Droplet, Flower2, GraduationCap, Hammer, HeartHandshake, LayoutGrid, Laptop,
   type LucideIcon, PaintRoller, Package, Scissors, ShieldCheck, Snowflake, Sparkles, SprayCan, Truck, Wrench, Zap, BrickWall, Dog,
+  Scale, Calculator, FileText, Camera, Dumbbell,
 } from "lucide-react";
 
 /** Ícone e tom pastel de cada profissão. Os tons ajudam a reconhecer a profissão sem ler. */
@@ -28,6 +29,11 @@ export const visualProfissao: Record<string, { Icone: LucideIcon; tom: string }>
   aulas: { Icone: GraduationCap, tom: "#DDF3EC" },
   pets: { Icone: Dog, tom: "#FCE6D6" },
   seguranca: { Icone: ShieldCheck, tom: "#E7EAF0" },
+  advogado: { Icone: Scale, tom: "#E7EAF0" },
+  contador: { Icone: Calculator, tom: "#DDF3EC" },
+  despachante: { Icone: FileText, tom: "#F4EADF" },
+  fotografo: { Icone: Camera, tom: "#FBE3EA" },
+  personal: { Icone: Dumbbell, tom: "#E6F5BE" },
   outros: { Icone: Package, tom: "#F4F1E6" },
 };
 

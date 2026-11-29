@@ -8,6 +8,7 @@ import { nomeCategoria } from "@/lib/catalogo";
 import { enviar } from "@/lib/enviar";
 import { formatarTelefone } from "@/lib/telefone";
 import { Avisos, IndicarColega, MeuDesempenho, PedidosParaVoce, VagasParaVoce, type Extras } from "./ContaExtras";
+import { Agenda } from "./Agenda";
 import { FotosAnuncio } from "./FotosAnuncio";
 import { OpcoesRegiao } from "./OpcoesCatalogo";
 import { Cartao, estiloBotao, estiloBotaoClaro, estiloBotaoEscuro, estiloCampo } from "./ui";
@@ -80,6 +81,7 @@ export function MinhaConta({ conta, anuncios, vagas, motorista, extras }: Props)
           )}
         </Cartao>
 
+        {anuncio && extras && <Agenda itens={extras.agenda ?? []} demonstracao={extras.agenda === null} lembrete={extras.avisosLigados} />}
         {extras?.desempenho && <MeuDesempenho d={extras.desempenho} />}
         {anuncio && extras && <PedidosParaVoce pedidos={extras.pedidos} />}
         {anuncio && extras && <VagasParaVoce vagas={extras.vagas} categoria={anuncio.categoria} />}

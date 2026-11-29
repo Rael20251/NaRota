@@ -281,4 +281,34 @@ begin
   end;
 end $$;
 
+-- Turnos, agenda, buscas e painel dos motoristas (20261202000000)
+select registrar_busca('diarista', 'asa-sul', false);
+select registrar_busca('diarista', 'asa-sul', false);
+select registrar_busca('', '', true);
+do $$
+declare u uuid;
+begin
+  assert (select total from buscas_dia where categoria = 'diarista' and regiao = 'asa-sul' and not com_texto) = 2, 'busca deveria somar 2';
+  assert (select sum(total) from buscas_dia) = 3, 'total de buscas errado';
+  assert (select acessos from painel_motoristas() where codigo = 'DEMO') >= 1, 'painel do motorista sem o acesso do QR';
+  assert (select contatos from painel_motoristas() where codigo = 'DEMO') >= 1, 'painel do motorista sem o contato';
+  assert exists (select 1 from categorias where slug = 'advogado'), 'faltou a profissão advogado';
+
+  update perfis set turnos = array['manha', 'tarde'] where titulo like 'Diarista%';
+  assert (select turnos from vw_perfis where titulo like 'Diarista%' limit 1) = array['manha', 'tarde'], 'turnos não chegaram na visão';
+  begin
+    update perfis set turnos = array['madrugada'] where titulo like 'Diarista%';
+    raise exception 'turno inválido foi aceito';
+  exception when check_violation then null;
+  end;
+
+  select id into u from usuarios limit 1;
+  insert into agenda_itens (usuario_id, dia, turno, hora, cliente, local) values (u, current_date + 1, 'manha', '08:30', 'Dona Maria', 'Asa Sul');
+  begin
+    insert into agenda_itens (usuario_id, dia, turno, hora) values (u, current_date, 'manha', '8h');
+    raise exception 'hora inválida foi aceita';
+  exception when check_violation then null;
+  end;
+end $$;
+
 \echo 'Banco OK: todas as verificações passaram.'

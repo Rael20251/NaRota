@@ -10,6 +10,7 @@ import { jaPassou, noPeriodo, type Periodo, type TipoOportunidade } from "./quan
 export { categorias, nomeCategoria, nomeRegiao, regioes };
 export type { Categoria, Regiao } from "./catalogo";
 export type Dia = "seg" | "ter" | "qua" | "qui" | "sex" | "sab" | "dom";
+export type Turno = "manha" | "tarde" | "noite";
 
 export type Avaliacao = {
   autor: string;
@@ -30,6 +31,8 @@ export type Perfil = {
   servicos: string[];
   regioes: string[];
   dias: Dia[];
+  /** Turnos em que atende (manhã, tarde, noite). Vazio = não informou. */
+  turnos?: Turno[];
   precoMin?: number;
   precoMax?: number;
   unidadePreco: string;
@@ -77,6 +80,20 @@ export const dias: { slug: Dia; nome: string; curto: string }[] = [
   { slug: "dom", nome: "Domingo", curto: "Dom" },
 ];
 
+export const turnos: { slug: Turno; nome: string }[] = [
+  { slug: "manha", nome: "Manhã" },
+  { slug: "tarde", nome: "Tarde" },
+  { slug: "noite", nome: "Noite" },
+];
+
+/** "Manhã e tarde", "Manhã, tarde e noite". */
+export function textoTurnos(t: Turno[] | undefined) {
+  const nomes = turnos.filter((x) => t?.includes(x.slug)).map((x) => x.nome.toLowerCase());
+  if (!nomes.length) return "";
+  const frase = nomes.length === 1 ? nomes[0] : `${nomes.slice(0, -1).join(", ")} e ${nomes[nomes.length - 1]}`;
+  return frase[0].toUpperCase() + frase.slice(1);
+}
+
 const DEMO_ZAP = "5561900000000"; // número fictício
 
 export const perfis: Perfil[] = [
@@ -90,6 +107,7 @@ export const perfis: Perfil[] = [
     servicos: ["Faxina completa", "Organização", "Passar roupa"],
     regioes: ["aguas-claras", "taguatinga"],
     dias: ["seg", "qua", "sex"],
+    turnos: ["manha", "tarde"],
     precoMin: 160,
     precoMax: 200,
     unidadePreco: "por diária",
@@ -151,6 +169,7 @@ export const perfis: Perfil[] = [
     servicos: ["Elétrica simples", "Hidráulica simples", "Montagem", "Prateleiras e cortinas"],
     regioes: ["aguas-claras", "taguatinga", "asa-sul"],
     dias: ["seg", "ter", "qua", "qui", "sex", "sab"],
+    turnos: ["manha", "tarde", "noite"],
     precoMin: 80,
     precoMax: 150,
     unidadePreco: "por visita",

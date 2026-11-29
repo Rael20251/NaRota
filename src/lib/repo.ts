@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import * as demo from "./dados";
-import type { Avaliacao, Dia, FiltroOportunidades, FiltroPerfis, Oportunidade, Perfil } from "./dados";
+import type { Avaliacao, Dia, FiltroOportunidades, FiltroPerfis, Oportunidade, Perfil, Turno } from "./dados";
 import * as pedidosDemo from "./pedidos";
 import { erroDoBanco } from "./erros";
 import type { Agenda } from "./quando";
@@ -41,6 +41,7 @@ type LinhaPerfil = {
   servicos: string[];
   regioes: string[];
   dias: string[];
+  turnos?: string[] | null;
   preco_min_centavos: number | null;
   preco_max_centavos: number | null;
   unidade_preco: string;
@@ -78,6 +79,7 @@ export function linhaParaPerfil(l: LinhaPerfil, avaliacoes: Avaliacao[] = []): P
     servicos: l.servicos ?? [],
     regioes: l.regioes ?? [],
     dias: (l.dias ?? []) as Dia[],
+    turnos: (l.turnos ?? []) as Turno[],
     precoMin: reais(l.preco_min_centavos),
     precoMax: reais(l.preco_max_centavos),
     unidadePreco: l.unidade_preco,
@@ -222,6 +224,14 @@ export const obterPerfil = cache(async (id: string): Promise<Perfil | null> => {
   falhou("avaliacoes", av.error);
   return linhaParaPerfil(data as LinhaPerfil, (av.data as LinhaAvaliacao[]).map(linhaParaAvaliacao));
 });
+
+/** Conta uma busca (só profissão, cidade e se digitou algo; nunca o texto). Falhas são ignoradas. */
+export async function registrarBusca(categoria: string | undefined, regiao: string | undefined, comTexto: boolean) {
+  const s = db();
+  if (!s) return;
+  const { error } = await s.rpc("registrar_busca", { p_categoria: categoria ?? "", p_regiao: regiao ?? "", p_com_texto: comTexto });
+  if (error) console.error("[busca]", error.message);
+}
 
 /** Soma uma visita ao perfil (para o "Meu desempenho"). Falhas são ignoradas. */
 export async function registrarVisitaPerfil(id: string) {
@@ -416,6 +426,7 @@ export type NovoPerfil = {
   servicos: string[];
   regioes: string[];
   dias: string[];
+  turnos?: string[];
   precoMin: number | null;
   precoMax: number | null;
   unidadePreco: string;
@@ -440,6 +451,7 @@ export async function publicarPerfil(p: NovoPerfil): Promise<{ id: string } | nu
     descricao: p.descricao,
     servicos: p.servicos.slice(0, 10),
     dias: p.dias,
+    turnos: p.turnos ?? [],
     preco_min_centavos: p.precoMin == null ? null : p.precoMin * 100,
     preco_max_centavos: p.precoMax == null ? null : p.precoMax * 100,
     unidade_preco: p.unidadePreco,

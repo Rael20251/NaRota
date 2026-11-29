@@ -35,6 +35,12 @@ export const categorias: Categoria[] = [
   { slug: "aulas", nome: "Aulas e reforço escolar", palavras: ["aula", "reforco", "professor", "professora", "ingles", "matematica", "musica"] },
   { slug: "pets", nome: "Pets", palavras: ["cachorro", "pet", "passeador", "banho e tosa", "gato", "adestra"] },
   { slug: "seguranca", nome: "Portaria e segurança", palavras: ["porteiro", "portaria", "vigia", "seguranca", "vigilante", "zelador"] },
+  // Serviços profissionais (29/11/2026): quem roda de carro também precisa de advogado, contador e despachante.
+  { slug: "advogado", nome: "Advogado(a)", palavras: ["advog", "juridic", "oab", "processo", "trabalhista", "divorcio", "inventario", "pensao"] },
+  { slug: "contador", nome: "Contador e MEI", palavras: ["contad", "contabil", "mei", "imposto de renda", "declaracao", "nota fiscal"] },
+  { slug: "despachante", nome: "Despachante e documentos", palavras: ["despachant", "cnh", "detran", "licenciamento", "transferencia de veiculo", "documentacao"] },
+  { slug: "fotografo", nome: "Fotografia e vídeo", palavras: ["fotograf", "filmag", "ensaio", "video", "drone"] },
+  { slug: "personal", nome: "Personal trainer e saúde", palavras: ["personal", "treino", "academia", "nutricion", "fisioterap", "massag", "pilates"] },
   { slug: "outros", nome: "Outros serviços", palavras: [] },
 ];
 

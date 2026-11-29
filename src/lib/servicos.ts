@@ -25,6 +25,11 @@ export const servicosSugeridos: Record<string, string[]> = {
   aulas: ["Reforço escolar", "Matemática", "Português", "Inglês", "Música", "Alfabetização"],
   pets: ["Passeio com cães", "Banho e tosa", "Cuidar em casa", "Adestramento"],
   seguranca: ["Porteiro", "Vigia", "Segurança de eventos", "Controle de acesso"],
+  advogado: ["Consulta", "Trabalhista", "Família e divórcio", "Pensão alimentícia", "Inventário", "Trânsito e multas", "Previdenciário"],
+  contador: ["Abrir MEI", "Declaração do MEI", "Imposto de Renda", "Nota fiscal", "Contabilidade de empresa"],
+  despachante: ["Transferência de veículo", "Licenciamento", "CNH", "Recurso de multa", "Documentos do carro"],
+  fotografo: ["Ensaio", "Casamento", "Aniversário", "Fotos de produto", "Vídeo e filmagem", "Drone"],
+  personal: ["Personal trainer", "Treino em casa", "Pilates", "Massagem", "Nutricionista", "Fisioterapia"],
   outros: [],
 };
 

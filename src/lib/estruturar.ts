@@ -1,5 +1,5 @@
 import { categorias, regioesNoTexto, semAcento } from "./catalogo";
-import { dias, type Dia } from "./dados";
+import { dias, type Dia, type Turno } from "./dados";
 
 /** Perfil estruturado que a IA devolve para a pessoa revisar. */
 export type PerfilSugerido = {
@@ -9,6 +9,7 @@ export type PerfilSugerido = {
   servicos: string[];
   regioes: string[];
   dias: Dia[];
+  turnos?: Turno[];
   precoMin: number | null;
   precoMax: number | null;
   unidadePreco: string;
