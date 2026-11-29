@@ -4,3 +4,24 @@
 
 html { -webkit-text-size-adjust: 100%; }
 body { @apply bg-fundo text-grafite antialiased; }
+h1, h2, h3 { @apply font-titulo; text-wrap: balance; }
+
+@layer components {
+  /* Toque com "mola": o elemento afunda um pouco e volta. */
+  .toque { @apply transition-transform duration-200 ease-mola active:scale-95; }
+  /* Forma cinza que brilha enquanto o conteúdo carrega. */
+  .esqueleto {
+    @apply animate-brilho rounded-lg;
+    background: linear-gradient(90deg, #eef0ea 25%, #f7f8f4 50%, #eef0ea 75%);
+    background-size: 200% 100%;
+  }
+}
+
+/* Listas entram em cascata curta (no máximo ~8 itens com atraso), só ao carregar. */
+.cascata > * { @apply animate-entra; animation-delay: calc(min(var(--i, 0), 8) * 45ms); }
+/* Mensagens de erro dão uma tremidinha ao aparecer. */
+[role="alert"] { @apply animate-treme; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}

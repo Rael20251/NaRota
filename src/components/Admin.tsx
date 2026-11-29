@@ -61,7 +61,7 @@ export function Admin({ fila, numeros }: { fila?: ItemFila[]; numeros?: Numeros 
           <button
             key={t}
             onClick={() => setFiltro(t)}
-            className={`rounded-full px-3 py-1.5 text-sm font-bold ${filtro === t ? "bg-grafite text-limao" : "bg-white ring-1 ring-black/10"}`}
+            className={`rounded-full px-3 py-1.5 text-sm font-bold ${filtro === t ? "bg-grafite text-limao" : "bg-white ring-1 ring-linha"}`}
           >
             {t}
           </button>
@@ -91,12 +91,12 @@ export function Admin({ fila, numeros }: { fila?: ItemFila[]; numeros?: Numeros 
                     <button onClick={() => marcar(i.id, "aprovado")} className="rounded-full bg-limao px-4 py-2 text-sm font-bold">
                       {i.tipo === "Denúncia" ? "Ocultar anúncio" : "Aprovar"}
                     </button>
-                    <button onClick={() => marcar(i.id, "oculto")} className="rounded-full bg-black/5 px-4 py-2 text-sm font-bold">
+                    <button onClick={() => marcar(i.id, "oculto")} className="rounded-full bg-nevoa px-4 py-2 text-sm font-bold">
                       {i.tipo === "Denúncia" ? "Arquivar" : "Recusar"}
                     </button>
                   </div>
                 ) : (
-                  <span className="shrink-0 rounded-full bg-black/5 px-3 py-1.5 text-sm font-semibold">
+                  <span className="shrink-0 rounded-full bg-nevoa px-3 py-1.5 text-sm font-semibold">
                     {i.estado === "aprovado" ? "Feito ✓" : "Recusado"}
                   </span>
                 )}

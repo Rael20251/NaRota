@@ -53,7 +53,7 @@ export function MeusProfissionais() {
           ["salvos", `Salvos (${listaSalvos.length})`],
           ["chamei", `Quem eu chamei (${dados?.contatos.length ?? 0})`],
         ] as const).map(([id, t]) => (
-          <button key={id} role="tab" aria-selected={aba === id} onClick={() => setAba(id)} className={`rounded-full px-4 py-2 text-sm font-bold ${aba === id ? "bg-grafite text-limao" : "bg-white ring-1 ring-black/10"}`}>
+          <button key={id} role="tab" aria-selected={aba === id} onClick={() => setAba(id)} className={`rounded-full px-4 py-2 text-sm font-bold ${aba === id ? "bg-grafite text-limao" : "bg-white ring-1 ring-linha"}`}>
             {t}
           </button>
         ))}

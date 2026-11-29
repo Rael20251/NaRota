@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { OpcoesCategoria, OpcoesRegiao } from "@/components/OpcoesCatalogo";
 import { Pagina } from "@/components/Pagina";
-import { CartaoOportunidade, estiloBotao, estiloBotaoEscuro, estiloCampo } from "@/components/ui";
+import { CartaoOportunidade, estiloBotaoEscuro, estiloCampo } from "@/components/ui";
 import { periodos, tiposOportunidade } from "@/lib/quando";
 import { AlertaBusca } from "@/components/AlertaBusca";
 import { alertasDisponiveis, descreverAlerta } from "@/lib/alertas";
@@ -26,7 +26,7 @@ export default async function ProcuroTrabalho({ searchParams }: { searchParams: 
     <Pagina titulo="Diárias, freelas e vagas" sub="Oportunidades publicadas por famílias, condomínios e empresas do DF e do Entorno.">
       <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
         <div>
-          <form method="get" className="grid grid-cols-2 gap-3 rounded-2xl bg-white p-4 ring-1 ring-black/5 sm:grid-cols-3">
+          <form method="get" className="grid grid-cols-2 gap-3 rounded-2xl bg-white p-4 ring-1 ring-linha sm:grid-cols-3">
             <label className="text-sm font-semibold">
               Área
               <select name="categoria" defaultValue={f.categoria ?? ""} className={`${estiloCampo} mt-1`}>
@@ -84,7 +84,7 @@ export default async function ProcuroTrabalho({ searchParams }: { searchParams: 
               <CartaoOportunidade key={o.id} o={o} />
             ))}
             {!lista.length && (
-              <div className="rounded-2xl bg-white p-6 text-center ring-1 ring-black/5">
+              <div className="rounded-2xl bg-white p-6 text-center ring-1 ring-linha">
                 <p className="text-grafite/60">Nenhuma vaga com esses filtros agora.</p>
                 {alertasDisponiveis() && (
                   <AlertaBusca
@@ -97,12 +97,12 @@ export default async function ProcuroTrabalho({ searchParams }: { searchParams: 
           </div>
         </div>
         <aside className="space-y-4">
-          <div className="rounded-2xl bg-grafite p-5 text-white">
+          <div className="rounded-[28px] bg-limao-claro p-5">
             <h2 className="text-lg font-extrabold">Quer ser encontrado?</h2>
-            <p className="mt-1 text-sm text-white/70">Crie seu perfil grátis dizendo o que você faz e quando está livre. Quem contrata também procura por você.</p>
-            <Link href="/ofereco?tipo=trabalho" className={`${estiloBotao} mt-4 w-full`}>Criar meu perfil</Link>
+            <p className="mt-1 text-sm text-grafite/70">Crie seu perfil grátis dizendo o que você faz e quando está livre. Quem contrata também procura por você.</p>
+            <Link href="/ofereco?tipo=trabalho" className={`${estiloBotaoEscuro} mt-4 w-full`}>Criar meu perfil</Link>
           </div>
-          <div className="rounded-2xl bg-white p-5 ring-1 ring-black/5">
+          <div className="rounded-[28px] bg-white p-5 shadow-leve">
             <h2 className="font-bold">Precisa de alguém?</h2>
             <p className="mt-1 text-sm text-grafite/60">Publique uma diária ou vaga de graça.</p>
             <Link href="/contratar" className="mt-3 inline-block font-semibold underline underline-offset-4">Publicar oportunidade</Link>

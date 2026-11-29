@@ -12,7 +12,7 @@ export default async function Adesivo({ searchParams }: { searchParams: Promise<
   if (!codigo || (await statusMotorista(codigo)) !== "ativo") redirect(codigo ? `/motorista?codigo=${codigo}` : "/motorista");
   const svg = await qrSvg(linkMotorista(codigo));
   return (
-    <main className="min-h-screen bg-fundo p-4 print:bg-white print:p-0">
+    <main className="min-h-screen bg-nevoa p-4 print:bg-white print:p-0">
       <div className="mx-auto mb-4 flex max-w-sm justify-between print:hidden">
         <a href={`/motorista?codigo=${codigo}`} className="text-sm font-semibold underline">← Voltar</a>
         <BotaoImprimir />

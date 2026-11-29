@@ -51,7 +51,7 @@ export default function Ajuda() {
     <Pagina titulo="Ajuda e contato" sub="Respostas rápidas sobre cadastro, acesso, pagamento e denúncias.">
       <nav aria-label="Temas" className="flex flex-wrap gap-2">
         {temas.map((t) => (
-          <a key={t.id} href={`#${t.id}`} className="rounded-full bg-white px-4 py-2 text-sm font-bold ring-1 ring-black/10 hover:ring-grafite">
+          <a key={t.id} href={`#${t.id}`} className="rounded-full bg-white px-4 py-2 text-sm font-bold ring-1 ring-linha hover:ring-grafite">
             {t.titulo}
           </a>
         ))}
@@ -62,7 +62,7 @@ export default function Ajuda() {
           {temas.map((t) => (
             <Cartao key={t.id}>
               <h2 id={t.id} className="scroll-mt-4 text-lg font-extrabold">{t.titulo}</h2>
-              <div className="mt-3 divide-y divide-black/5">
+              <div className="mt-3 divide-y divide-linha">
                 {t.itens.map(([p, r]) => (
                   <details key={p} className="group py-3">
                     <summary className="cursor-pointer list-none font-semibold">

@@ -7,6 +7,8 @@ import { Compartilhar } from "@/components/Compartilhar";
 import { Favoritar } from "@/components/Favoritar";
 import { Pagina } from "@/components/Pagina";
 import { Avatar, Cartao, Estrelas, Etiqueta, Selo } from "@/components/ui";
+import { visual } from "@/components/Profissao";
+import { ChevronLeft, MapPin } from "lucide-react";
 import {
   dataCurta,
   dias,
@@ -36,138 +38,115 @@ export default async function PerfilPage({ params }: Props) {
   after(() => registrarVisitaPerfil(p.id));
   const primeiro = p.nome.split(" ")[0];
 
+  const tom = visual(p.categoria).tom;
+  const fatos = [
+    media ? { v: `★ ${media.toFixed(1).replace(".", ",")}`, r: `${p.avaliacoes.length} ${p.avaliacoes.length === 1 ? "avaliação" : "avaliações"}` } : { v: "Novo", r: "no NaRota" },
+    p.comparecimento ? { v: `${p.comparecimento.foi} de ${p.comparecimento.total}`, r: "compareceu" } : null,
+    p.contratadoPorVizinhos > 0 ? { v: String(p.contratadoPorVizinhos), r: p.contratadoPorVizinhos === 1 ? "vizinho contratou" : "vizinhos contrataram" } : null,
+    (p.respondeRapido ?? 0) > 0 ? { v: "Rápido", r: `para responder, segundo ${p.respondeRapido}` } : null,
+  ].filter((x): x is { v: string; r: string } => !!x).slice(0, 3);
+  const botao = (compacto: boolean) => (
+    <BotaoWhatsApp
+      compacto={compacto}
+      rotulo={compacto ? "Chamar" : undefined}
+      lembrete={whatsappAtivo()}
+      perfilId={p.id}
+      numero={p.whatsapp}
+      titulo={`${p.nome} · ${nomeCategoria(p.categoria)}`}
+      mensagem={`Olá, ${primeiro}! Vi seu perfil no NaRota e queria um orçamento.`}
+    />
+  );
+
   return (
     <Pagina>
-      <Link href="/buscar" className="text-sm font-semibold text-grafite/60 hover:text-grafite">← Voltar para a busca</Link>
-      <div className="mt-4 grid items-start gap-4 lg:grid-cols-[1fr_340px]">
-          <Cartao className="lg:col-start-1">
-            <div className="flex items-start gap-4">
-              <Avatar nome={p.nome} grande />
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="text-2xl font-extrabold tracking-tight">{p.nome}</h1>
-                  {emDestaque(p) && <Etiqueta>Patrocinado</Etiqueta>}
-                </div>
-                <p className="text-grafite/70">{p.titulo}</p>
-                <p className="mt-1 text-sm text-grafite/60">{p.regioes.map(nomeRegiao).join(" · ")}</p>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  <Selo nivel={p.verificacao} />
-                  {(p.respondeRapido ?? 0) > 0 && (
-                    <span className="rounded-full bg-limao/40 px-2.5 py-1 text-xs font-semibold">
-                      ⚡ Responde rápido, segundo {p.respondeRapido} {p.respondeRapido === 1 ? "cliente" : "clientes"}
-                    </span>
-                  )}
-                  {p.contratadoPorVizinhos > 0 && (
-                    <span className="rounded-full bg-black/5 px-2.5 py-1 text-xs font-semibold">
-                      Contratado(a) por {p.contratadoPorVizinhos} {p.contratadoPorVizinhos === 1 ? "vizinho" : "vizinhos"} da região
-                    </span>
-                  )}
-                </div>
+      <Link href="/buscar" className="inline-flex items-center gap-1 text-sm font-semibold text-grafite/60 hover:text-grafite">
+        <ChevronLeft aria-hidden="true" className="h-4 w-4" />
+        Voltar para a busca
+      </Link>
+      <div className="mt-4 grid items-start gap-6 lg:grid-cols-[1fr_340px]">
+        <div className="min-w-0">
+          <section className="overflow-hidden rounded-[28px] bg-white shadow-leve">
+            <div className="h-28 sm:h-36" style={{ background: `linear-gradient(135deg, ${tom}, #F6F8F1 65%, #E3F0F7)` }} />
+            <div className="-mt-12 px-5 pb-5 sm:px-6">
+              <div className="flex items-end justify-between gap-3">
+                <span className="rounded-[32px] border-4 border-white bg-white">
+                  <Avatar nome={p.nome} grande />
+                </span>
+                <Favoritar perfilId={p.id} />
               </div>
-            </div>
-            <div className="mt-4">
-              <Favoritar perfilId={p.id} />
-            </div>
-            {p.pausado && (
-              <p className="mt-4 rounded-xl bg-amber-50 p-3 text-sm font-semibold ring-1 ring-amber-200">
-                {primeiro} pausou o anúncio e não está pegando serviços agora. Você pode salvar o perfil e chamar depois.
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{p.nome}</h1>
+                {emDestaque(p) && <Etiqueta>Destaque</Etiqueta>}
+              </div>
+              <p className="text-grafite/70">{p.titulo}</p>
+              <p className="mt-1 flex items-center gap-1 text-sm text-grafite/60">
+                <MapPin aria-hidden="true" className="h-4 w-4 shrink-0" />
+                {p.regioes.map(nomeRegiao).join(" · ")}
               </p>
-            )}
-            <p className="mt-5 whitespace-pre-line">{p.descricao}</p>
-            {!!p.fotos?.length && (
-              <div className="mt-5">
-                <h2 className="font-bold">Fotos dos trabalhos</h2>
-                <ul className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
+              <div className="mt-2"><Selo nivel={p.verificacao} /></div>
+
+              <dl className="mt-5 grid grid-cols-3 divide-x divide-linha rounded-2xl ring-1 ring-linha">
+                {fatos.map((f) => (
+                  <div key={f.r} className="px-2 py-3 text-center">
+                    <dt className="sr-only">{f.r}</dt>
+                    <dd className="font-titulo text-base font-bold sm:text-lg">{f.v}</dd>
+                    <dd className="text-[11px] leading-tight text-grafite/50">{f.r}</dd>
+                  </div>
+                ))}
+              </dl>
+
+              {p.pausado && (
+                <p className="mt-4 rounded-2xl bg-amber-50 p-3 text-sm font-semibold">
+                  {primeiro} pausou o anúncio e não está pegando serviços agora. Você pode salvar o perfil e chamar depois.
+                </p>
+              )}
+
+              {!!p.fotos?.length && (
+                <ul className="mt-5 grid grid-cols-3 gap-2">
                   {p.fotos.map((f) => (
                     <li key={f}>
-                      <a href={f} target="_blank" rel="noopener noreferrer">
+                      <a href={f} target="_blank" rel="noopener noreferrer" className="toque block">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={f} alt={`Trabalho de ${primeiro}`} loading="lazy" className="aspect-square w-full rounded-xl object-cover" />
+                        <img src={f} alt={`Trabalho de ${primeiro}`} loading="lazy" className="aspect-square w-full rounded-2xl object-cover" />
                       </a>
                     </li>
                   ))}
                 </ul>
+              )}
+
+              <p className="mt-5 whitespace-pre-line leading-relaxed">{p.descricao}</p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {p.servicos.map((s) => (
+                  <span key={s} className="rounded-full bg-nevoa px-3 py-1.5 text-sm font-semibold">{s}</span>
+                ))}
               </div>
-            )}
-            <div className="mt-5 flex flex-wrap gap-2">
-              {p.servicos.map((s) => (
-                <span key={s} className="rounded-full bg-fundo px-3 py-1 text-sm font-semibold ring-1 ring-black/5">{s}</span>
-              ))}
+              <p className="mt-5 text-sm font-semibold text-grafite/60">Dias disponíveis</p>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {dias.map((d) => (
+                  <span
+                    key={d.slug}
+                    className={`rounded-xl px-2.5 py-1.5 text-xs font-bold ${p.dias.includes(d.slug) ? "bg-limao-claro text-verde" : "text-grafite/25 line-through"}`}
+                  >
+                    {d.curto}
+                  </span>
+                ))}
+              </div>
             </div>
-          </Cartao>
+          </section>
 
-        <aside className="space-y-4 lg:sticky lg:top-4 lg:col-start-2 lg:row-span-2 lg:row-start-1">
-          <Cartao>
-            <p className="text-sm text-grafite/60">Faixa de preço</p>
-            <p className="text-xl font-extrabold">{faixaPreco(p)}</p>
-            <p className="mt-4 text-sm text-grafite/60">Dias disponíveis</p>
-            <div className="mt-1 flex flex-wrap gap-1.5">
-              {dias.map((d) => (
-                <span
-                  key={d.slug}
-                  className={`rounded-lg px-2 py-1 text-xs font-bold ${
-                    p.dias.includes(d.slug) ? "bg-grafite text-limao" : "bg-black/5 text-grafite/30"
-                  }`}
-                >
-                  {d.curto}
-                </span>
-              ))}
-            </div>
-            {p.comparecimento && (
-              <p className="mt-4 text-sm">
-                <b>Compareceu em {p.comparecimento.foi} de {p.comparecimento.total}</b> serviços confirmados.
-              </p>
-            )}
-            <div className="mt-5">
-              <BotaoWhatsApp
-                lembrete={whatsappAtivo()}
-                perfilId={p.id}
-                numero={p.whatsapp}
-                titulo={`${p.nome} · ${nomeCategoria(p.categoria)}`}
-                mensagem={`Olá, ${primeiro}! Vi seu perfil no NaRota e queria um orçamento.`}
-              />
-            </div>
-            <div className="mt-2">
-              <Compartilhar
-                titulo={`${p.nome} · NaRota`}
-                texto={`Olha esse(a) ${nomeCategoria(p.categoria).toLowerCase()} no NaRota: ${p.nome}.`}
-                caminho={`/profissional/${p.id}`}
-              />
-            </div>
-            <p className="mt-3 text-xs text-grafite/50">
-              O combinado e o pagamento são feitos direto com o profissional. O NaRota não cobra por contato.
-            </p>
-          </Cartao>
-          <AvisoSeguranca para="cliente" />
-          <Cartao>
-            <h2 className="font-bold">O que o selo significa</h2>
-            <p className="mt-1 text-sm text-grafite/70">{niveisVerificacao[p.verificacao].texto}</p>
-            <p className="mt-3 text-sm">
-              <Link href={`/denunciar?perfil=${p.id}`} className="text-grafite/60 underline underline-offset-4">Denunciar este perfil</Link>
-            </p>
-            {pixAtivo() && (
-              <p className="mt-2 text-sm">
-                <Link href={`/destaque/pagar?plano=perfil_30d&perfil=${p.id}`} className="text-grafite/60 underline underline-offset-4">
-                  É o seu perfil? Destacar com Pix
-                </Link>
-              </p>
-            )}
-          </Cartao>
-        </aside>
-
-          <Cartao className="lg:col-start-1 lg:row-start-2">
+          <section className="mt-6 rounded-[28px] bg-white p-5 shadow-leve sm:p-6">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="text-xl font-extrabold">Avaliações</h2>
+              <h2 className="text-xl font-bold">Avaliações</h2>
               {media && (
                 <span className="flex items-center gap-2">
                   <Estrelas nota={media} />
-                  <b>{media.toFixed(1)}</b>
+                  <b>{media.toFixed(1).replace(".", ",")}</b>
                   <span className="text-sm text-grafite/60">{p.avaliacoes.length} avaliações</span>
                 </span>
               )}
             </div>
             {p.avaliacoes.length ? (
-              <ul className="mt-4 divide-y divide-black/5">
+              <ul className="mt-4 divide-y divide-linha">
                 {p.avaliacoes.map((a, i) => (
                   <li key={i} className="py-4 first:pt-0 last:pb-0">
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -178,12 +157,12 @@ export default async function PerfilPage({ params }: Props) {
                     <p className="mt-1">{a.comentario}</p>
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       {a.criterios.map((c) => (
-                        <span key={c} className="rounded-full bg-limao/40 px-2 py-0.5 text-xs font-semibold">{c}</span>
+                        <span key={c} className="rounded-full bg-limao-claro px-2 py-0.5 text-xs font-semibold text-verde">{c}</span>
                       ))}
                     </div>
                     {a.resposta && (
-                      <p className="mt-2 rounded-xl bg-black/5 p-3 text-sm">
-                        <b>Resposta de {p.nome.split(" ")[0]}:</b> {a.resposta}
+                      <p className="mt-2 rounded-2xl bg-nevoa p-3 text-sm">
+                        <b>Resposta de {primeiro}:</b> {a.resposta}
                       </p>
                     )}
                     {a.id && (
@@ -197,8 +176,51 @@ export default async function PerfilPage({ params }: Props) {
             ) : (
               <p className="mt-3 text-grafite/60">Ainda sem avaliações. Só avalia quem confirmou a contratação, e a avaliação aparece depois que os dois avaliam ou em até 14 dias.</p>
             )}
+          </section>
+        </div>
+
+        <aside className="space-y-4 lg:sticky lg:top-20">
+          <Cartao className="hidden lg:block">
+            <p className="text-sm text-grafite/60">Faixa de preço</p>
+            <p className="font-titulo text-xl font-extrabold">{faixaPreco(p)}</p>
+            <div className="mt-5">{botao(false)}</div>
+            <p className="mt-3 text-xs text-grafite/50">
+              O combinado e o pagamento são feitos direto com o profissional. O NaRota não cobra por contato.
+            </p>
           </Cartao>
+          <Compartilhar
+            titulo={`${p.nome} · NaRota`}
+            texto={`Olha esse(a) ${nomeCategoria(p.categoria).toLowerCase()} no NaRota: ${p.nome}.`}
+            caminho={`/profissional/${p.id}`}
+          />
+          <AvisoSeguranca para="cliente" />
+          <div className="px-1 text-sm text-grafite/60">
+            <p><b className="text-grafite">O que o selo significa:</b> {niveisVerificacao[p.verificacao].texto}</p>
+            <p className="mt-3">
+              <Link href={`/denunciar?perfil=${p.id}`} className="underline underline-offset-4">Denunciar este perfil</Link>
+            </p>
+            {pixAtivo() && (
+              <p className="mt-2">
+                <Link href={`/destaque/pagar?plano=perfil_30d&perfil=${p.id}`} className="underline underline-offset-4">
+                  É o seu perfil? Destacar com Pix
+                </Link>
+              </p>
+            )}
+          </div>
+        </aside>
       </div>
+
+      {/* Celular: preço e WhatsApp sempre à mão, logo acima da barra de navegação. */}
+      <div className="fixed inset-x-0 bottom-[calc(60px+env(safe-area-inset-bottom))] z-30 border-t border-linha bg-white/95 px-4 py-3 backdrop-blur sm:bottom-0 sm:pb-[calc(.75rem+env(safe-area-inset-bottom))] lg:hidden">
+        <div className="mx-auto flex max-w-5xl items-center gap-3">
+          <div className="min-w-0">
+            <p className="text-[11px] text-grafite/50">{p.unidadePreco}</p>
+            <p className="truncate font-titulo text-sm font-bold">{faixaPreco(p).replace(/ por .*$/, "")}</p>
+          </div>
+          <div className="ml-auto shrink-0">{botao(true)}</div>
+        </div>
+      </div>
+      <div aria-hidden="true" className="h-24 lg:hidden" />
     </Pagina>
   );
 }

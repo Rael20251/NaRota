@@ -5,7 +5,7 @@ import { Cartao } from "./ui";
 function Barra({ valor, meta }: { valor: number; meta: number }) {
   const pct = Math.min(100, Math.round((valor / meta) * 100));
   return (
-    <div className="h-2 w-full overflow-hidden rounded-full bg-black/5" role="presentation">
+    <div className="h-2 w-full overflow-hidden rounded-full bg-nevoa" role="presentation">
       <div className={`h-full rounded-full ${valor >= meta ? "bg-limao" : "bg-grafite/70"}`} style={{ width: `${pct}%` }} />
     </div>
   );
@@ -23,7 +23,7 @@ export function MetasPiloto({ metas, demonstracao }: { metas: Metas; demonstraca
       </div>
 
       <div
-        className={`rounded-xl p-4 text-sm font-semibold ${metas.prontoParaQr ? "bg-limao/40" : "bg-amber-50 ring-1 ring-amber-200"}`}
+        className={`rounded-xl p-4 text-sm font-semibold ${metas.prontoParaQr ? "bg-limao-claro" : "bg-amber-50 ring-1 ring-amber-200"}`}
         role="status"
       >
         {metas.prontoParaQr
@@ -37,7 +37,7 @@ export function MetasPiloto({ metas, demonstracao }: { metas: Metas; demonstraca
         </h3>
         <ul className="grid gap-3 sm:grid-cols-2">
           {metas.celulas.map((c) => (
-            <li key={`${c.categoria}-${c.regiao}`} className="space-y-1.5 rounded-xl p-3 ring-1 ring-black/5">
+            <li key={`${c.categoria}-${c.regiao}`} className="space-y-1.5 rounded-xl p-3 ring-1 ring-linha">
               <div className="flex items-baseline justify-between gap-2">
                 <p className="font-bold">
                   {c.nomeCategoria} <span className="font-normal text-grafite/60">· {c.nomeRegiao}</span>
@@ -57,7 +57,7 @@ export function MetasPiloto({ metas, demonstracao }: { metas: Metas; demonstraca
         <h3 className="mb-2 text-sm font-bold uppercase tracking-wider text-grafite/50">Números do piloto</h3>
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {metas.indicadores.map((i) => (
-            <li key={i.chave} className="space-y-1.5 rounded-xl p-3 ring-1 ring-black/5">
+            <li key={i.chave} className="space-y-1.5 rounded-xl p-3 ring-1 ring-linha">
               <div className="flex items-baseline justify-between gap-2">
                 <p className="font-bold">{i.nome}</p>
                 <p className="shrink-0 text-sm font-bold">

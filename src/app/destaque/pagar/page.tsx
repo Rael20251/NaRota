@@ -30,10 +30,10 @@ export default async function PagarDestaque({ searchParams }: { searchParams: Pr
         <p className="mt-1 text-sm text-grafite/60">Pagamento avulso por Pix. Não renova sozinho. Aparece marcado como Patrocinado.</p>
 
         {!pixAtivo() ? (
-          <p className="mt-5 rounded-xl bg-limao/30 p-3 text-sm font-semibold">O pagamento por Pix ainda não está disponível. Volte em breve.</p>
+          <p className="mt-5 rounded-xl bg-limao-claro p-3 text-sm font-semibold">O pagamento por Pix ainda não está disponível. Volte em breve.</p>
         ) : alvo ? (
           <>
-            <div className="mt-5 rounded-xl bg-black/5 p-3 text-sm">
+            <div className="mt-5 rounded-xl bg-nevoa p-3 text-sm">
               <p className="text-grafite/60">{alvo.tipo === "perfil" ? "Perfil" : "Vaga"}</p>
               <p className="font-bold">{alvo.titulo}</p>
             </div>

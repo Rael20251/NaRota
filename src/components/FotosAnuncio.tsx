@@ -59,7 +59,7 @@ export function FotosAnuncio({ fotos, aoMudar }: { fotos: FotoDaConta[]; aoMudar
   }
 
   return (
-    <div className="mt-4 rounded-xl bg-fundo p-4">
+    <div className="mt-4 rounded-xl bg-nevoa p-4">
       <p className="font-bold">Fotos dos seus trabalhos</p>
       <p className="text-sm text-grafite/60">
         Até {MAX_FOTOS} fotos de serviços que você fez. Perfil com foto passa mais confiança. Cada foto passa por uma revisão rápida.
@@ -90,7 +90,7 @@ export function FotosAnuncio({ fotos, aoMudar }: { fotos: FotoDaConta[]; aoMudar
             type="button"
             disabled={enviando}
             onClick={() => entrada.current?.click()}
-            className="mt-3 rounded-full bg-white px-4 py-2 text-sm font-bold ring-1 ring-black/10 disabled:opacity-60"
+            className="mt-3 rounded-full bg-white px-4 py-2 text-sm font-bold ring-1 ring-linha disabled:opacity-60"
           >
             {enviando ? "Enviando…" : "+ Adicionar fotos"}
           </button>

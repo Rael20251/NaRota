@@ -23,7 +23,7 @@ const nomeStatus: Record<string, string> = {
 };
 
 const corStatus = (s: string) =>
-  s === "publicado" || s === "aberta" ? "bg-limao text-grafite" : s.startsWith("oculta") || s === "oculto" ? "bg-red-100 text-red-800" : "bg-black/5 text-grafite/70";
+  s === "publicado" || s === "aberta" ? "bg-limao text-grafite" : s.startsWith("oculta") || s === "oculto" ? "bg-red-100 text-red-800" : "bg-nevoa text-grafite/70";
 
 type Props = { conta: Conta; anuncios: AnuncioDaConta[]; vagas: VagaDaConta[]; motorista: MotoristaDaConta | null; extras?: Extras };
 
@@ -42,7 +42,7 @@ export function MinhaConta({ conta, anuncios, vagas, motorista, extras }: Props)
         <Cartao>
           <Cabecalho titulo="Meu anúncio" sub="Seu perfil de profissional na busca. É por ele que os clientes te chamam." />
           {anuncios.length ? (
-            <ul className="mt-4 divide-y divide-black/5">
+            <ul className="mt-4 divide-y divide-linha">
               {anuncios.map((a) => (
                 <ItemLista key={a.id} titulo={a.titulo} detalhe={`${nomeCategoria(a.categoria)}${a.pausado ? " · em pausa" : ""}`} status={a.status}>
                   {a.status === "publicado" && <Link href={`/profissional/${a.id}`} className="underline">Ver</Link>}
@@ -89,7 +89,7 @@ export function MinhaConta({ conta, anuncios, vagas, motorista, extras }: Props)
         <Cartao>
           <Cabecalho titulo="Minhas vagas" sub="Diárias e vagas que você publicou." />
           {vagas.length ? (
-            <ul className="mt-4 divide-y divide-black/5">
+            <ul className="mt-4 divide-y divide-linha">
               {vagas.map((v) => (
                 <ItemLista key={v.id} titulo={v.titulo} detalhe={v.quando} status={v.status}>
                   {v.status === "aberta" && <Link href={`/oportunidade/${v.id}`} className="underline">Ver</Link>}

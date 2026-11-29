@@ -73,7 +73,7 @@ export function Avaliar({ id, papel, nome, token }: { id: string; papel: "profis
               aria-pressed={ativo}
               onClick={() => setMarcados(ativo ? marcados.filter((x) => x !== c) : [...marcados, c])}
               className={`rounded-full px-3 py-1.5 text-sm font-bold ring-1 ${
-                ativo ? "bg-grafite text-limao ring-grafite" : "bg-white ring-black/10 hover:ring-grafite"
+                ativo ? "bg-grafite text-limao ring-grafite" : "bg-white ring-linha hover:ring-grafite"
               }`}
             >
               {c}

@@ -18,7 +18,7 @@ export function AlertaBusca({ criterios, descricao }: { criterios: Criterios; de
 
   if (estado === "ok") {
     return (
-      <p className="mt-4 rounded-xl bg-limao/30 p-3 text-sm font-semibold">
+      <p className="mt-4 rounded-xl bg-limao-claro p-3 text-sm font-semibold">
         Pronto. Avisamos por e-mail quando aparecer algo para “{descricao}”. Cada e-mail traz um link para cancelar.
       </p>
     );

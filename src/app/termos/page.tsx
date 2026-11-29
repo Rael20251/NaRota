@@ -8,7 +8,7 @@ export default function Termos() {
   return (
     <Pagina titulo="Termos de Uso" sub="Rascunho para o piloto. Será revisado por um advogado antes do lançamento.">
       <Texto>
-        <p className="!mt-0 rounded-xl bg-limao/30 p-3 text-sm font-semibold">Versão de rascunho · novembro de 2026</p>
+        <p className="!mt-0 rounded-xl bg-limao-claro p-3 text-sm font-semibold">Versão de rascunho · novembro de 2026</p>
         <h2>1. O que é o NaRota</h2>
         <p>
           O NaRota é um site de classificados que ajuda pessoas do Distrito Federal e do Entorno a encontrar quem faz serviços e oportunidades de trabalho. Ele

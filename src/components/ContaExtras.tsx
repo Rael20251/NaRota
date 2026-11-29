@@ -23,7 +23,7 @@ const dataBr = (iso: string) => new Date(iso).toLocaleDateString("pt-BR", { day:
 
 function Numero({ v, t }: { v: number | string; t: string }) {
   return (
-    <div className="rounded-xl bg-fundo p-3 text-center">
+    <div className="rounded-xl bg-nevoa p-3 text-center">
       <p className="text-2xl font-extrabold">{v}</p>
       <p className="text-xs text-grafite/60">{t}</p>
     </div>
@@ -70,7 +70,7 @@ export function PedidosParaVoce({ pedidos }: { pedidos: PedidoRecebido[] }) {
       <h2 id="pedidos" className="scroll-mt-4 text-lg font-extrabold">Pedidos para você</h2>
       <p className="text-sm text-grafite/60">Pedidos de orçamento da sua região. Cada um vai para até 3 profissionais: responda rápido.</p>
       {pedidos.length ? (
-        <ul className="mt-4 divide-y divide-black/5">
+        <ul className="mt-4 divide-y divide-linha">
           {pedidos.map((p) => (
             <li key={p.id} className="space-y-2 py-3">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -106,7 +106,7 @@ export function VagasParaVoce({ vagas, categoria }: { vagas: Oportunidade[]; cat
       <h2 className="text-lg font-extrabold">Vagas para você</h2>
       <p className="text-sm text-grafite/60">Diárias e vagas abertas na sua área. Quando aparecer uma nova, avisamos.</p>
       {vagas.length ? (
-        <ul className="mt-4 divide-y divide-black/5">
+        <ul className="mt-4 divide-y divide-linha">
           {vagas.map((v) => (
             <li key={v.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
               <div className="min-w-0">
