@@ -100,7 +100,7 @@ export default function Home() {
             Faz algum serviço? <span className="text-limao">Cadastre-se grátis.</span>
           </h2>
           <p className="mt-2 max-w-xl text-white/70">
-            Conte o que você faz em um áudio ou texto. A gente monta seu perfil, você confere e publica.
+            Toque na sua profissão, marque o que faz e onde atende. Em 2 minutos seu anúncio fica pronto.
           </p>
           <Link
             href="/ofereco"

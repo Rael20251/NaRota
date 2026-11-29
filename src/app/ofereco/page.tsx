@@ -13,7 +13,7 @@ export default async function Ofereco({ searchParams }: { searchParams: Promise<
   const tipoInicial = tipo === "trabalho" ? "trabalho" : tipo === "servicos" ? "servicos" : undefined;
   const s = await situacaoParaPublicar();
   const moldura = (filho: React.ReactNode, titulo = "Divulgue seu trabalho de graça") => (
-    <Pagina titulo={titulo} sub="Conte o que você faz em texto ou áudio. A gente monta o perfil, você confere e publica.">
+    <Pagina titulo={titulo} sub="Toque na sua profissão, marque o que faz e onde atende. Leva uns 2 minutos.">
       {filho}
     </Pagina>
   );
