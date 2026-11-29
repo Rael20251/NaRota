@@ -1,11 +1,13 @@
 import Link from "next/link";
-import { ChevronRight, MapPin, MessageCircle, Search, Star } from "lucide-react";
+import { ArrowUpRight, MapPin, MessageCircle, Search, Star } from "lucide-react";
 import { OpcoesRegiao } from "@/components/OpcoesCatalogo";
 import { AvisoDemo, Cabecalho, Rodape, estaLogado } from "@/components/Pagina";
 import { BarraInferior } from "@/components/BarraInferior";
 import { IconeProfissao, visual, visualTodas } from "@/components/Profissao";
 import { CartaoPerfil } from "@/components/ui";
-import { nomeCategoria } from "@/lib/catalogo";
+import { categorias, nomeCategoria, regioes } from "@/lib/catalogo";
+import { Abertura } from "@/components/movimento/Abertura";
+import { MovimentoPagina } from "@/components/movimento/MovimentoGlobal";
 import { mediaNotas } from "@/lib/dados";
 import { listarPerfis } from "@/lib/repo";
 
@@ -15,6 +17,17 @@ const atalhos = [
   { href: "/ofereco", titulo: "Ofereço meus serviços", sub: "Divulgue seu trabalho", tag: "Grátis" },
   { href: "/procuro-trabalho", titulo: "Procuro trabalho", sub: "Diárias, freelas e vagas", tag: "Grátis" },
   { href: "/contratar", titulo: "Preciso contratar", sub: "Publique uma diária ou vaga", tag: "Grátis" },
+];
+
+// Palavras que trocam no título (6, o tempo do "rolo" no CSS conta com isso).
+const rolo = ["diarista", "eletricista", "pintor", "encanador", "jardineiro", "montador"];
+// Ícones que flutuam em volta do título: [profissão, posição, força do mouse, paralaxe].
+const flutuantes: [string, string, number, number][] = [
+  ["diarista", "left-[4%] top-[18%]", 1.2, 0.35],
+  ["eletricista", "right-[6%] top-[14%]", 0.8, 0.5],
+  ["encanador", "right-[16%] bottom-[18%]", 1.5, 0.25],
+  ["pintor", "left-[12%] bottom-[10%]", 0.6, 0.6],
+  ["jardinagem", "right-[38%] top-[6%]", 1, 0.4],
 ];
 
 const passos = [
@@ -41,20 +54,67 @@ export default async function Home() {
     .sort((a, b) => (mediaNotas(b) ?? 0) - (mediaNotas(a) ?? 0))
     .slice(0, 4);
 
+  const nProfissionais = perfis.filter((p) => !p.pausado).length;
+  const cidades = regioes.map((r) => r.nome);
+  const profissoes = categorias.map((c) => c.nome.split(/ e | \(/)[0]);
+
   return (
     <>
-      <Cabecalho logado={logado} />
+      <Abertura />
+      <Cabecalho logado={logado} escuro />
       <AvisoDemo />
-      <section className="bg-gradient-to-b from-limao-claro via-white to-white">
-        <div className="mx-auto max-w-5xl px-4 pb-6 pt-8 sm:pb-10 sm:pt-14">
-          <h1 className="max-w-xl text-[2.1rem] font-extrabold leading-[1.08] tracking-tight sm:text-5xl">
-            <span className="inline-block animate-entra">Quem faz,</span>{" "}
-            <span className="inline-block animate-entra bg-[linear-gradient(transparent_62%,#C6F432_62%)] [animation-delay:90ms]">perto de você</span>
-          </h1>
-          <p className="mt-3 max-w-lg text-grafite/60 sm:text-lg">
-            Profissionais do DF e do Entorno. Compare e chame no WhatsApp, sem taxa.
+      <section className="relative isolate overflow-hidden bg-grafite text-white" data-flutua-area>
+        <div className="aurora" aria-hidden="true"><i /><i /><i /></div>
+        <div className="grade-fina" aria-hidden="true" />
+        {flutuantes.map(([slug, pos, forca, paralaxe], i) => {
+          const { Icone, tom } = visual(slug);
+          return (
+            <span key={slug} aria-hidden="true" className={`absolute hidden md:block ${pos}`}>
+              <span data-paralaxe={paralaxe} className="block">
+                <span data-flutua={forca} className="block">
+                  <span
+                    className="grid h-12 w-12 animate-entra place-items-center rounded-2xl shadow-flutua ring-1 ring-white/20 sm:h-16 sm:w-16 sm:rounded-3xl"
+                    style={{ background: tom, animationDelay: `${0.9 + i * 0.12}s`, transform: `rotate(${(i % 2 ? 1 : -1) * (6 + i * 2)}deg)` }}
+                  >
+                    <Icone className="h-6 w-6 text-grafite/80 sm:h-8 sm:w-8" strokeWidth={1.8} />
+                  </span>
+                </span>
+              </span>
+            </span>
+          );
+        })}
+        <div className="relative mx-auto max-w-5xl px-4 pb-14 pt-10 sm:pb-20 sm:pt-24">
+          {/* No celular, os ícones viram uma pilha em leque acima do título. */}
+          <div className="mb-5 flex md:hidden" aria-hidden="true">
+            {flutuantes.map(([slug], i) => {
+              const { Icone, tom } = visual(slug);
+              return (
+                <span
+                  key={slug}
+                  className="-ml-2 grid h-11 w-11 animate-entra place-items-center rounded-2xl shadow-flutua ring-2 ring-grafite first:ml-0"
+                  style={{ background: tom, animationDelay: `${0.8 + i * 0.08}s`, rotate: `${(i % 2 ? 1 : -1) * 8}deg` }}
+                >
+                  <Icone className="h-5 w-5 text-grafite/80" strokeWidth={1.8} />
+                </span>
+              );
+            })}
+          </div>
+          <p data-revela className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold text-white/80 ring-1 ring-white/15 backdrop-blur">
+            <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-limao opacity-75" /><span className="relative inline-flex h-2 w-2 rounded-full bg-limao" /></span>
+            DF e Entorno · grátis para quem procura e para quem anuncia
           </p>
-          <form action="/buscar" method="get" role="search" className="mt-6 max-w-2xl rounded-3xl bg-white p-2 shadow-flutua">
+          <h1 data-revela-texto className="mt-5 max-w-3xl text-[2.6rem] font-extrabold leading-[1] tracking-tight sm:text-7xl">
+            Quem faz, <span className="text-limao">perto de você.</span>
+          </h1>
+          <p data-revela data-atraso="0.25" className="mt-5 text-xl font-semibold text-white/80 sm:text-2xl">
+            Hoje eu preciso de{" "}
+            <span className="rolo text-limao" style={{ "--total": `${rolo.length * 2}s` } as React.CSSProperties}>
+              {rolo.map((r, i) => (
+                <span key={r} style={{ "--i": i } as React.CSSProperties}>{r}</span>
+              ))}
+            </span>
+          </p>
+          <form data-revela data-atraso="0.35" action="/buscar" method="get" role="search" className="mt-8 max-w-2xl rounded-[28px] bg-white p-2 text-grafite shadow-[0_30px_80px_-20px_rgba(198,244,50,.45)] ring-1 ring-white/20">
             <div className="flex items-center gap-2">
               <Search aria-hidden="true" className="ml-3 h-5 w-5 shrink-0 text-grafite/40" />
               <label className="sr-only" htmlFor="busca-q">Profissão ou serviço</label>
@@ -64,7 +124,7 @@ export default async function Home() {
                 placeholder="Diarista, chuveiro, pintor…"
                 className="min-w-0 flex-1 bg-transparent py-3 text-base outline-none placeholder:text-grafite/40"
               />
-              <button className="toque rounded-2xl bg-grafite px-5 py-3 font-bold text-white">Buscar</button>
+              <button data-magnetico="0.4" className="toque rounded-[20px] bg-limao px-5 py-3 font-bold text-grafite transition-colors hover:bg-grafite hover:text-limao">Buscar</button>
             </div>
             <div className="mt-1 flex items-center gap-2 border-t border-linha px-3 pt-2">
               <MapPin aria-hidden="true" className="h-4 w-4 shrink-0 text-grafite/40" />
@@ -75,13 +135,49 @@ export default async function Home() {
               </select>
             </div>
           </form>
+          <dl data-revela-grupo className="mt-10 grid max-w-2xl grid-cols-3 gap-3 border-t border-white/10 pt-6">
+            {[
+              { n: nProfissionais, t: nProfissionais === 1 ? "profissional" : "profissionais" },
+              { n: categorias.length, t: "profissões" },
+              { n: regioes.length, t: "cidades" },
+            ].map((x) => (
+              <div key={x.t}>
+                <dt className="sr-only">{x.t}</dt>
+                <dd className="font-titulo text-3xl font-extrabold text-white sm:text-5xl">
+                  <span data-contador={x.n}>{x.n}</span>
+                </dd>
+                <dd className="text-xs font-medium text-white/50 sm:text-sm">{x.t}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 
-      <main className="mx-auto max-w-5xl px-4 pb-16">
+      {/* Duas faixas inclinadas que correm em sentidos opostos e aceleram com a rolagem. */}
+      <div className="relative z-10 -mt-3 overflow-hidden py-4" aria-hidden="true">
+        <div className="-rotate-2 bg-limao py-3 shadow-flutua">
+          <div data-letreiro className="flex w-max gap-8 whitespace-nowrap font-titulo text-xl font-extrabold text-grafite sm:text-2xl">
+            {[...cidades, ...cidades].map((c, i) => (
+              <span key={i} className="flex items-center gap-8">{c}<span className="text-grafite/30">✦</span></span>
+            ))}
+          </div>
+        </div>
+        <div className="-mt-1 rotate-1 bg-grafite py-3">
+          <div data-letreiro="volta" className="flex w-max gap-8 whitespace-nowrap font-titulo text-lg font-bold text-white/80 sm:text-xl">
+            {[...profissoes, ...profissoes].map((c, i) => (
+              <span key={i} className="flex items-center gap-8">{c}<span className="text-limao">●</span></span>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <main className="mx-auto max-w-5xl px-4 pb-16 pt-10">
         <section aria-labelledby="t-profissoes">
-          <h2 id="t-profissoes" className="text-xl font-bold">O que você precisa?</h2>
-          <div className="cascata mt-4 grid auto-rows-[84px] grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="flex items-end justify-between gap-4">
+            <h2 id="t-profissoes" data-revela-texto className="text-3xl font-extrabold tracking-tight sm:text-5xl">O que você precisa?</h2>
+            <span data-revela className="hidden font-titulo text-sm font-bold text-grafite/40 sm:block">01 — Profissões</span>
+          </div>
+          <div data-revela-grupo className="mt-6 grid auto-rows-[96px] grid-cols-2 gap-3 sm:auto-rows-[120px] sm:grid-cols-4">
             {grade.map(({ slug, forma }, i) => {
               const { Icone, tom } = visual(slug);
               const n = porCategoria[slug] ?? 0;
@@ -90,38 +186,48 @@ export default async function Home() {
                 <Link
                   key={slug}
                   href={`/buscar?categoria=${slug}`}
-                  className={`toque flex flex-col justify-between rounded-[26px] p-4 shadow-leve transition-[box-shadow,transform] hover:-translate-y-0.5 hover:shadow-flutua ${forma}`}
-                  style={{ background: tom, "--i": i } as React.CSSProperties}
+                  data-inclina
+                  data-cursor="Ver"
+                  className={`toque group relative flex flex-col justify-between overflow-hidden rounded-[28px] p-4 shadow-leve transition-shadow hover:shadow-flutua sm:p-5 ${forma}`}
+                  style={{ background: tom }}
                 >
-                  <Icone aria-hidden="true" className={`${grande ? "h-9 w-9" : "h-6 w-6"} text-grafite/80`} strokeWidth={1.8} />
-                  <span>
-                    <span className={`block font-titulo font-bold leading-tight ${grande ? "text-lg" : "text-sm"}`}>{nomeCategoria(slug).split(/ e | \(/)[0]}</span>
+                  <Icone aria-hidden="true" className={`${grande ? "h-10 w-10 sm:h-14 sm:w-14" : "h-7 w-7"} text-grafite/80 transition-transform duration-500 ease-mola group-hover:-rotate-6 group-hover:scale-110`} strokeWidth={1.6} />
+                  {grande && (
+                    <Icone aria-hidden="true" className="pointer-events-none absolute -bottom-6 -right-6 h-40 w-40 text-grafite/[.06] transition-transform duration-700 group-hover:-rotate-12 group-hover:scale-110" strokeWidth={1.2} />
+                  )}
+                  <span className="relative">
+                    <span className={`block font-titulo font-extrabold leading-tight ${grande ? "text-xl sm:text-3xl" : "text-sm sm:text-base"}`}>{nomeCategoria(slug).split(/ e | \(/)[0]}</span>
                     {n > 0 && <span className="text-xs text-grafite/60">{n} {n === 1 ? "profissional" : "profissionais"}</span>}
                   </span>
+                  <ArrowUpRight aria-hidden="true" className="absolute right-4 top-4 h-5 w-5 -translate-x-1 translate-y-1 text-grafite/0 transition-all duration-300 group-hover:translate-x-0 group-hover:translate-y-0 group-hover:text-grafite/70" />
                 </Link>
               );
             })}
             <Link
               href="/buscar"
-              className="toque col-span-2 flex items-center justify-between rounded-[26px] p-4 shadow-leve transition-[box-shadow,transform] hover:-translate-y-0.5 hover:shadow-flutua sm:col-span-2"
-              style={{ background: visualTodas.tom, "--i": grade.length } as React.CSSProperties}
+              data-inclina
+              className="toque group col-span-2 flex items-center justify-between rounded-[28px] bg-grafite p-4 text-white shadow-leve transition-shadow hover:shadow-flutua sm:col-span-2 sm:p-5"
             >
               <span className="flex items-center gap-3">
-                <visualTodas.Icone aria-hidden="true" className="h-6 w-6 text-grafite/80" strokeWidth={1.8} />
-                <span className="font-titulo text-sm font-bold">Ver todas as 24 profissões</span>
+                <visualTodas.Icone aria-hidden="true" className="h-6 w-6 text-limao" strokeWidth={1.8} />
+                <span className="font-titulo text-sm font-bold sm:text-base">Ver todas as {categorias.length} profissões</span>
               </span>
-              <ChevronRight aria-hidden="true" className="h-5 w-5 text-grafite/50" />
+              <span className="grid h-10 w-10 place-items-center rounded-full bg-limao text-grafite transition-transform duration-500 ease-mola group-hover:rotate-45">
+                <ArrowUpRight aria-hidden="true" className="h-5 w-5" />
+              </span>
             </Link>
           </div>
         </section>
 
         {bemAvaliados.length > 0 && (
-          <section aria-labelledby="t-avaliados" className="mt-12">
-            <div className="flex items-baseline justify-between">
-              <h2 id="t-avaliados" className="text-xl font-bold">Bem avaliados</h2>
-              <Link href="/buscar" className="text-sm font-semibold text-verde">Ver todos</Link>
+          <section aria-labelledby="t-avaliados" className="mt-20">
+            <div className="flex items-end justify-between gap-4">
+              <h2 id="t-avaliados" data-revela-texto className="text-3xl font-extrabold tracking-tight sm:text-5xl">Bem avaliados</h2>
+              <Link href="/buscar" data-magnetico className="group inline-flex items-center gap-1 text-sm font-bold text-verde">
+                Ver todos <ArrowUpRight aria-hidden="true" className="h-4 w-4 transition-transform group-hover:rotate-45" />
+              </Link>
             </div>
-            <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
+            <div data-revela-grupo className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-2">
               {bemAvaliados.map((p) => (
                 <CartaoPerfil key={p.id} p={p} />
               ))}
@@ -129,57 +235,83 @@ export default async function Home() {
           </section>
         )}
 
-        <section aria-labelledby="t-fazer" className="mt-12">
-          <h2 id="t-fazer" className="text-xl font-bold">O que você quer fazer?</h2>
-          <nav className="mt-4 grid gap-2 sm:grid-cols-2">
-            {atalhos.map((e) => (
-              <Link key={e.href} href={e.href} className="toque group flex items-center justify-between gap-4 rounded-2xl bg-nevoa px-4 py-4 transition-colors hover:bg-linha">
-                <span>
-                  <span className="flex items-center gap-2 font-semibold">
-                    {e.titulo}
-                    <span className="rounded-full bg-limao-claro px-2 py-0.5 text-[11px] font-bold text-verde">{e.tag}</span>
+        <section aria-labelledby="t-como" className="mt-24 grid grid-cols-1 gap-8 md:grid-cols-[1fr_1.2fr]">
+          {/* O título fica parado enquanto os passos passam (no computador). */}
+          <div className="md:sticky md:top-28 md:self-start">
+            <span data-revela className="font-titulo text-sm font-bold text-grafite/40">02 — Como funciona</span>
+            <h2 id="t-como" data-revela-texto className="mt-2 text-3xl font-extrabold tracking-tight sm:text-5xl">Três toques e você está falando com quem resolve.</h2>
+          </div>
+          <ol className="relative grid gap-10 pl-10 sm:gap-16">
+            <span className="absolute bottom-2 left-[15px] top-2 w-[2px] rounded bg-linha" aria-hidden="true" />
+            <span data-traco className="absolute bottom-2 left-[15px] top-2 w-[2px] origin-top rounded bg-limao-escuro" aria-hidden="true" />
+            {passos.map(({ Icone, t, d }, i) => (
+              <li key={t} data-revela className="relative">
+                <span className="absolute -left-10 top-0 grid h-8 w-8 place-items-center rounded-full bg-limao font-titulo text-xs font-extrabold ring-4 ring-white">{i + 1}</span>
+                <span className="font-titulo text-6xl font-extrabold leading-none text-grafite/[.07] sm:text-8xl" aria-hidden="true">0{i + 1}</span>
+                <span className="-mt-6 flex items-center gap-3 sm:-mt-10">
+                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-grafite text-limao shadow-flutua">
+                    <Icone aria-hidden="true" className="h-6 w-6" />
                   </span>
-                  <span className="block text-sm text-grafite/60">{e.sub}</span>
+                  <span className="font-titulo text-xl font-bold sm:text-2xl">{t}</span>
                 </span>
-                <ChevronRight aria-hidden="true" className="h-5 w-5 shrink-0 text-grafite/40 transition group-hover:translate-x-0.5" />
-              </Link>
-            ))}
-          </nav>
-        </section>
-
-        <section aria-labelledby="t-como" className="mt-12">
-          <h2 id="t-como" className="text-xl font-bold">Como funciona</h2>
-          <ol className="mt-4 grid gap-4 sm:grid-cols-3">
-            {passos.map(({ Icone, t, d }) => (
-              <li key={t} className="flex gap-3">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-limao">
-                  <Icone aria-hidden="true" className="h-5 w-5" />
-                </span>
-                <span>
-                  <span className="block font-semibold">{t}</span>
-                  <span className="block text-sm text-grafite/60">{d}</span>
-                </span>
+                <span className="mt-2 block max-w-sm text-grafite/60">{d}</span>
               </li>
             ))}
           </ol>
         </section>
 
-        <section className="mt-12 flex flex-col gap-4 rounded-[28px] bg-limao-claro p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
-          <div className="flex items-start gap-4">
-            <IconeProfissao slug="diarista" tamanho="lg" />
+        <section aria-labelledby="t-fazer" className="mt-24">
+          <span data-revela className="font-titulo text-sm font-bold text-grafite/40">03 — Atalhos</span>
+          <h2 id="t-fazer" data-revela-texto className="mt-2 text-3xl font-extrabold tracking-tight sm:text-5xl">O que você quer fazer?</h2>
+          <nav data-revela-grupo className="mt-6 border-t border-grafite/10">
+            {atalhos.map((e, i) => (
+              <Link
+                key={e.href}
+                href={e.href}
+                data-cursor="Ir"
+                className="varre group flex items-center justify-between gap-4 border-b border-grafite/10 px-2 py-5 sm:px-4 sm:py-7"
+              >
+                <span className="flex items-baseline gap-4 sm:gap-8">
+                  <span className="font-titulo text-xs font-bold text-grafite/30 sm:text-sm">0{i + 1}</span>
+                  <span>
+                    <span className="flex flex-wrap items-center gap-2 font-titulo text-xl font-extrabold tracking-tight transition-transform duration-500 ease-mola group-hover:translate-x-2 sm:text-4xl">
+                      {e.titulo}
+                      <span className="rounded-full bg-limao-claro px-2 py-0.5 font-sans text-[11px] font-bold tracking-normal text-verde group-hover:bg-grafite group-hover:text-limao">{e.tag}</span>
+                    </span>
+                    <span className="block text-sm text-grafite/60 group-hover:text-grafite/80">{e.sub}</span>
+                  </span>
+                </span>
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full ring-1 ring-grafite/15 transition-all duration-500 ease-mola group-hover:rotate-45 group-hover:bg-grafite group-hover:text-limao sm:h-14 sm:w-14">
+                  <ArrowUpRight aria-hidden="true" className="h-5 w-5" />
+                </span>
+              </Link>
+            ))}
+          </nav>
+        </section>
+
+        <section className="relative mt-24 overflow-hidden rounded-[36px] bg-grafite p-7 text-white sm:p-12">
+          <div className="aurora opacity-70" aria-hidden="true"><i /><i /><i /></div>
+          <div className="relative flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <h2 className="text-xl font-bold">Faz algum serviço?</h2>
-              <p className="mt-1 max-w-md text-grafite/70">Toque na sua profissão, marque o que faz e onde atende. Em 2 minutos seu anúncio fica pronto, de graça.</p>
+              <IconeProfissao slug="diarista" tamanho="lg" />
+              <h2 data-revela-texto className="mt-5 max-w-md text-3xl font-extrabold tracking-tight sm:text-5xl">Faz algum serviço?</h2>
+              <p data-revela className="mt-3 max-w-md text-white/70">Toque na sua profissão, marque o que faz e onde atende. Em 2 minutos seu anúncio fica pronto, de graça.</p>
             </div>
+            <Link
+              href="/ofereco"
+              data-magnetico="0.5"
+              className="toque group inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-limao px-7 py-4 font-bold text-grafite transition-colors hover:bg-white"
+            >
+              Divulgar meu trabalho
+              <ArrowUpRight aria-hidden="true" className="h-5 w-5 transition-transform duration-500 ease-mola group-hover:rotate-45" />
+            </Link>
           </div>
-          <Link href="/ofereco" className="toque inline-flex shrink-0 items-center justify-center rounded-2xl bg-grafite px-5 py-3 font-bold text-white">
-            Divulgar meu trabalho
-          </Link>
         </section>
       </main>
 
       <Rodape />
       <BarraInferior logado={logado} />
+      <MovimentoPagina />
     </>
   );
 }

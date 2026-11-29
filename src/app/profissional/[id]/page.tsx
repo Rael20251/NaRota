@@ -38,7 +38,7 @@ export default async function PerfilPage({ params }: Props) {
   after(() => registrarVisitaPerfil(p.id));
   const primeiro = p.nome.split(" ")[0];
 
-  const tom = visual(p.categoria).tom;
+  const { tom, Icone: IconeCapa } = visual(p.categoria);
   const fatos = [
     media ? { v: `★ ${media.toFixed(1).replace(".", ",")}`, r: `${p.avaliacoes.length} ${p.avaliacoes.length === 1 ? "avaliação" : "avaliações"}` } : { v: "Novo", r: "no NaRota" },
     p.comparecimento ? { v: `${p.comparecimento.foi} de ${p.comparecimento.total}`, r: "compareceu" } : null,
@@ -66,8 +66,11 @@ export default async function PerfilPage({ params }: Props) {
       <div className="mt-4 grid items-start gap-6 lg:grid-cols-[1fr_340px]">
         <div className="min-w-0">
           <section className="overflow-hidden rounded-[28px] bg-white shadow-leve">
-            <div className="h-28 sm:h-36" style={{ background: `linear-gradient(135deg, ${tom}, #F6F8F1 65%, #E3F0F7)` }} />
-            <div className="-mt-12 px-5 pb-5 sm:px-6">
+            <div className="relative h-28 overflow-hidden sm:h-44" style={{ background: `linear-gradient(135deg, ${tom}, #F6F8F1 65%, #E3F0F7)` }}>
+              <div className="aurora opacity-50" aria-hidden="true"><i /><i /><i /></div>
+              <div data-paralaxe="-0.3" aria-hidden="true" className="absolute -right-4 top-2 text-grafite/[.12]"><IconeCapa className="h-36 w-36 -rotate-12 sm:h-48 sm:w-48" strokeWidth={1.2} /></div>
+            </div>
+            <div className="relative z-10 -mt-12 px-5 pb-5 sm:px-6">
               <div className="flex items-end justify-between gap-3">
                 <span className="rounded-[32px] border-4 border-white bg-white">
                   <Avatar nome={p.nome} grande />
@@ -75,7 +78,7 @@ export default async function PerfilPage({ params }: Props) {
                 <Favoritar perfilId={p.id} />
               </div>
               <div className="mt-3 flex flex-wrap items-center gap-2">
-                <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{p.nome}</h1>
+                <h1 data-revela-texto className="text-2xl font-extrabold tracking-tight sm:text-4xl">{p.nome}</h1>
                 {emDestaque(p) && <Etiqueta>Destaque</Etiqueta>}
               </div>
               <p className="text-grafite/70">{p.titulo}</p>
