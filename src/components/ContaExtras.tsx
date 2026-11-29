@@ -1,5 +1,6 @@
 "use client";
 
+import type { ItemAgendaTela } from "./Agenda";
 import Link from "next/link";
 import { useState } from "react";
 import type { Oportunidade } from "@/lib/dados";
@@ -17,6 +18,8 @@ export type Extras = {
   indicados: number;
   linkConvite: string | null;
   avisosLigados: boolean;
+  /** Compromissos da agenda (null = demonstração, sem banco). */
+  agenda?: ItemAgendaTela[] | null;
 };
 
 const dataBr = (iso: string) => new Date(iso).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });

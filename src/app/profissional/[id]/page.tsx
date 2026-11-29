@@ -12,6 +12,7 @@ import { ChevronLeft, MapPin } from "lucide-react";
 import {
   dataCurta,
   dias,
+  textoTurnos,
   emDestaque,
   faixaPreco,
   mediaNotas,
@@ -134,6 +135,9 @@ export default async function PerfilPage({ params }: Props) {
                   </span>
                 ))}
               </div>
+              {!!p.turnos?.length && (
+                <p className="mt-2 text-sm font-semibold text-verde">{textoTurnos(p.turnos)}</p>
+              )}
             </div>
           </section>
 

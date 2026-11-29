@@ -3,6 +3,8 @@ import { avisar, avisarUsuario, avisosAtivos, type Aviso } from "./avisos";
 import { nomeCategoria, nomeRegiao } from "./catalogo";
 import { ehSegunda, hojeBrasilia, semanaDoAno, somarDias } from "./dias";
 import { db } from "./repo";
+import { agendaDoDia } from "./agenda";
+import { textoLembreteAgenda } from "./agendaTexto";
 
 /**
  * Lembretes automáticos, rodados uma vez por dia pelo cron da Vercel (/api/cron/diario),
@@ -280,11 +282,29 @@ async function resumoSemanal(semana: string) {
 }
 
 /** Roda todos os lembretes do dia. Cada um é independente: se um falhar, os outros seguem. */
+/** Véspera dos compromissos que o profissional anotou na própria agenda: um aviso por pessoa com tudo do dia. */
+async function lembrarAgenda(amanha: string) {
+  const porPessoa = new Map<string, Awaited<ReturnType<typeof agendaDoDia>>>();
+  for (const i of await agendaDoDia(amanha)) porPessoa.set(i.usuario_id, [...(porPessoa.get(i.usuario_id) ?? []), i]);
+  let n = 0;
+  for (const [usuario, itens] of porPessoa) {
+    const ok = await avisarUsuario(usuario, {
+      chave: `agenda:${usuario}:${amanha}`,
+      assunto: itens.length === 1 ? "você tem um serviço amanhã" : `você tem ${itens.length} serviços amanhã`,
+      texto: textoLembreteAgenda(itens),
+      caminho: "/conta",
+    });
+    if (ok) n++;
+  }
+  return n;
+}
+
 export async function rodarLembretes(agora = new Date()) {
   if (!db() || !avisosAtivos()) return { motivo: "avisos desligados (falta e-mail ou WhatsApp)" };
   const hoje = hojeBrasilia(agora);
   const tarefas: [string, () => Promise<number>][] = [
     ["vespera", () => vespera(somarDias(hoje, 1))],
+    ["agenda", () => lembrarAgenda(somarDias(hoje, 1))],
     ["compareceu", () => compareceu(somarDias(hoje, -1))],
     ["avaliar", avaliarDeNovo],
     ["destaque", destaqueAcabando],

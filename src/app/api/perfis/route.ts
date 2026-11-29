@@ -6,7 +6,7 @@ import { caiuNaIsca, chaveIp, dentroDoLimite } from "@/lib/antispam";
 import { authAtiva } from "@/lib/auth";
 import { avisarEquipe } from "@/lib/avisar";
 import { salvarConta } from "@/lib/contas";
-import { categorias, dias, nomeCategoria, regioes } from "@/lib/dados";
+import { categorias, dias, nomeCategoria, regioes, turnos } from "@/lib/dados";
 import { normalizarTelefone, publicarPerfil } from "@/lib/repo";
 import { telefoneConfirmado, whatsappAtivo } from "@/lib/whatsapp";
 
@@ -23,6 +23,7 @@ const Esquema = z.object({
   servicos: z.array(z.string().trim().min(1).max(40)).max(10),
   regioes: z.array(z.enum(regioes.map((r) => r.slug) as [string, ...string[]])).min(1).max(15),
   dias: z.array(z.enum(dias.map((d) => d.slug) as [string, ...string[]])).max(7),
+  turnos: z.array(z.enum(turnos.map((t) => t.slug) as [string, ...string[]])).max(3).optional(),
   precoMin: preco,
   precoMax: preco,
   unidadePreco: z.string().max(30),
