@@ -311,4 +311,32 @@ begin
   end;
 end $$;
 
+-- Segurança (20261203): anon não tem permissão em nenhuma tabela nem função do schema public
+do $$
+declare n integer;
+begin
+  select count(*) into n from information_schema.role_table_grants
+   where table_schema = 'public' and grantee in ('anon', 'authenticated');
+  if n > 0 then raise exception 'anon/authenticated ainda têm % permissões em tabelas', n; end if;
+  select count(*) into n from pg_proc p join pg_namespace s on s.oid = p.pronamespace
+   where s.nspname = 'public' and (has_function_privilege('anon', p.oid, 'execute') or has_function_privilege('authenticated', p.oid, 'execute'));
+  if n > 0 then raise exception 'anon/authenticated ainda executam % funções', n; end if;
+end $$;
+set role anon;
+do $$ begin
+  begin
+    truncate table perfis;
+    raise exception 'anon conseguiu apagar a tabela perfis';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+reset role;
+-- Bloqueio do /admin: 3 senhas erradas com limite 3 bloqueiam; outra chave segue livre.
+select permitir_tentativa('admin:teste', 1000, 15) from generate_series(1, 3);
+do $$ begin
+  if not admin_bloqueado('admin:teste', 3, 15) then raise exception 'admin_bloqueado não bloqueou'; end if;
+  if admin_bloqueado('admin:outro', 3, 15) then raise exception 'admin_bloqueado bloqueou chave errada'; end if;
+end $$;
+delete from tentativas where chave = 'admin:teste';
+
 \echo 'Banco OK: todas as verificações passaram.'

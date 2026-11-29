@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { sessaoAtual } from "@/lib/auth";
 import { authAtiva } from "@/lib/auth";
-import { codigoDoMotorista, contaDaSessao, statusMotorista } from "@/lib/contas";
+import { codigoDoMotorista, contaDaSessao, contaDoMotorista, statusMotorista } from "@/lib/contas";
 import { PedidoMotorista } from "@/components/PedidoMotorista";
 import { Pagina } from "@/components/Pagina";
 import { Cartao, estiloBotao, estiloBotaoEscuro, estiloCampo } from "@/components/ui";
@@ -30,7 +30,13 @@ export default async function Motorista({ searchParams }: { searchParams: Promis
   const status = codigo ? await statusMotorista(codigo) : null;
   const aprovado = status === "ativo";
   const svg = codigo && aprovado ? await qrSvg(linkMotorista(codigo)) : null;
-  const doBanco = codigo && aprovado ? await metricasMotorista(codigo) : null;
+  // O código fica impresso no carro, então qualquer um pode digitá-lo. Os números só aparecem para o dono:
+  // se o código é de uma conta, é preciso estar logado nela. (Códigos antigos, pedidos sem conta, seguem abertos.)
+  const dono = codigo && aprovado ? await contaDoMotorista(codigo) : null;
+  const sessaoDono = dono ? await sessaoAtual() : null;
+  const contaLogada = sessaoDono ? await contaDaSessao(sessaoDono) : null;
+  const podeVerNumeros = !dono || contaLogada?.id === dono;
+  const doBanco = codigo && aprovado && podeVerNumeros ? await metricasMotorista(codigo) : null;
   const demo = doBanco === null;
   const semanas = demo
     ? semanasDemo
@@ -86,6 +92,15 @@ export default async function Motorista({ searchParams }: { searchParams: Promis
               <a href={`/motorista/qr?codigo=${codigo}&formato=svg`} download className="rounded-full bg-nevoa px-3 py-2 hover:bg-linha">Baixar SVG</a>
             </div>
           </Cartao>
+          {!podeVerNumeros ? (
+            <Cartao>
+              <h2 className="font-bold">Os números deste código são do motorista dono dele</h2>
+              <p className="mt-1 text-sm text-grafite/70">
+                Para ver quantas pessoas vieram pelo QR, entre com a conta que pediu este código.
+              </p>
+              <Link href={`/entrar?proximo=${encodeURIComponent(`/motorista?codigo=${codigo}`)}`} className={`${estiloBotao} mt-4`}>Entrar</Link>
+            </Cartao>
+          ) : (
           <div className="space-y-4">
             <div className="grid grid-cols-3 gap-3">
               {([
@@ -128,6 +143,7 @@ export default async function Motorista({ searchParams }: { searchParams: Promis
               </p>
             </Cartao>
           </div>
+          )}
         </div>
       )}
     </Pagina>

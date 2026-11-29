@@ -5,11 +5,13 @@ import { PainelMetricas } from "@/components/PainelMetricas";
 import { dadosPainel, painelDemonstracao } from "@/lib/painel";
 import { calcularMetas, dadosDemonstracao } from "@/lib/metas";
 import { dadosMetasPiloto, filaModeracao, resumoAdmin } from "@/lib/repo";
+import { garantirAdmin } from "@/lib/adminServidor";
 
 export const metadata = { title: "Administração · NaRota", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
 export default async function AdminPage() {
+  await garantirAdmin();
   const [fila, numeros, dadosMetas, painel] = await Promise.all([
     filaModeracao(),
     resumoAdmin(),

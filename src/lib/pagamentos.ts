@@ -43,6 +43,7 @@ type PagamentoMP = {
   id: number;
   status: string;
   transaction_amount: number;
+  currency_id?: string;
   external_reference: string | null;
   point_of_interaction?: { transaction_data?: { qr_code?: string; qr_code_base64?: string } };
   date_of_expiration?: string | null;
@@ -166,6 +167,7 @@ export async function sincronizarPagamento(provedorId: string) {
     .maybeSingle();
   // O pagamento tem de ser exatamente o que criamos, com o valor certo.
   if (!d || d.provedor_id !== String(pg.id) || Math.round(pg.transaction_amount * 100) !== d.valor_centavos) return null;
+  if (pg.currency_id && pg.currency_id !== "BRL") return null;
   if (pg.status === "approved") {
     await s.rpc("ativar_destaque", { p_id: d.id });
   } else if (["cancelled", "rejected", "expired"].includes(pg.status)) {

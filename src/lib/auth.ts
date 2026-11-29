@@ -59,5 +59,7 @@ export async function provedoresAtivos(): Promise<{ email: boolean; google: bool
 
 /** Só aceita voltar para um caminho do próprio site (evita redirecionar para fora). */
 export function caminhoSeguro(p: string | null | undefined, padrao = "/conta") {
-  return p && p.startsWith("/") && !p.startsWith("//") && !p.startsWith("/\\") ? p : padrao;
+  // Só caminhos do próprio site. Barra invertida, espaços e caracteres de controle ficam de fora,
+  // porque o navegador apaga tab/quebra de linha ("/\t/site.com" viraria "//site.com", outro site).
+  return p && /^\/(?![\/\\])[\x21-\x7e]*$/.test(p) && !p.includes("\\") ? p : padrao;
 }
