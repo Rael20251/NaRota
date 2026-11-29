@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { KeyRound, MailCheck } from "lucide-react";
 import { enviar } from "@/lib/enviar";
 import { Cartao, estiloBotao, estiloBotaoClaro, estiloCampo } from "./ui";
 
@@ -67,19 +68,22 @@ export function Entrar({ ativo, google, email: comEmail, proximo, erro: erroInic
     <Cartao className="mx-auto max-w-md">
       {etapa === "email" && (
         <>
+          <span className="mb-4 grid h-14 w-14 place-items-center rounded-[20px] bg-limao-claro">
+            <KeyRound aria-hidden="true" className="h-7 w-7 text-verde" />
+          </span>
           <h2 className="text-xl font-extrabold">Entre ou crie sua conta</h2>
           <p className="mt-1 text-sm text-grafite/60">É grátis e sem senha. A conta serve para anunciar, publicar vagas e ser motorista parceiro.</p>
           {google && (
-            <a href={`/auth/google?proximo=${encodeURIComponent(proximo)}`} className={`${estiloBotaoClaro} mt-5 w-full ring-1 ring-black/10`}>
+            <a href={`/auth/google?proximo=${encodeURIComponent(proximo)}`} className={`${estiloBotaoClaro} mt-5 w-full bg-white ring-1 ring-linha hover:bg-nevoa`}>
               <LogoGoogle />
               Continuar com Google
             </a>
           )}
           {google && comEmail && (
             <p className="my-4 flex items-center gap-3 text-xs font-semibold text-grafite/40">
-              <span className="h-px flex-1 bg-black/10" />
+              <span className="h-px flex-1 bg-linha" />
               ou
-              <span className="h-px flex-1 bg-black/10" />
+              <span className="h-px flex-1 bg-linha" />
             </p>
           )}
           {comEmail && (
@@ -117,6 +121,9 @@ export function Entrar({ ativo, google, email: comEmail, proximo, erro: erroInic
             if (codigo.length >= 6) conferir();
           }}
         >
+          <span className="mb-4 grid h-14 w-14 animate-entra place-items-center rounded-[20px] bg-limao-claro">
+            <MailCheck aria-hidden="true" className="h-7 w-7 text-verde" />
+          </span>
           <h2 className="text-xl font-extrabold">Digite o código</h2>
           <p className="mt-1 text-sm text-grafite/60">
             Mandamos um código para <b>{email.trim()}</b>. Se não chegar em 1 minuto, olhe o spam. Tocar no link do e-mail também funciona.

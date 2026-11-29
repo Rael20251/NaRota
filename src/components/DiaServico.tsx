@@ -23,13 +23,13 @@ export function DiaServico({ id, token, inicial }: { id: string; token?: string 
   }
   if (estado === "ok")
     return (
-      <p className="rounded-xl bg-black/5 p-3 text-sm">
+      <p className="rounded-xl bg-nevoa p-3 text-sm">
         Dia do serviço: <b>{dia.split("-").reverse().join("/")}</b>. Na véspera, a gente lembra os dois.{" "}
         <button type="button" onClick={() => setEstado("aberto")} className="underline">Mudar</button>
       </p>
     );
   return (
-    <form onSubmit={salvar} className="rounded-xl bg-black/5 p-3 text-left text-sm">
+    <form onSubmit={salvar} className="rounded-xl bg-nevoa p-3 text-left text-sm">
       <label htmlFor={`dia-${id}`} className="font-semibold">Qual o dia do serviço? (opcional)</label>
       <p className="text-grafite/60">Na véspera, a gente lembra os dois e confirma a presença.</p>
       <div className="mt-2 flex gap-2">

@@ -9,6 +9,8 @@ import { EscolherRegioes } from "./EscolherRegioes";
 import { enviar } from "@/lib/enviar";
 import type { PerfilSugerido } from "@/lib/estruturar";
 import { ConfirmarTelefone } from "./ConfirmarTelefone";
+import { Sucesso } from "./Sucesso";
+import { IconeProfissao } from "./Profissao";
 import { CampoIsca, Cartao, estiloBotao, estiloBotaoClaro, estiloCampo } from "./ui";
 
 type Etapa = "tipo" | "servico" | "onde" | "contato" | "pronto";
@@ -179,7 +181,9 @@ export function CadastroProfissional({
             const atual = passos.findIndex((x) => x.id === etapa);
             return (
               <li key={p.id}>
-                <span className={`mb-1 block h-1.5 rounded-full ${i <= atual ? "bg-limao" : "bg-black/10"}`} />
+                <span className="mb-1 block h-1.5 overflow-hidden rounded-full bg-linha">
+                  <span className={`block h-full rounded-full bg-limao transition-[width] duration-500 ease-mola ${i <= atual ? "w-full" : "w-0"}`} />
+                </span>
                 <span className={i <= atual ? "text-grafite" : "text-grafite/40"}>{p.nome}</span>
               </li>
             );
@@ -202,7 +206,7 @@ export function CadastroProfissional({
                   setTipo(v);
                   setEtapa("servico");
                 }}
-                className="rounded-2xl p-4 text-left ring-1 ring-black/10 transition hover:bg-limao/20 hover:ring-grafite"
+                className="rounded-2xl p-4 text-left ring-1 ring-linha transition hover:bg-limao/20 hover:ring-grafite"
               >
                 <span className="block text-lg font-bold">{t}</span>
                 <span className="text-sm text-grafite/60">{d}</span>
@@ -234,10 +238,11 @@ export function CadastroProfissional({
                 type="button"
                 aria-pressed={perfil.categoria === c.slug}
                 onClick={() => atualizar({ categoria: c.slug, servicos: perfil.categoria === c.slug ? perfil.servicos : [] })}
-                className={`rounded-xl px-4 py-3 text-left text-sm font-bold ring-1 transition ${
-                  perfil.categoria === c.slug ? "bg-grafite text-limao ring-grafite" : "bg-white ring-black/10 hover:ring-grafite"
+                className={`toque flex items-center gap-3 rounded-2xl p-2 pr-4 text-left text-sm font-bold ring-1 transition-colors ${
+                  perfil.categoria === c.slug ? "bg-grafite text-white ring-grafite" : "bg-white ring-linha hover:bg-nevoa"
                 }`}
               >
+                <IconeProfissao slug={c.slug} tamanho="sm" />
                 {c.nome}
               </button>
             ))}
@@ -403,7 +408,7 @@ export function CadastroProfissional({
             />
             <span className="mt-1 block text-xs font-normal text-grafite/50">Se deixar em branco, usamos o texto de exemplo acima.</span>
           </label>
-          <div className="mt-4 rounded-2xl bg-nevoa p-4 text-sm ring-1 ring-black/5">
+          <div className="mt-4 rounded-2xl bg-nevoa p-4 text-sm ring-1 ring-linha">
             <p className="text-xs font-bold uppercase tracking-wide text-grafite/50">Como vai aparecer</p>
             <p className="mt-1 font-bold">{nome.trim() || "Seu nome"}</p>
             <p className="text-grafite/70">{tituloPadrao(perfil.categoria, perfil.servicos)}</p>
@@ -431,7 +436,7 @@ export function CadastroProfissional({
             )}
           </div>
           {entrarAntes && (
-            <p className="mt-3 rounded-xl bg-limao/30 p-3 text-sm">
+            <p className="mt-3 rounded-xl bg-limao-claro p-3 text-sm">
               Falta só entrar, sem senha: com o Google ou com um código no seu e-mail. Tudo o que você marcou fica guardado, e depois é só tocar em
               Publicar.
             </p>
@@ -447,14 +452,14 @@ export function CadastroProfissional({
 
       {etapa === "pronto" && (
         <Cartao className="text-center">
-          <p className="text-5xl" aria-hidden="true">🎉</p>
+          <Sucesso />
           <h2 className="mt-2 text-2xl font-extrabold">{editar ? "Alterações enviadas" : "Perfil enviado"}, {nome.split(" ")[0]}!</h2>
           <p className="mx-auto mt-2 max-w-md text-grafite/70">
             {salvoDeVerdade
               ? "Recebemos seu perfil. Ele entra na busca depois de uma revisão rápida da equipe, e avisamos você pelo WhatsApp."
               : "Na versão de demonstração ele não é salvo. Na versão real, o perfil entra na busca depois de uma revisão rápida."}
           </p>
-          <div className="mx-auto mt-6 max-w-md rounded-2xl bg-nevoa p-4 text-left ring-1 ring-black/5">
+          <div className="mx-auto mt-6 max-w-md rounded-2xl bg-nevoa p-4 text-left ring-1 ring-linha">
             <p className="font-bold">{nome}</p>
             <p className="text-sm text-grafite/70">{perfil.titulo}</p>
             <p className="mt-1 text-sm">{perfil.regioes.map(nomeRegiao).join(", ")}</p>
@@ -475,8 +480,8 @@ function Chip({ ativo, onClick, children }: { ativo: boolean; onClick: () => voi
       type="button"
       onClick={onClick}
       aria-pressed={ativo}
-      className={`rounded-full px-3 py-1.5 text-sm font-bold ring-1 transition ${
-        ativo ? "bg-grafite text-limao ring-grafite" : "bg-white text-grafite ring-black/10 hover:ring-grafite"
+      className={`toque rounded-full px-3.5 py-2 text-sm font-semibold ring-1 transition-colors ${
+        ativo ? "bg-grafite text-white ring-grafite" : "bg-white text-grafite ring-linha hover:ring-grafite/40"
       }`}
     >
       {children}

@@ -48,7 +48,8 @@ export default async function Home() {
       <section className="bg-gradient-to-b from-limao-claro via-white to-white">
         <div className="mx-auto max-w-5xl px-4 pb-6 pt-8 sm:pb-10 sm:pt-14">
           <h1 className="max-w-xl text-[2.1rem] font-extrabold leading-[1.08] tracking-tight sm:text-5xl">
-            Quem faz, <span className="bg-[linear-gradient(transparent_62%,#C6F432_62%)]">perto de você</span>
+            <span className="inline-block animate-entra">Quem faz,</span>{" "}
+            <span className="inline-block animate-entra bg-[linear-gradient(transparent_62%,#C6F432_62%)] [animation-delay:90ms]">perto de você</span>
           </h1>
           <p className="mt-3 max-w-lg text-grafite/60 sm:text-lg">
             Profissionais do DF e do Entorno. Compare e chame no WhatsApp, sem taxa.
@@ -80,7 +81,7 @@ export default async function Home() {
       <main className="mx-auto max-w-5xl px-4 pb-16">
         <section aria-labelledby="t-profissoes">
           <h2 id="t-profissoes" className="text-xl font-bold">O que você precisa?</h2>
-          <div className="mt-4 grid auto-rows-[84px] grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="cascata mt-4 grid auto-rows-[84px] grid-cols-2 gap-3 sm:grid-cols-4">
             {grade.map(({ slug, forma }, i) => {
               const { Icone, tom } = visual(slug);
               const n = porCategoria[slug] ?? 0;
@@ -89,8 +90,8 @@ export default async function Home() {
                 <Link
                   key={slug}
                   href={`/buscar?categoria=${slug}`}
-                  className={`toque flex flex-col justify-between rounded-[26px] p-4 shadow-leve transition-shadow hover:shadow-flutua ${forma}`}
-                  style={{ background: tom }}
+                  className={`toque flex flex-col justify-between rounded-[26px] p-4 shadow-leve transition-[box-shadow,transform] hover:-translate-y-0.5 hover:shadow-flutua ${forma}`}
+                  style={{ background: tom, "--i": i } as React.CSSProperties}
                 >
                   <Icone aria-hidden="true" className={`${grande ? "h-9 w-9" : "h-6 w-6"} text-grafite/80`} strokeWidth={1.8} />
                   <span>
@@ -102,8 +103,8 @@ export default async function Home() {
             })}
             <Link
               href="/buscar"
-              className="toque col-span-2 flex items-center justify-between rounded-[26px] p-4 shadow-leve transition-shadow hover:shadow-flutua sm:col-span-2"
-              style={{ background: visualTodas.tom }}
+              className="toque col-span-2 flex items-center justify-between rounded-[26px] p-4 shadow-leve transition-[box-shadow,transform] hover:-translate-y-0.5 hover:shadow-flutua sm:col-span-2"
+              style={{ background: visualTodas.tom, "--i": grade.length } as React.CSSProperties}
             >
               <span className="flex items-center gap-3">
                 <visualTodas.Icone aria-hidden="true" className="h-6 w-6 text-grafite/80" strokeWidth={1.8} />
@@ -120,7 +121,7 @@ export default async function Home() {
               <h2 id="t-avaliados" className="text-xl font-bold">Bem avaliados</h2>
               <Link href="/buscar" className="text-sm font-semibold text-verde">Ver todos</Link>
             </div>
-            <div className="mt-4 grid gap-3 md:grid-cols-2">
+            <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
               {bemAvaliados.map((p) => (
                 <CartaoPerfil key={p.id} p={p} />
               ))}

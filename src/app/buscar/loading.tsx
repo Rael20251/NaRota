@@ -8,7 +8,7 @@ export default function Carregando() {
           <div key={w} className="esqueleto h-9 rounded-full" style={{ width: `${w * 4}px` }} />
         ))}
       </div>
-      <div className="mt-6 grid gap-3 md:grid-cols-2">
+      <div className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-2">
         {[0, 1, 2, 3].map((i) => (
           <div key={i} className="flex gap-4 rounded-3xl bg-white p-4 shadow-leve">
             <div className="esqueleto h-16 w-16 rounded-2xl" />

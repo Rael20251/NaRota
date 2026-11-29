@@ -48,6 +48,7 @@ export default async function PerfilPage({ params }: Props) {
   const botao = (compacto: boolean) => (
     <BotaoWhatsApp
       compacto={compacto}
+      rotulo={compacto ? "Chamar" : undefined}
       lembrete={whatsappAtivo()}
       perfilId={p.id}
       numero={p.whatsapp}
@@ -216,7 +217,7 @@ export default async function PerfilPage({ params }: Props) {
             <p className="text-[11px] text-grafite/50">{p.unidadePreco}</p>
             <p className="truncate font-titulo text-sm font-bold">{faixaPreco(p).replace(/ por .*$/, "")}</p>
           </div>
-          <div className="ml-auto w-[60%] max-w-xs">{botao(true)}</div>
+          <div className="ml-auto shrink-0">{botao(true)}</div>
         </div>
       </div>
       <div aria-hidden="true" className="h-24 lg:hidden" />

@@ -42,7 +42,7 @@ export function FiltrosBusca({
   const semAcento = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
   return (
-    <div className="grid gap-3">
+    <div className="grid min-w-0 grid-cols-1 gap-3">
       <form
         role="search"
         onSubmit={(e) => {
@@ -60,6 +60,11 @@ export function FiltrosBusca({
           placeholder="Chuveiro, passar roupa, montagem…"
           className="min-w-0 flex-1 bg-transparent py-2.5 text-base outline-none placeholder:text-grafite/40"
         />
+        {busca && (
+          <button type="button" aria-label="Apagar o que foi escrito" onClick={() => setBusca("")} className="toque grid h-8 w-8 shrink-0 animate-esmaece place-items-center rounded-full bg-nevoa text-grafite/60">
+            <X aria-hidden="true" className="h-4 w-4" />
+          </button>
+        )}
         <button className="toque rounded-2xl bg-grafite px-4 py-2.5 font-bold text-white">Buscar</button>
       </form>
 

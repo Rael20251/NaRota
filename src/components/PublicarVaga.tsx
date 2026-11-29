@@ -184,7 +184,7 @@ export function PublicarVaga({
                   aria-pressed={f.tipo === t.slug}
                   onClick={() => setF({ ...f, tipo: t.slug })}
                   className={`rounded-xl px-3 py-2 text-left ring-1 transition ${
-                    f.tipo === t.slug ? "bg-grafite text-white ring-grafite" : "bg-white ring-black/10 hover:ring-grafite"
+                    f.tipo === t.slug ? "bg-grafite text-white ring-grafite" : "bg-white ring-linha hover:ring-grafite"
                   }`}
                 >
                   <span className="block text-sm font-bold">{t.nome}</span>
@@ -193,7 +193,7 @@ export function PublicarVaga({
               ))}
             </div>
           </fieldset>
-          <fieldset className="grid gap-3 rounded-2xl bg-nevoa p-4 ring-1 ring-black/5 sm:col-span-2 sm:grid-cols-2">
+          <fieldset className="grid gap-3 rounded-2xl bg-nevoa p-4 ring-1 ring-linha sm:col-span-2 sm:grid-cols-2">
             <legend className="sr-only">Data e horário</legend>
             <label className="text-sm font-semibold">
               {f.tipo === "temporaria" || f.tipo === "fixa" ? "Começa em" : "Data"}

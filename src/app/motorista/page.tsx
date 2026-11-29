@@ -51,7 +51,7 @@ export default async function Motorista({ searchParams }: { searchParams: Promis
               <h2 className="text-xl font-extrabold">Já sou parceiro</h2>
               <p className="mt-1 text-sm text-grafite/60">Use o código que você recebeu quando seu pedido foi aprovado.</p>
               {codigo && (
-                <p role="alert" className="mt-3 rounded-xl bg-limao/30 p-3 text-sm font-semibold">
+                <p role="alert" className="mt-3 rounded-xl bg-limao-claro p-3 text-sm font-semibold">
                   {status === "pendente"
                     ? `O código ${codigo} ainda está em análise. Avisamos pelo WhatsApp quando for aprovado.`
                     : status === "recusado"
@@ -78,12 +78,12 @@ export default async function Motorista({ searchParams }: { searchParams: Promis
           <Cartao className="text-center">
             <p className="text-sm font-semibold text-grafite/60">Código</p>
             <p className="text-2xl font-extrabold tracking-wider">{codigo}</p>
-            <div className="mx-auto mt-4 w-56 rounded-xl bg-white p-2 ring-1 ring-black/10" dangerouslySetInnerHTML={{ __html: svg! }} />
+            <div className="mx-auto mt-4 w-56 rounded-xl bg-white p-2 ring-1 ring-linha" dangerouslySetInnerHTML={{ __html: svg! }} />
             <p className="mt-3 break-all text-xs text-grafite/50">{linkMotorista(codigo)}</p>
             <Link href={`/motorista/adesivo?codigo=${codigo}`} className={`${estiloBotaoEscuro} mt-4 w-full`}>Imprimir adesivo</Link>
             <div className="mt-2 grid grid-cols-2 gap-2 text-sm font-semibold">
-              <a href={`/motorista/qr?codigo=${codigo}&formato=png`} download className="rounded-full bg-black/5 px-3 py-2 hover:bg-black/10">Baixar PNG</a>
-              <a href={`/motorista/qr?codigo=${codigo}&formato=svg`} download className="rounded-full bg-black/5 px-3 py-2 hover:bg-black/10">Baixar SVG</a>
+              <a href={`/motorista/qr?codigo=${codigo}&formato=png`} download className="rounded-full bg-nevoa px-3 py-2 hover:bg-linha">Baixar PNG</a>
+              <a href={`/motorista/qr?codigo=${codigo}&formato=svg`} download className="rounded-full bg-nevoa px-3 py-2 hover:bg-linha">Baixar SVG</a>
             </div>
           </Cartao>
           <div className="space-y-4">
@@ -105,7 +105,7 @@ export default async function Motorista({ searchParams }: { searchParams: Promis
                 {semanas.map((s) => (
                   <li key={s.semana} className="grid grid-cols-[120px_1fr_40px] items-center gap-3 text-sm">
                     <span className="text-grafite/60">{s.semana}</span>
-                    <span className="h-3 rounded-full bg-black/5">
+                    <span className="h-3 rounded-full bg-nevoa">
                       <span className="block h-3 rounded-full bg-limao" style={{ width: `${(s.acessos / maior) * 100}%` }} />
                     </span>
                     <b className="text-right">{s.acessos}</b>

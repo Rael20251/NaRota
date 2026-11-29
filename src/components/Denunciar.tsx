@@ -45,7 +45,7 @@ export function Denunciar({ alvo, alvoTipo, alvoId }: { alvo: string; alvoTipo: 
       <fieldset className="mt-4 grid gap-2">
         <legend className="sr-only">Motivo</legend>
         {motivos.map((m) => (
-          <label key={m} className="flex items-center gap-3 rounded-xl p-3 ring-1 ring-black/10 has-[:checked]:bg-limao/30 has-[:checked]:ring-grafite">
+          <label key={m} className="flex items-center gap-3 rounded-xl p-3 ring-1 ring-linha has-[:checked]:bg-limao-claro has-[:checked]:ring-grafite">
             <input type="radio" name="motivo" value={m} checked={motivo === m} onChange={() => setMotivo(m)} className="accent-grafite" />
             {m}
           </label>

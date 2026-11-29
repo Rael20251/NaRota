@@ -34,7 +34,7 @@ export function EscolherRegioes({ valor, mudar, maximo = 15 }: { valor: string[]
           Adicionar outra cidade
         </button>
       ) : (
-        <div className="mt-2 rounded-xl ring-1 ring-black/10">
+        <div className="mt-2 rounded-xl ring-1 ring-linha">
           <input
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
@@ -61,7 +61,7 @@ export function EscolherRegioes({ valor, mudar, maximo = 15 }: { valor: string[]
                           aria-pressed={ativo}
                           onClick={() => alternar(r.slug)}
                           className={`rounded-full px-3 py-1 text-sm font-semibold ring-1 ${
-                            ativo ? "bg-grafite text-limao ring-grafite" : "bg-white ring-black/10 hover:ring-grafite"
+                            ativo ? "bg-grafite text-limao ring-grafite" : "bg-white ring-linha hover:ring-grafite"
                           }`}
                         >
                           {r.nome}

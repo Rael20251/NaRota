@@ -63,7 +63,7 @@ export function BotaoWhatsApp({
         onClick={chamar}
         disabled={enviando}
         className={`toque inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-zap font-bold text-white shadow-leve transition hover:brightness-95 disabled:opacity-60 ${
-          compacto ? "px-4 py-3 text-base" : "px-5 py-3.5 text-lg"
+          compacto ? "whitespace-nowrap px-4 py-3 text-[15px]" : "px-5 py-3.5 text-lg"
         }`}
       >
         <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current" aria-hidden="true">

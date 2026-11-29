@@ -42,7 +42,7 @@ export function PedirOrcamento({ categoriaInicial = "", regiaoInicial = "" }: { 
             <p className="mt-2 text-sm text-grafite/60">Eles vão te chamar no WhatsApp. Compare e escolha com calma.</p>
             <ul className="mt-4 space-y-2 text-left">
               {escolhidos.map((p) => (
-                <li key={p.perfilId} className="flex items-center justify-between gap-3 rounded-xl bg-black/5 px-4 py-3">
+                <li key={p.perfilId} className="flex items-center justify-between gap-3 rounded-xl bg-nevoa px-4 py-3">
                   <span className="font-semibold">{p.nome}</span>
                   <Link href={`/profissional/${p.perfilId}`} className="text-sm underline">Ver perfil</Link>
                 </li>

@@ -13,7 +13,7 @@ export default function Privacidade() {
   return (
     <Pagina titulo="Política de Privacidade" sub="Como o NaRota trata seus dados, conforme a LGPD. Rascunho para o piloto.">
       <Texto>
-        <p className="!mt-0 rounded-xl bg-limao/30 p-3 text-sm font-semibold">Versão de rascunho · novembro de 2026</p>
+        <p className="!mt-0 rounded-xl bg-limao-claro p-3 text-sm font-semibold">Versão de rascunho · novembro de 2026</p>
         <h2>Dados que coletamos</h2>
         <ul>
           <li>Conta: e-mail (ou o nome e o e-mail que o Google informa, se você entrar com Google), nome público, telefone (WhatsApp) e cidade.</li>

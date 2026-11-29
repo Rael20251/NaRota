@@ -17,6 +17,11 @@ h1, h2, h3 { @apply font-titulo; text-wrap: balance; }
   }
 }
 
+/* Listas entram em cascata curta (no máximo ~8 itens com atraso), só ao carregar. */
+.cascata > * { @apply animate-entra; animation-delay: calc(min(var(--i, 0), 8) * 45ms); }
+/* Mensagens de erro dão uma tremidinha ao aparecer. */
+[role="alert"] { @apply animate-treme; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }

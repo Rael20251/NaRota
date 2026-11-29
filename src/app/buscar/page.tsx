@@ -43,15 +43,17 @@ export default async function Buscar({ searchParams }: { searchParams: Promise<B
       </div>
 
       {resultado.length ? (
-        <div className="mt-3 grid gap-3 md:grid-cols-2">
-          {resultado.map((p) => (
-            <CartaoPerfil key={p.id} p={p} />
+        <div className="cascata mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
+          {resultado.map((p, i) => (
+            <div key={p.id} className="min-w-0" style={{ "--i": i } as React.CSSProperties}>
+              <CartaoPerfil p={p} />
+            </div>
           ))}
         </div>
       ) : (
         <div className="mt-3 grid justify-items-center gap-3 rounded-[28px] bg-nevoa px-5 py-8 text-center">
-          <span className="grid h-16 w-16 place-items-center rounded-3xl bg-[#EDE4FA]">
-            <BellRing aria-hidden="true" className="h-8 w-8 text-[#5B3F8C]" />
+          <span className="grid h-16 w-16 place-items-center rounded-3xl bg-[#FFE1D9]">
+            <BellRing aria-hidden="true" className="h-8 w-8 text-[#9A3B22]" />
           </span>
           <p className="font-titulo text-lg font-bold">
             {f.categoria ? `Ainda não tem ${nomeCategoria(f.categoria).split(/ e | \(/)[0].toLowerCase()}` : "Ainda não tem ninguém"}

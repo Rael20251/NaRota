@@ -55,7 +55,7 @@ export function CartaoPerfil({ p }: { p: Perfil }) {
   return (
     <Link
       href={`/profissional/${p.id}`}
-      className="toque group flex gap-4 rounded-3xl bg-white p-4 shadow-leve transition-shadow hover:shadow-flutua active:scale-[.98]"
+      className="toque group flex w-full min-w-0 gap-4 rounded-3xl bg-white p-4 shadow-leve transition-[box-shadow,transform] hover:-translate-y-0.5 hover:shadow-flutua active:scale-[.98]"
     >
       <Avatar nome={p.nome} foto={p.fotos?.[0]} />
       <div className="min-w-0 flex-1">
@@ -89,7 +89,7 @@ export function CartaoOportunidade({ o }: { o: Oportunidade }) {
   return (
     <Link
       href={`/oportunidade/${o.id}`}
-      className="toque flex items-start gap-4 rounded-3xl bg-white p-4 shadow-leve transition-shadow hover:shadow-flutua active:scale-[.98]"
+      className="toque flex items-start gap-4 rounded-3xl bg-white p-4 shadow-leve transition-[box-shadow,transform] hover:-translate-y-0.5 hover:shadow-flutua active:scale-[.98]"
     >
       <IconeProfissao slug={o.categoria} />
       <div className="min-w-0 flex-1">
@@ -115,7 +115,7 @@ export function CartaoOportunidade({ o }: { o: Oportunidade }) {
   );
 }
 
-const tonsAvatar = ["#E6F5BE", "#DCEBFA", "#FCE6D6", "#EDE4FA", "#DDF3EC", "#F4EADF", "#FBE3EA", "#E0F2F7"];
+const tonsAvatar = ["#E6F5BE", "#DCEBFA", "#FCE6D6", "#FFE1D9", "#DDF3EC", "#F4EADF", "#FBE3EA", "#E0F2F7"];
 
 /** Foto da pessoa (ou do trabalho) ou, sem foto, as iniciais num tom claro que é sempre o mesmo para o mesmo nome. */
 export function Avatar({ nome, grande, foto }: { nome: string; grande?: boolean; foto?: string }) {

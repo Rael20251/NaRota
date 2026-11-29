@@ -90,7 +90,7 @@ export function FotosAnuncio({ fotos, aoMudar }: { fotos: FotoDaConta[]; aoMudar
             type="button"
             disabled={enviando}
             onClick={() => entrada.current?.click()}
-            className="mt-3 rounded-full bg-white px-4 py-2 text-sm font-bold ring-1 ring-black/10 disabled:opacity-60"
+            className="mt-3 rounded-full bg-white px-4 py-2 text-sm font-bold ring-1 ring-linha disabled:opacity-60"
           >
             {enviando ? "Enviando…" : "+ Adicionar fotos"}
           </button>

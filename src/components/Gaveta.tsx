@@ -22,7 +22,7 @@ export function Gaveta({ aberta, fechar, titulo, children }: { aberta: boolean; 
   if (!aberta) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center">
-      <button type="button" aria-label="Fechar" onClick={fechar} className="absolute inset-0 bg-grafite/40 backdrop-blur-[2px]" />
+      <button type="button" aria-label="Fechar" onClick={fechar} className="absolute inset-0 animate-esmaece bg-grafite/40" />
       <div
         ref={painel}
         role="dialog"
