@@ -4,8 +4,9 @@ import { avisarAnuncioAprovado, avisarVagaNova } from "@/lib/lembretes";
 import { z } from "zod";
 import { falhaInterna, lerCorpo } from "@/lib/api";
 import { moderar } from "@/lib/repo";
+import { bloqueioAdmin } from "@/lib/adminServidor";
 
-// Protegida pela senha do /admin no middleware.
+// Protegida pela senha do /admin no middleware e conferida de novo aqui.
 const Esquema = z.object({
   tipo: z.enum(["perfil", "vaga", "avaliacao", "denuncia", "motorista", "foto"]),
   id: z.string().uuid(),
@@ -13,6 +14,8 @@ const Esquema = z.object({
 });
 
 export async function POST(req: NextRequest) {
+  const bloqueio = bloqueioAdmin(req);
+  if (bloqueio) return bloqueio;
   const c = await lerCorpo(req, Esquema);
   if (c.erro) return c.erro;
   try {

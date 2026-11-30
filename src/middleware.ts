@@ -1,5 +1,6 @@
 import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { situacaoAdmin } from "@/lib/adminAuth";
 
 /**
  * 1. Guarda a origem do acesso (código do motorista no QR, ex.: /?m=ABC123)
@@ -86,23 +87,20 @@ async function registrarAcesso(codigo: string) {
   }
 }
 
-function protegerAdmin(req: NextRequest) {
-  const senha = process.env.ADMIN_SENHA;
-  const comBanco = !!(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
-  if (!senha) {
-    // Na demonstração o painel fica aberto. Com banco de verdade, sem senha ninguém entra.
-    return comBanco ? new NextResponse("Defina ADMIN_SENHA para usar o painel.", { status: 503 }) : NextResponse.next();
-  }
-  const [tipo, credencial] = (req.headers.get("authorization") ?? "").split(" ");
-  if (tipo === "Basic" && credencial) {
-    let texto = "";
-    try {
-      texto = atob(credencial);
-    } catch {
-      // Cabeçalho inválido: trata como senha errada.
+async function protegerAdmin(req: NextRequest) {
+  const authorization = req.headers.get("authorization");
+  const situacao = situacaoAdmin(authorization);
+  if (situacao === "sem_senha_configurada") return new NextResponse("Defina ADMIN_SENHA para usar o painel.", { status: 503 });
+  if (situacao === "liberado" && !authorization) return NextResponse.next(); // demonstração sem senha
+  if (authorization) {
+    // Quem errou a senha 10 vezes em 15 minutos fica bloqueado nesse período, mesmo que acerte depois.
+    // Assim não dá para ficar chutando senhas: depois do limite, nenhuma resposta diz se a senha estava certa.
+    const chave = await chaveAdmin(req);
+    if (await rpcAdmin("admin_bloqueado", { p_chave: chave, p_maximo: 10, p_janela_min: 15 })) {
+      return new NextResponse("Muitas tentativas erradas. Espere 15 minutos.", { status: 429, headers: { "Retry-After": "900" } });
     }
-    const senhaDigitada = texto.slice(texto.indexOf(":") + 1);
-    if (iguais(senhaDigitada, senha)) return NextResponse.next();
+    if (situacao === "liberado") return NextResponse.next();
+    await rpcAdmin("permitir_tentativa", { p_chave: chave, p_maximo: 1000, p_janela_min: 15 });
   }
   return new NextResponse("Senha necessária.", {
     status: 401,
@@ -110,12 +108,29 @@ function protegerAdmin(req: NextRequest) {
   });
 }
 
-/** Comparação em tempo constante, para não dar pistas da senha pelo tempo de resposta. */
-function iguais(a: string, b: string) {
-  if (a.length !== b.length) return false;
-  let diferenca = 0;
-  for (let i = 0; i < a.length; i++) diferenca |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return diferenca === 0;
+/** Chave das tentativas: o IP vira um resumo (hash) que não dá para desfazer; o IP nunca é salvo. */
+async function chaveAdmin(req: NextRequest) {
+  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || req.headers.get("x-real-ip") || "sem-ip";
+  const sal = process.env.SUPABASE_SERVICE_ROLE_KEY?.slice(-12) ?? "narota";
+  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${sal}:${ip}`));
+  return `admin:ip:${[...new Uint8Array(bytes)].slice(0, 12).map((b) => b.toString(16).padStart(2, "0")).join("")}`;
+}
+
+/** Chama uma função do banco. Sem banco, ou se falhar, devolve false (não bloqueia). */
+async function rpcAdmin(funcao: string, corpo: Record<string, unknown>) {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const chave = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !chave) return false;
+  try {
+    const r = await fetch(`${url}/rest/v1/rpc/${funcao}`, {
+      method: "POST",
+      headers: { apikey: chave, ...(chave.startsWith("eyJ") ? { Authorization: `Bearer ${chave}` } : {}), "Content-Type": "application/json" },
+      body: JSON.stringify(corpo),
+    });
+    return r.ok && (await r.json()) === true;
+  } catch {
+    return false;
+  }
 }
 
 export const config = { matcher: ["/((?!_next/|icon.svg|.*\\..*).*)"] };

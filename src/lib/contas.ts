@@ -247,6 +247,18 @@ export async function codigoDoMotorista(usuarioId: string) {
 }
 
 
+/**
+ * Conta dona de um código de motorista (null quando o código foi pedido sem conta).
+ * Usado para mostrar os números do QR só para o próprio motorista.
+ */
+export async function contaDoMotorista(codigo: string): Promise<string | null> {
+  const s = db();
+  if (!s) return null;
+  const { data, error } = await s.from("motoristas").select("usuario_id").eq("codigo", codigo).maybeSingle();
+  falhou("contaDoMotorista", error);
+  return (data?.usuario_id as string | null) ?? null;
+}
+
 /** Situação de um código de motorista. Sem banco (demonstração), todo código vale. */
 export async function statusMotorista(codigo: string): Promise<MotoristaDaConta["status"] | null> {
   const s = db();

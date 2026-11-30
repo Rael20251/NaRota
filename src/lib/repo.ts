@@ -181,7 +181,8 @@ export async function listarPerfis(f: FiltroPerfis): Promise<Perfil[]> {
   if (f.regiao) q = q.contains("regioes", [f.regiao]);
   if (f.dia) q = q.contains("dias", [f.dia]);
   if (f.q?.trim()) {
-    const termo = f.q.trim().replace(/[%,()]/g, " ");
+    // Tira o que tem significado no filtro do banco (vírgula, parênteses, aspas, curingas), para o texto não virar comando.
+    const termo = f.q.trim().slice(0, 80).replace(/[%,()"'\\*:.]/g, " ");
     // Também acha pela profissão ("chuveiro" traz eletricistas).
     const cats = categoriasDoTexto(termo);
     const porCategoria = cats.length ? `,categoria.in.(${cats.join(",")})` : "";

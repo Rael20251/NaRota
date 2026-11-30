@@ -19,10 +19,14 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Nenhuma senha ou chave no repositório
+        run: node scripts/checar-segredos.mjs
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: Nenhuma chave do servidor no site que vai para o navegador
+        run: node scripts/checar-segredos.mjs .next/static
 
   banco:
     name: Banco (migração e regras)
