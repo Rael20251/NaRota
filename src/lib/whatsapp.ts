@@ -175,9 +175,24 @@ export async function enviarPerguntasFechou(limite = 200) {
     const envios: { lado: "dono" | "clicou"; telefone: string; token: string }[] = [];
     if (!p.avisado_dono_em && perguntavel(estadoDono) && dono?.ativo && dono.telefone) envios.push({ lado: "dono", telefone: dono.telefone, token: p.token_dono });
     if (!p.avisado_clicou_em && perguntavel(estadoClicou) && p.telefone_clicou) envios.push({ lado: "clicou", telefone: p.telefone_clicou, token: p.token_clicou });
+
+    // Lado sem para quem mandar (sem número, dono inativo ou já respondeu) sai da fila.
+    // Sem isso, contatos sem telefone ficavam para sempre no começo da fila e os novos nunca eram avisados.
+    const agora = new Date().toISOString();
+    const encerrar: Record<string, string> = {};
+    if (!p.avisado_dono_em && !envios.some((e) => e.lado === "dono")) encerrar.avisado_dono_em = agora;
+    if (!p.avisado_clicou_em && !envios.some((e) => e.lado === "clicou")) encerrar.avisado_clicou_em = agora;
+    if (Object.keys(encerrar).length) await s.from("pedidos_contato").update(encerrar).eq("id", p.id);
+
+    let adiado = false;
     for (const e of envios) {
       const n = porNumero.get(e.telefone) ?? 0;
-      if (n >= 3) continue;
+      if (n >= 3) {
+        // Passou de 3 para o mesmo número: tenta amanhã, no fim da fila, para não travar os outros.
+        if (!adiado) await s.from("pedidos_contato").update({ perguntar_em: new Date(Date.now() + 86400000).toISOString() }).eq("id", p.id);
+        adiado = true;
+        continue;
+      }
       porNumero.set(e.telefone, n + 1);
       try {
         await enviarModelo(

@@ -23,7 +23,10 @@ const listaGrupos = regioesPorGrupo.map((g) => ({
 type Busca = { categoria?: string; regiao?: string; dia?: string; q?: string };
 
 export default async function Buscar({ searchParams }: { searchParams: Promise<Busca> }) {
-  const f = await searchParams;
+  // ?q=a&q=b chega como lista; fica só o primeiro valor, para a busca não quebrar.
+  const bruto = (await searchParams) as Record<string, string | string[] | undefined>;
+  const um = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+  const f: Busca = { categoria: um(bruto.categoria), regiao: um(bruto.regiao), dia: um(bruto.dia), q: um(bruto.q) };
   const resultado = await listarPerfis(f);
   // Conta a busca para o painel do admin, depois de responder (não atrasa a página).
   const cat = categorias.some((c) => c.slug === f.categoria) ? f.categoria : undefined;

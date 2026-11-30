@@ -35,3 +35,22 @@ export function situacaoAdmin(authorization: string | null, env: Record<string, 
   const digitada = senhaDoCabecalho(authorization);
   return digitada !== null && iguais(digitada, senha) ? "liberado" : "senha_errada";
 }
+
+/**
+ * Bloqueia POST/DELETE do admin vindo de outro site. O navegador guarda a senha do /admin e poderia
+ * mandá-la junto com um formulário escondido numa página maliciosa (CSRF). Só aceita pedidos do próprio
+ * site (Sec-Fetch-Site same-origin ou Origin igual ao endereço do site) e em JSON, como faz o painel.
+ */
+export function pedidoAdminDeFora(o: { metodo: string; host: string | null; origem: string | null; secFetchSite: string | null; tipo: string | null }) {
+  if (o.metodo === "GET" || o.metodo === "HEAD" || o.metodo === "OPTIONS") return false;
+  if (!(o.tipo ?? "").toLowerCase().startsWith("application/json")) return true;
+  if (o.secFetchSite && o.secFetchSite !== "same-origin") return true;
+  if (o.origem) {
+    try {
+      return new URL(o.origem).host !== o.host;
+    } catch {
+      return true;
+    }
+  }
+  return false;
+}

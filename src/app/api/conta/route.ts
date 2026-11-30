@@ -5,6 +5,8 @@ import { regioes } from "@/lib/dados";
 import { apagarConta, salvarConta } from "@/lib/contas";
 import { clienteAuth, sessaoAtual } from "@/lib/auth";
 import { normalizarTelefone } from "@/lib/repo";
+import { MSG_CONFIRMAR_TELEFONE } from "@/lib/telefone";
+import { telefoneConfirmado, whatsappAtivo } from "@/lib/whatsapp";
 
 const Esquema = z.object({
   nome: z.string().trim().min(2).max(60),
@@ -22,6 +24,11 @@ export async function POST(req: NextRequest) {
   if (a.erro) return a.erro;
   const telefone = c.dados.telefone.trim() ? normalizarTelefone(c.dados.telefone) : null;
   if (c.dados.telefone.trim() && !telefone) return NextResponse.json({ erro: "Confira o número do WhatsApp com DDD." }, { status: 400 });
+  // Número novo precisa do código do WhatsApp, como na hora de publicar. Sem isso, um anúncio aprovado
+  // e com selo "Telefone confirmado" poderia passar a mostrar o número de outra pessoa.
+  if (telefone && telefone !== a.conta.telefone && whatsappAtivo() && !(await telefoneConfirmado(telefone))) {
+    return NextResponse.json({ erro: MSG_CONFIRMAR_TELEFONE, precisaCodigo: true }, { status: 403 });
+  }
   try {
     await salvarConta(a.conta.id, { ...c.dados, telefone });
     return NextResponse.json({ ok: true });
