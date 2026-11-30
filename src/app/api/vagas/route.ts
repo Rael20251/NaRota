@@ -73,7 +73,7 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ erro: "Muitas vagas hoje. Tente de novo amanhã." }, { status: 429 });
       }
       await salvarConta(usuarioId, {
-        telefone: a.conta.telefone ?? telefone,
+        telefone, // o número que acabou de ser conferido acima
         contratanteNome: a.conta.contratanteNome ?? resto.quem,
         aceitouTermos: true,
       });

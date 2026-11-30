@@ -6,7 +6,8 @@ import { useState } from "react";
 import type { AnuncioDaConta, Conta, MotoristaDaConta, VagaDaConta } from "@/lib/contas";
 import { nomeCategoria } from "@/lib/catalogo";
 import { enviar } from "@/lib/enviar";
-import { formatarTelefone } from "@/lib/telefone";
+import { formatarTelefone, MSG_CONFIRMAR_TELEFONE } from "@/lib/telefone";
+import { ConfirmarTelefone } from "./ConfirmarTelefone";
 import { Avisos, IndicarColega, MeuDesempenho, PedidosParaVoce, VagasParaVoce, type Extras } from "./ContaExtras";
 import { Agenda } from "./Agenda";
 import { FotosAnuncio } from "./FotosAnuncio";
@@ -280,6 +281,11 @@ function MeusDados({ conta, aoSalvar }: { conta: Conta; aoSalvar: () => void }) 
           {estado === "salvo" && <span className="text-sm font-semibold text-grafite/60">Salvo ✓</span>}
         </div>
         {erro && <p role="alert" className="text-sm font-semibold text-red-700 sm:col-span-2">{erro}</p>}
+        {erro === MSG_CONFIRMAR_TELEFONE && (
+          <div className="sm:col-span-2">
+            <ConfirmarTelefone telefone={f.telefone} confirmado={false} onConfirmado={(ok) => ok && salvar(f)} />
+          </div>
+        )}
       </form>
     </Cartao>
   );

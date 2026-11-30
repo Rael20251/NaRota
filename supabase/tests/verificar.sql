@@ -257,9 +257,9 @@ begin
   update perfil_fotos set status = 'aprovada' where perfil_id = p;
   assert (select cardinality(fotos) from vw_perfis where id = p) = 1, 'foto aprovada não apareceu';
 
-  -- Comparecimento: conta só quem o contratante respondeu
-  insert into pedidos_contato (perfil_id, data_servico, compareceu) values (p, current_date - 1, true) returning id into ped;
-  insert into pedidos_contato (perfil_id, data_servico, compareceu) values (p, current_date - 2, false);
+  -- Comparecimento: conta só quem o contratante respondeu (e, desde 20261204, com o profissional tendo confirmado "fechou")
+  insert into pedidos_contato (perfil_id, data_servico, compareceu, estado_profissional) values (p, current_date - 1, true, 'fechou') returning id into ped;
+  insert into pedidos_contato (perfil_id, data_servico, compareceu, estado_profissional) values (p, current_date - 2, false, 'fechou');
   insert into pedidos_contato (perfil_id, data_servico) values (p, current_date + 1);
   assert (select compareceu_vezes from vw_perfis where id = p) = 1, 'comparecimento errado';
   assert (select comparecimento_total from vw_perfis where id = p) = 2, 'total de comparecimento errado';
@@ -338,5 +338,40 @@ do $$ begin
   if admin_bloqueado('admin:outro', 3, 15) then raise exception 'admin_bloqueado bloqueou chave errada'; end if;
 end $$;
 delete from tentativas where chave = 'admin:teste';
+
+-- Auditoria (20261204): selo cai se o telefone muda para número não confirmado; números públicos só com os dois lados
+do $$
+declare u uuid; pf uuid; n integer; v record;
+begin
+  insert into usuarios (nome_publico, email, telefone) values ('Selo Teste', 'selo@exemplo.com', '5561911110001') returning id into u;
+  perform confirmar_telefone('5561911110001');
+  insert into perfis (usuario_id, categoria_id, titulo, descricao, status) values (u, 1, 'Selo', 'Anúncio do teste do selo', 'publicado') returning id into pf;
+  select nivel_verificacao into n from perfis where id = pf;
+  if n <> 1 then raise exception 'selo não foi dado ao número confirmado (nivel %)', n; end if;
+  update usuarios set telefone = '5561911110002' where id = u;
+  select nivel_verificacao into n from perfis where id = pf;
+  if n <> 0 then raise exception 'selo continuou depois de trocar para número não confirmado (nivel %)', n; end if;
+  update usuarios set telefone = '5561911110001' where id = u;
+  select nivel_verificacao into n from perfis where id = pf;
+  if n <> 1 then raise exception 'selo não voltou com o número confirmado (nivel %)', n; end if;
+
+  -- Só quem clicou disse "fechou" e "não compareceu": não conta nos números públicos.
+  insert into pedidos_contato (perfil_id, estado_contratante, estado_profissional, data_servico, compareceu)
+    values (pf, 'fechou', 'aberto', current_date, false);
+  select * into v from vw_perfis where id = pf;
+  if v.contratado_por_vizinhos <> 0 or v.comparecimento_total <> 0 then
+    raise exception 'contato de um lado só contou (% contratados, % comparecimentos)', v.contratado_por_vizinhos, v.comparecimento_total;
+  end if;
+  -- Os dois lados confirmaram: conta.
+  insert into pedidos_contato (perfil_id, estado_contratante, estado_profissional, data_servico, compareceu)
+    values (pf, 'fechou', 'fechou', current_date, true);
+  select * into v from vw_perfis where id = pf;
+  if v.contratado_por_vizinhos <> 1 or v.compareceu_vezes <> 1 or v.comparecimento_total <> 1 then
+    raise exception 'contato confirmado pelos dois lados não contou';
+  end if;
+  delete from pedidos_contato where perfil_id = pf;
+  delete from perfis where id = pf;
+  delete from usuarios where id = u;
+end $$;
 
 \echo 'Banco OK: todas as verificações passaram.'

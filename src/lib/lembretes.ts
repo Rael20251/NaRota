@@ -42,6 +42,15 @@ async function enviarParaLado(p: LinhaPedidoAviso, lado: "dono" | "clicou", avis
   return p.telefone_clicou ? avisar({ telefone: p.telefone_clicou }, aviso) : false;
 }
 
+/** Quem recebe o aviso de um lado do contato (para limitar quantos avisos a mesma pessoa recebe por dia). */
+export function destinoDoLado(p: LinhaPedidoAviso, lado: "dono" | "clicou") {
+  if (lado === "dono") return p.perfis?.usuario_id ?? p.oportunidades?.contratante_id ?? null;
+  return p.usuario_id ?? p.telefone_clicou ?? null;
+}
+
+/** No máximo esta quantidade de lembretes de véspera para a mesma pessoa por rodada. */
+export const MAX_VESPERA_POR_PESSOA = 2;
+
 /** Avisa uma das partes de um contato. `montar` recebe o token do link daquela parte. */
 export async function avisarLadoDoPedido(pedidoId: string, papel: "profissional" | "contratante", montar: (token: string) => Aviso) {
   const s = db();
@@ -110,12 +119,23 @@ async function vespera(amanha: string) {
     .or("estado_contratante.eq.fechou,estado_profissional.eq.fechou")
     .limit(300);
   let n = 0;
+  // Sem limite por pessoa, vários contatos (até anônimos) com a mesma data faziam o mesmo dono receber dezenas de lembretes.
+  const porPessoa = new Map<string, number>();
+  const cabe = (p: LinhaPedidoAviso, lado: "dono" | "clicou") => {
+    const destino = destinoDoLado(p, lado);
+    if (!destino) return true;
+    const k = porPessoa.get(destino) ?? 0;
+    if (k >= MAX_VESPERA_POR_PESSOA) return false;
+    porPessoa.set(destino, k + 1);
+    return true;
+  };
   for (const p of (data ?? []) as unknown as LinhaPedidoAviso[]) {
     const prof = ladoDoPapel(p, "profissional");
     const cont = ladoDoPapel(p, "contratante");
     const tProf = prof === "dono" ? p.token_dono : p.token_clicou;
     const tCont = cont === "dono" ? p.token_dono : p.token_clicou;
     if (
+      cabe(p, prof) &&
       await enviarParaLado(p, prof, {
         chave: `vespera:${p.id}:prof`,
         assunto: "seu serviço é amanhã",
@@ -125,6 +145,7 @@ async function vespera(amanha: string) {
     )
       n++;
     if (
+      cabe(p, cont) &&
       await enviarParaLado(p, cont, {
         chave: `vespera:${p.id}:cont`,
         assunto: "seu serviço é amanhã",

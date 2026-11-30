@@ -1,6 +1,6 @@
 import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
-import { situacaoAdmin } from "@/lib/adminAuth";
+import { pedidoAdminDeFora, situacaoAdmin } from "@/lib/adminAuth";
 
 /**
  * 1. Guarda a origem do acesso (código do motorista no QR, ex.: /?m=ABC123)
@@ -88,6 +88,14 @@ async function registrarAcesso(codigo: string) {
 }
 
 async function protegerAdmin(req: NextRequest) {
+  const deFora = pedidoAdminDeFora({
+    metodo: req.method,
+    host: req.headers.get("host"),
+    origem: req.headers.get("origin"),
+    secFetchSite: req.headers.get("sec-fetch-site"),
+    tipo: req.headers.get("content-type"),
+  });
+  if (deFora) return new NextResponse("Pedido recusado: use o painel do próprio site.", { status: 403 });
   const authorization = req.headers.get("authorization");
   const situacao = situacaoAdmin(authorization);
   if (situacao === "sem_senha_configurada") return new NextResponse("Defina ADMIN_SENHA para usar o painel.", { status: 503 });
