@@ -18,7 +18,11 @@ export function useContagem(valor: number) {
   const [v, setV] = useState(valor);
   const feito = useRef(false);
   useEffect(() => {
-    if (feito.current || valor === 0 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Depois da primeira animação (ou sem animação), o número só acompanha o valor novo.
+    if (feito.current || valor === 0 || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setV(valor);
+      return;
+    }
     feito.current = true;
     const inicio = performance.now();
     let id = 0;
