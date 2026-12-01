@@ -17,19 +17,34 @@ export function caiuNaIsca(corpo: unknown) {
 }
 
 export function chaveIp(req: NextRequest) {
-  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || req.headers.get("x-real-ip") || "sem-ip";
   const sal = process.env.SUPABASE_SERVICE_ROLE_KEY?.slice(-12) ?? "narota";
-  return `ip:${createHash("sha256").update(`${sal}:${ip}`).digest("hex").slice(0, 24)}`;
+  return `ip:${createHash("sha256").update(`${sal}:${ipDoPedido(req.headers)}`).digest("hex").slice(0, 24)}`;
 }
 
-/** true se ainda pode; false se passou do limite. Sem banco (demonstração) ou se a checagem falhar, deixa passar. */
+/**
+ * IP de quem fez o pedido. Na Vercel, x-real-ip é posto pela própria Vercel (o visitante não consegue trocar);
+ * o primeiro item de x-forwarded-for fica só de reserva.
+ */
+export function ipDoPedido(h: Pick<Headers, "get">) {
+  return h.get("x-real-ip")?.trim() || (h.get("x-forwarded-for") ?? "").split(",")[0].trim() || "sem-ip";
+}
+
+/**
+ * true se ainda pode; false se passou do limite. Sem banco (demonstração) deixa passar.
+ * Se a checagem falhar, bloqueia: um banco fora do ar não pode virar porta aberta para chutar códigos e senhas.
+ */
 export async function dentroDoLimite(chave: string, maximo: number, janelaMin: number) {
   const s = db();
   if (!s) return true;
-  const { data, error } = await s.rpc("permitir_tentativa", { p_chave: chave, p_maximo: maximo, p_janela_min: janelaMin });
-  if (error) {
-    console.error("[antispam]", error.message);
-    return true;
+  try {
+    const { data, error } = await s.rpc("permitir_tentativa", { p_chave: chave, p_maximo: maximo, p_janela_min: janelaMin });
+    if (error) {
+      console.error("[antispam]", error.message);
+      return false;
+    }
+    return data !== false;
+  } catch (e) {
+    console.error("[antispam]", e);
+    return false;
   }
-  return data !== false;
 }

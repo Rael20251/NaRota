@@ -116,7 +116,10 @@ async function protegerAdmin(req: NextRequest) {
     // Quem errou a senha 10 vezes em 15 minutos fica bloqueado nesse período, mesmo que acerte depois.
     // Assim não dá para ficar chutando senhas: depois do limite, nenhuma resposta diz se a senha estava certa.
     const chave = await chaveAdmin(req);
-    if (await rpcAdmin("admin_bloqueado", { p_chave: chave, p_maximo: 10, p_janela_min: 15 })) {
+    // Se a checagem falhar (null), bloqueia também: sem contagem, daria para chutar senhas à vontade.
+    const bloqueado = await rpcAdmin("admin_bloqueado", { p_chave: chave, p_maximo: 10, p_janela_min: 15 });
+    if (bloqueado === null) return new NextResponse("Não deu para conferir as tentativas agora. Tente daqui a pouco.", { status: 503, headers: { "Retry-After": "60" } });
+    if (bloqueado) {
       return new NextResponse("Muitas tentativas erradas. Espere 15 minutos.", { status: 429, headers: { "Retry-After": "900" } });
     }
     if (situacao === "liberado") return NextResponse.next();
@@ -135,14 +138,15 @@ async function chaveAdmin(req: NextRequest) {
 
 /** Resumo (hash) do IP com um "sal" secreto; não dá para voltar ao IP. `uso` separa os resumos de cada finalidade. */
 async function resumoIp(req: NextRequest, uso: string) {
-  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || req.headers.get("x-real-ip") || "sem-ip";
+  // x-real-ip vem da Vercel (o visitante não troca); x-forwarded-for só de reserva. Mesma regra de ipDoPedido.
+  const ip = req.headers.get("x-real-ip")?.trim() || (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "sem-ip";
   const sal = process.env.SUPABASE_SERVICE_ROLE_KEY?.slice(-12) ?? "narota";
   const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(uso ? `${sal}:${uso}:${ip}` : `${sal}:${ip}`));
   return [...new Uint8Array(bytes)].slice(0, 12).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-/** Chama uma função do banco. Sem banco, ou se falhar, devolve false (não bloqueia). */
-async function rpcAdmin(funcao: string, corpo: Record<string, unknown>) {
+/** Chama uma função do banco. Sem banco (demonstração) devolve false; se a chamada falhar, devolve null. */
+async function rpcAdmin(funcao: string, corpo: Record<string, unknown>): Promise<boolean | null> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const chave = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !chave) return false;
@@ -152,9 +156,10 @@ async function rpcAdmin(funcao: string, corpo: Record<string, unknown>) {
       headers: { apikey: chave, ...(chave.startsWith("eyJ") ? { Authorization: `Bearer ${chave}` } : {}), "Content-Type": "application/json" },
       body: JSON.stringify(corpo),
     });
-    return r.ok && (await r.json()) === true;
+    if (!r.ok) return null;
+    return (await r.json()) === true;
   } catch {
-    return false;
+    return null;
   }
 }
 
