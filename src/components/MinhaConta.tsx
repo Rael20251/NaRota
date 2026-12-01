@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { AnuncioDaConta, Conta, MotoristaDaConta, VagaDaConta } from "@/lib/contas";
 import { nomeCategoria } from "@/lib/catalogo";
 import { enviar } from "@/lib/enviar";
@@ -552,6 +552,10 @@ function SeusDados() {
 /** Kit do profissional: cartão pronto (foto, QR do perfil e "Me chame pelo NaRota") para o status do WhatsApp. */
 function KitProfissional({ id }: { id: string }) {
   const [tema, setTema] = useState<"claro" | "escuro">("claro");
+  // Começa no tema do celular (modo escuro ligado = cartão escuro); a pessoa troca antes de baixar.
+  useEffect(() => {
+    if (window.matchMedia?.("(prefers-color-scheme: dark)").matches) setTema("escuro");
+  }, []);
   const base = `/profissional/${id}/cartao?tema=${tema}`;
   return (
     <div className="mt-5 rounded-2xl bg-nevoa p-4">
