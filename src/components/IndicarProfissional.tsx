@@ -23,9 +23,10 @@ function abrirWhatsapp(texto: string, telefone?: string) {
 /** "Indicar um profissional": o cliente indica quem ele confia, e a equipe (ou ele mesmo) convida. */
 export function IndicarProfissional({ categoriaInicial = "" }: { categoriaInicial?: string }) {
   const [f, setF] = useState({ nome: "", telefone: "", categoria: categoriaInicial, regiao: "", motivo: "", quemIndicou: "" });
+  const [publicar, setPublicar] = useState(true);
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState("");
-  const [pronto, setPronto] = useState<null | { repetida: boolean }>(null);
+  const [pronto, setPronto] = useState<null | { situacao: "nova" | "no_site" | "repetida"; perfilId: string | null }>(null);
   const isca = useRef<HTMLInputElement>(null);
   const muda = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
 
@@ -33,10 +34,10 @@ export function IndicarProfissional({ categoriaInicial = "" }: { categoriaInicia
     e.preventDefault();
     setEnviando(true);
     setErro("");
-    const r = await enviar<{ ok: boolean; repetida?: boolean }>("/api/indicar", { ...f, site: isca.current?.value });
+    const r = await enviar<{ ok: boolean; situacao: "nova" | "no_site" | "repetida"; perfilId: string | null }>("/api/indicar", { ...f, publicar, site: isca.current?.value });
     setEnviando(false);
     if (!r.ok) return setErro(r.erro);
-    setPronto({ repetida: !!r.dados.repetida });
+    setPronto({ situacao: r.dados.situacao, perfilId: r.dados.perfilId });
     window.scrollTo({ top: 0 });
   }
 
@@ -46,14 +47,19 @@ export function IndicarProfissional({ categoriaInicial = "" }: { categoriaInicia
         <p className="text-4xl" aria-hidden="true">🙌</p>
         <h2 className="mt-2 text-2xl font-extrabold">Obrigado pela indicação!</h2>
         <p className="mt-2 text-sm text-grafite/60">
-          {pronto.repetida
-            ? `${f.nome.split(" ")[0]} já tinha recebido uma indicação ou já está no NaRota.`
-            : `A equipe do NaRota vai chamar ${f.nome.split(" ")[0]} no WhatsApp e contar que foi você quem indicou.`}{" "}
-          Quer avisar agora? Um recado seu dá mais confiança.
+          {pronto.situacao === "repetida"
+            ? `Você já tinha indicado ${f.nome.split(" ")[0]}. Obrigado de novo!`
+            : pronto.situacao === "no_site"
+              ? `${f.nome.split(" ")[0]} já anuncia no NaRota, e a sua indicação já conta no perfil.`
+              : `A equipe do NaRota vai chamar ${f.nome.split(" ")[0]} no WhatsApp e contar que foi você quem indicou. Quer avisar agora? Um recado seu dá mais confiança.`}
         </p>
-        <button type="button" onClick={() => abrirWhatsapp(convite(f.nome, f.quemIndicou), f.telefone)} className={`${estiloBotao} mt-5 w-full`}>
-          Mandar o convite pelo WhatsApp
-        </button>
+        {pronto.situacao === "no_site" && pronto.perfilId ? (
+          <Link href={`/profissional/${pronto.perfilId}`} className={`${estiloBotao} mt-5 w-full`}>Ver o perfil</Link>
+        ) : (
+          <button type="button" onClick={() => abrirWhatsapp(convite(f.nome, f.quemIndicou), f.telefone)} className={`${estiloBotao} mt-5 w-full`}>
+            Mandar o convite pelo WhatsApp
+          </button>
+        )}
         <div className="mt-3 flex flex-wrap justify-center gap-2">
           <button
             type="button"
@@ -107,6 +113,10 @@ export function IndicarProfissional({ categoriaInicial = "" }: { categoriaInicia
           <input id="i-quem" required minLength={2} maxLength={60} autoComplete="given-name" value={f.quemIndicou} onChange={muda("quemIndicou")} className={`${estiloCampo} mt-1`} />
           <p className="mt-1 text-xs text-grafite/50">Contamos ao profissional quem indicou. Usamos o WhatsApp dele só para mandar o convite.</p>
         </div>
+        <label className="flex items-start gap-2 text-sm text-grafite/70">
+          <input type="checkbox" checked={publicar} onChange={(e) => setPublicar(e.target.checked)} className="mt-1" />
+          Pode mostrar no perfil do profissional o meu primeiro nome e o motivo da indicação.
+        </label>
         {erro && <p role="alert" className="font-semibold text-red-700">{erro}</p>}
         <button disabled={enviando} className={`${estiloBotao} w-full disabled:opacity-50`}>{enviando ? "Enviando…" : "Indicar profissional"}</button>
         <button

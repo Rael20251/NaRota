@@ -18,6 +18,7 @@ const Esquema = z.object({
   regiao: z.string().refine((r) => !r || regioes.some((x) => x.slug === r)).optional(),
   motivo: z.string().trim().max(300).optional(),
   quemIndicou: z.string().trim().min(2, "Escreva seu nome.").max(60),
+  publicar: z.boolean().optional(),
   site: z.string().optional(),
 });
 
@@ -36,14 +37,14 @@ export async function POST(req: NextRequest) {
     const conta = sessao ? await contaDaSessao(sessao).catch(() => null) : null;
     const motorista = (await cookies()).get(COOKIE_ORIGEM)?.value;
     const r = await criarIndicacao({ ...c.dados, telefone, usuarioId: conta?.id, motorista });
-    if (r === "ok") {
+    if (r.situacao === "nova") {
       await avisarEquipe(`indicação: ${nomeCategoria(c.dados.categoria).toLowerCase()}`, [
         `${c.dados.quemIndicou} indicou ${c.dados.nome} (${nomeCategoria(c.dados.categoria)}${c.dados.regiao ? `, ${nomeRegiao(c.dados.regiao)}` : ""}).`,
         c.dados.motivo ? `"${c.dados.motivo}"` : "",
         "Convide pelo WhatsApp: a lista está no /admin, em Profissionais indicados.",
       ]);
     }
-    return NextResponse.json({ ok: true, repetida: r === "repetida" }, { status: 201 });
+    return NextResponse.json({ ok: true, situacao: r.situacao, perfilId: r.perfilId ?? null }, { status: 201 });
   } catch (e) {
     return falhaInterna("indicar", e);
   }

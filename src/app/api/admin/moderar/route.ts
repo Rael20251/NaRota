@@ -1,6 +1,7 @@
 import { after, NextResponse, type NextRequest } from "next/server";
 import { notificarAlertas } from "@/lib/alertas";
 import { avisarAnuncioAprovado, avisarVagaNova } from "@/lib/lembretes";
+import { vincularIndicacoes } from "@/lib/indicarProfissional";
 import { z } from "zod";
 import { falhaInterna, lerCorpo } from "@/lib/api";
 import { ErroCodigo, moderar } from "@/lib/repo";
@@ -26,6 +27,8 @@ export async function POST(req: NextRequest) {
     if (aprovar && (tipo === "perfil" || tipo === "vaga")) after(() => notificarAlertas(tipo, id));
     // E avisa o dono do anúncio, ou os profissionais da região quando é vaga.
     if (aprovar && tipo === "perfil") after(() => avisarAnuncioAprovado(id));
+    // E as indicações que esse profissional recebeu passam a aparecer no perfil.
+    if (aprovar && tipo === "perfil") after(() => vincularIndicacoes(id).catch((e) => console.error("[vincular indicações]", e)));
     if (aprovar && tipo === "vaga") after(() => avisarVagaNova(id));
     return NextResponse.json({ ok: true });
   } catch (e) {

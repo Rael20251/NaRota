@@ -23,6 +23,7 @@ import {
 import { pixAtivo } from "@/lib/pagamentos";
 import { whatsappAtivo } from "@/lib/whatsapp";
 import { obterPerfil, registrarVisitaPerfil } from "@/lib/repo";
+import { indicacoesDoPerfil } from "@/lib/indicarProfissional";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -35,6 +36,8 @@ export default async function PerfilPage({ params }: Props) {
   const p = await obterPerfil((await params).id);
   if (!p) notFound();
   const media = mediaNotas(p);
+  // Se a consulta falhar (ex.: migração ainda não aplicada), o perfil abre sem as indicações.
+  const indicacoes = await indicacoesDoPerfil(p.id).catch(() => ({ total: 0, recados: [] }));
   // Conta a visita para o "Meu desempenho" do profissional, depois de responder.
   after(() => registrarVisitaPerfil(p.id));
   const primeiro = p.nome.split(" ")[0];
@@ -42,6 +45,7 @@ export default async function PerfilPage({ params }: Props) {
   const { tom, Icone: IconeCapa } = visual(p.categoria);
   const fatos = [
     media ? { v: `★ ${media.toFixed(1).replace(".", ",")}`, r: `${p.avaliacoes.length} ${p.avaliacoes.length === 1 ? "avaliação" : "avaliações"}` } : { v: "Novo", r: "no NaRota" },
+    indicacoes.total > 0 ? { v: String(indicacoes.total), r: indicacoes.total === 1 ? "cliente indicou" : "clientes indicaram" } : null,
     p.comparecimento ? { v: `${p.comparecimento.foi} de ${p.comparecimento.total}`, r: "compareceu" } : null,
     p.contratadoPorVizinhos > 0 ? { v: String(p.contratadoPorVizinhos), r: p.contratadoPorVizinhos === 1 ? "vizinho contratou" : "vizinhos contrataram" } : null,
     (p.respondeRapido ?? 0) > 0 ? { v: "Rápido", r: `para responder, segundo ${p.respondeRapido}` } : null,
@@ -98,6 +102,17 @@ export default async function PerfilPage({ params }: Props) {
                   </div>
                 ))}
               </dl>
+
+              {indicacoes.recados.length > 0 && (
+                <ul className="mt-4 space-y-2">
+                  {indicacoes.recados.map((r, i) => (
+                    <li key={i} className="rounded-2xl bg-limao-claro p-3 text-sm">
+                      <span className="font-semibold">“{r.motivo}”</span>
+                      <span className="block text-xs text-grafite/60">{r.quem}, que indicou {primeiro}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
 
               {p.pausado && (
                 <p className="mt-4 rounded-2xl bg-amber-50 p-3 text-sm font-semibold">
