@@ -6,7 +6,7 @@ import * as pedidosDemo from "./pedidos";
 import { db } from "./repo";
 
 /** Resumo de um profissional para "Meus profissionais". */
-export type PerfilResumo = { id: string; nome: string; titulo: string; categoria: string; whatsapp: string; pausado: boolean; foto: string | null };
+export type PerfilResumo = { id: string; nome: string; titulo: string; categoria: string; pausado: boolean; foto: string | null };
 /** Um contato feito por quem está vendo (lado de quem clicou). */
 export type ContatoResumo = {
   id: string;
@@ -27,11 +27,11 @@ export async function resumirPerfis(ids: string[]): Promise<PerfilResumo[]> {
     return ids
       .map((id) => demo.perfilPorId(id))
       .filter((p): p is demo.Perfil => !!p)
-      .map((p) => ({ id: p.id, nome: p.nome, titulo: p.titulo, categoria: p.categoria, whatsapp: p.whatsapp, pausado: !!p.pausado, foto: null }));
+      .map((p) => ({ id: p.id, nome: p.nome, titulo: p.titulo, categoria: p.categoria, pausado: !!p.pausado, foto: null }));
   }
   const validos = ids.filter((x) => UUID.test(x));
   if (!validos.length) return [];
-  const { data, error } = await s.from("vw_perfis").select("id, nome, titulo, categoria, whatsapp, pausado, fotos").eq("status", "publicado").in("id", validos);
+  const { data, error } = await s.from("vw_perfis").select("id, nome, titulo, categoria, pausado, fotos").eq("status", "publicado").in("id", validos);
   if (error) throw new Error(`resumirPerfis: ${error.message}`);
   const porId = new Map((data ?? []).map((p) => [p.id as string, p]));
   return validos
@@ -42,7 +42,6 @@ export async function resumirPerfis(ids: string[]): Promise<PerfilResumo[]> {
       nome: p!.nome as string,
       titulo: p!.titulo as string,
       categoria: p!.categoria as string,
-      whatsapp: p!.whatsapp as string,
       pausado: !!p!.pausado,
       foto: (p!.fotos as string[] | null)?.[0] ? urlFoto((p!.fotos as string[])[0]) : null,
     }));

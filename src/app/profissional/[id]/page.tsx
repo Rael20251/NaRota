@@ -8,7 +8,7 @@ import { Favoritar } from "@/components/Favoritar";
 import { Pagina } from "@/components/Pagina";
 import { Avatar, Cartao, Estrelas, Etiqueta, Selo } from "@/components/ui";
 import { visual } from "@/components/Profissao";
-import { ChevronLeft, MapPin } from "lucide-react";
+import { BadgeCheck, ChevronLeft, MapPin } from "lucide-react";
 import {
   dataCurta,
   dias,
@@ -23,6 +23,8 @@ import {
 import { pixAtivo } from "@/lib/pagamentos";
 import { whatsappAtivo } from "@/lib/whatsapp";
 import { obterPerfil, registrarVisitaPerfil } from "@/lib/repo";
+import { identificacaoDoPerfil } from "@/lib/identificacao";
+import { formatarCnpj } from "@/lib/documento";
 import { indicacoesDoPerfil } from "@/lib/indicarProfissional";
 
 type Props = { params: Promise<{ id: string }> };
@@ -37,7 +39,10 @@ export default async function PerfilPage({ params }: Props) {
   if (!p) notFound();
   const media = mediaNotas(p);
   // Se a consulta falhar (ex.: migração ainda não aplicada), o perfil abre sem as indicações.
-  const indicacoes = await indicacoesDoPerfil(p.id).catch(() => ({ total: 0, recados: [] }));
+  const [indicacoes, ident] = await Promise.all([
+    indicacoesDoPerfil(p.id).catch(() => ({ total: 0, recados: [] })),
+    identificacaoDoPerfil(p.id).catch(() => null),
+  ]);
   // Conta a visita para o "Meu desempenho" do profissional, depois de responder.
   after(() => registrarVisitaPerfil(p.id));
   const primeiro = p.nome.split(" ")[0];
@@ -56,7 +61,6 @@ export default async function PerfilPage({ params }: Props) {
       rotulo={compacto ? "Chamar" : undefined}
       lembrete={whatsappAtivo()}
       perfilId={p.id}
-      numero={p.whatsapp}
       titulo={`${p.nome} · ${nomeCategoria(p.categoria)}`}
       mensagem={`Olá, ${primeiro}! Vi seu perfil no NaRota e queria um orçamento.`}
     />
@@ -96,7 +100,21 @@ export default async function PerfilPage({ params }: Props) {
                 <MapPin aria-hidden="true" className="h-4 w-4 shrink-0" />
                 {p.regioes.map(nomeRegiao).join(" · ")}
               </p>
-              <div className="mt-2"><Selo nivel={p.verificacao} /></div>
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <Selo nivel={p.verificacao} />
+                {ident?.tipo === "mei" && (
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-limao-claro px-3 py-1 text-xs font-bold text-verde" title="CNPJ é dado público da Receita Federal">
+                    <BadgeCheck aria-hidden="true" className="h-3.5 w-3.5" />
+                    {ident.mei ? "MEI" : "CNPJ"}{ident.ativo ? " ativo" : ""} · {formatarCnpj(ident.cnpj)}
+                  </span>
+                )}
+                {ident?.tipo === "cpf" && (
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-nevoa px-3 py-1 text-xs font-bold text-grafite/70 ring-1 ring-linha" title="O número fica só com a equipe do NaRota">
+                    <BadgeCheck aria-hidden="true" className="h-3.5 w-3.5" />
+                    CPF informado à equipe
+                  </span>
+                )}
+              </div>
 
               <dl className="mt-5 grid grid-cols-3 divide-x divide-linha rounded-2xl ring-1 ring-linha">
                 {fatos.map((f) => (
@@ -223,6 +241,12 @@ export default async function PerfilPage({ params }: Props) {
           <AvisoSeguranca para="cliente" />
           <div className="px-1 text-sm text-grafite/60">
             <p><b className="text-grafite">O que o selo significa:</b> {niveisVerificacao[p.verificacao].texto}</p>
+            {ident?.tipo === "mei" && (
+              <p className="mt-3">
+                <b className="text-grafite">MEI:</b> {primeiro} trabalha com CNPJ próprio.
+                {ident.ativo && ident.conferidoEm ? ` Conferimos na Receita Federal em ${new Date(ident.conferidoEm).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })} que ele estava ativo.` : " Você pode consultar o CNPJ no site da Receita Federal."}
+              </p>
+            )}
             <p className="mt-3">
               <Link href={`/denunciar?perfil=${p.id}`} className="underline underline-offset-4">Denunciar este perfil</Link>
             </p>

@@ -6,7 +6,7 @@ import { enviar } from "@/lib/enviar";
 import { formatarTelefone } from "@/lib/telefone";
 import { Cartao, estiloBotao, estiloBotaoClaro, estiloCampo } from "./ui";
 
-const MOTIVOS = ["Foto do documento ilegível", "Rosto não aparece na selfie", "Documento não confere com a selfie", "Nome diferente do cadastro"];
+const MOTIVOS = ["Foto do documento ilegível", "Rosto não aparece na selfie", "Documento não confere com a selfie", "Nome diferente do cadastro", "CPF ou CNPJ não confere com o documento"];
 
 /** Fila da verificação nível 2 no /admin. Os links das imagens valem 10 minutos (recarregue a página se expirar). */
 export function IdentidadeAdmin({ fila }: { fila: PedidoIdentidade[] }) {
@@ -38,6 +38,7 @@ export function IdentidadeAdmin({ fila }: { fila: PedidoIdentidade[] }) {
               <p className="text-xs text-grafite/60">
                 {p.telefone ? formatarTelefone(p.telefone) : "sem telefone"} · {p.email ?? "sem e-mail"} · enviado em {new Date(p.criadoEm).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })}
               </p>
+              {p.documento && <p className="mt-1 text-sm font-semibold">Informou: {p.documento}. Confira se bate com o documento.</p>}
               {feitos[p.id] ? (
                 <p className="mt-2 text-sm font-semibold text-verde">{feitos[p.id]}</p>
               ) : (

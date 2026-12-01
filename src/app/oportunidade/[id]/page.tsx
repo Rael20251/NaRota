@@ -59,7 +59,6 @@ export default async function OportunidadePage({ params }: Props) {
               <BotaoWhatsApp
                 lembrete={whatsappAtivo()}
                 oportunidadeId={o.id}
-                numero={o.whatsapp}
                 rotulo="Tenho interesse"
                 titulo={`Vaga: ${o.titulo}`}
                 mensagem={`Olá! Vi a vaga "${o.titulo}" no NaRota e tenho interesse.`}

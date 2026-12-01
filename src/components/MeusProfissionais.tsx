@@ -88,7 +88,7 @@ export function MeusProfissionais() {
                       Remover
                     </button>
                   </div>
-                  {!p.pausado && <BotaoWhatsApp perfilId={p.id} numero={p.whatsapp} titulo={`${p.nome} · ${nomeCategoria(p.categoria)}`} rotulo="Chamar de novo" mensagem={`Olá, ${p.nome.split(" ")[0]}! Te achei no NaRota de novo. Você teria horário?`} />}
+                  {!p.pausado && <BotaoWhatsApp perfilId={p.id} titulo={`${p.nome} · ${nomeCategoria(p.categoria)}`} rotulo="Chamar de novo" mensagem={`Olá, ${p.nome.split(" ")[0]}! Te achei no NaRota de novo. Você teria horário?`} />}
                 </Cartao>
               </li>
             ))}
@@ -121,7 +121,7 @@ export function MeusProfissionais() {
                       {p && <Link href={`/profissional/${p.id}`} className="underline">Ver perfil</Link>}
                       {c.oportunidadeId && <Link href={`/oportunidade/${c.oportunidadeId}`} className="underline">Ver vaga</Link>}
                     </div>
-                    {p && !p.pausado && <BotaoWhatsApp perfilId={p.id} numero={p.whatsapp} titulo={`${p.nome} · ${nomeCategoria(p.categoria)}`} rotulo="Chamar de novo" mensagem={`Olá, ${p.nome.split(" ")[0]}! Já te chamei pelo NaRota antes. Você teria horário?`} />}
+                    {p && !p.pausado && <BotaoWhatsApp perfilId={p.id} titulo={`${p.nome} · ${nomeCategoria(p.categoria)}`} rotulo="Chamar de novo" mensagem={`Olá, ${p.nome.split(" ")[0]}! Já te chamei pelo NaRota antes. Você teria horário?`} />}
                   </Cartao>
                 </li>
               );
