@@ -13,7 +13,7 @@ export default function Privacidade() {
   return (
     <Pagina titulo="Política de Privacidade" sub="Como o NaRota trata seus dados, conforme a LGPD. Rascunho para o piloto.">
       <Texto>
-        <p className="!mt-0 rounded-xl bg-limao-claro p-3 text-sm font-semibold">Versão de rascunho · novembro de 2026</p>
+        <p className="!mt-0 rounded-xl bg-limao-claro p-3 text-sm font-semibold">Versão de rascunho · dezembro de 2026</p>
         <h2>Dados que coletamos</h2>
         <ul>
           <li>Conta: e-mail (ou o nome e o e-mail que o Google informa, se você entrar com Google), nome público, telefone (WhatsApp) e cidade.</li>
@@ -21,9 +21,17 @@ export default function Privacidade() {
           <li>Motorista parceiro: aplicativo em que dirige, carro e região.</li>
           <li>Verificação de documentos: o site ainda não recebe documentos. Quando receber, serão usados só para conferência.</li>
           <li>
-            Uso: cliques no botão de WhatsApp (para registrar o pedido de contato), o código do motorista parceiro quando você chega por um
-            QR e um resumo do endereço IP (não dá para recuperar o IP) para barrar robôs, apagado em até 1 dia.
+            Uso: cliques no botão de WhatsApp (para registrar o pedido de contato) e um resumo do endereço IP (não dá para recuperar o IP)
+            para barrar robôs e leituras repetidas do QR, apagado em até 1 dia.
           </li>
+          <li>
+            QR do motorista parceiro: quando você lê o QR no carro, o código do motorista fica guardado num cookie por 30 dias e contamos
+            a leitura (e se foi a primeira vez neste aparelho). Se você criar conta ou anunciar nesse período, isso conta para o motorista.
+            O motorista vê só números (leituras, pessoas novas, contas, anúncios e contatos), nunca seu nome, telefone ou e-mail.
+          </li>
+          <li>Buscas: quantas buscas houve por profissão e cidade em cada dia, sem identificar quem buscou.</li>
+          <li>Agenda do profissional (opcional): os compromissos que você mesmo anota, visíveis só para você.</li>
+          <li>Destaque pago: e-mail, produto e valor, enviados ao Mercado Pago para gerar o Pix. O NaRota não vê dados do seu banco.</li>
           <li>Alertas de busca (opcional, com seu consentimento): e-mail e os filtros escolhidos. Cada e-mail traz um link para cancelar.</li>
           <li>
             Confirmação do WhatsApp: o número confirmado e um resumo do código (o código em si não fica guardado). Mensagens enviadas pelo
@@ -55,6 +63,27 @@ export default function Privacidade() {
           <li>Não exibimos seu telefone escrito no perfil; o contato abre pelo botão.</li>
           <li>Documentos de verificação não ficam públicos e são apagados depois da conferência.</li>
         </ul>
+        <h2>Cookies e dados guardados no seu aparelho</h2>
+        <ul>
+          <li>Login: cookies do Supabase Auth que mantêm você conectado. Saem quando você clica em “Sair”.</li>
+          <li>Origem: o código do motorista do QR (narota_origem) e o do colega que indicou (narota_convite), por 30 dias.</li>
+          <li>Rascunhos: o anúncio ou a vaga que você começou a preencher fica no próprio navegador (até 2 dias) para não se perder ao entrar na conta.</li>
+          <li>Favoritos e “Meus profissionais”: no próprio navegador.</li>
+          <li>Não usamos cookies de propaganda nem de rastreamento de outras empresas.</li>
+        </ul>
+        <h2>Com quem compartilhamos</h2>
+        <p>Só com as empresas que fazem o site funcionar, e só o necessário para cada serviço:</p>
+        <ul>
+          <li>Supabase: banco de dados, login e fotos (servidores em São Paulo).</li>
+          <li>Vercel: hospedagem do site.</li>
+          <li>Google: login com Google, quando você escolhe essa opção, e envio dos e-mails do site.</li>
+          <li>Mercado Pago: pagamento do destaque por Pix.</li>
+          <li>Meta (WhatsApp): mensagens automáticas, quando ligadas.</li>
+        </ul>
+        <p>
+          Algumas dessas empresas podem processar dados fora do Brasil. Nesses casos, a transferência segue as regras da LGPD (art. 33),
+          com as garantias contratuais oferecidas por elas.
+        </p>
         <h2>Bases legais</h2>
         <p>
           Execução do serviço que você pediu (publicar perfil ou vaga), legítimo interesse (segurança e prevenção de fraude) e
@@ -69,12 +98,14 @@ export default function Privacidade() {
         <p>
           Você pode ver, corrigir, baixar e apagar seus dados, apagar seu anúncio a qualquer momento e retirar consentimentos. Com conta,
           faça isso em “Minha conta”; sem conta, peça pelos canais em <Link href="/ajuda">Ajuda e contato</Link>
-          {canais.email ? ` ou pelo e-mail ${canais.email}` : ""}. Alertas de busca são cancelados pelo link do próprio e-mail.
+          {canais.email ? ` ou pelo e-mail ${canais.email}` : ""}. Alertas de busca são cancelados pelo link do próprio e-mail. Se achar que seus dados foram mal usados, você também pode
+          reclamar na Autoridade Nacional de Proteção de Dados (ANPD), em gov.br/anpd.
         </p>
         <h2>Por quanto tempo guardamos</h2>
         <p>
-          Enquanto sua conta estiver ativa. Ao apagar a conta, removemos o perfil na hora e os demais dados em até 30 dias, exceto o que a lei
-          obrigar a guardar.
+          Enquanto sua conta estiver ativa. Ao apagar a conta, removemos na hora o perfil, as fotos, as vagas, a agenda, os pedidos de
+          orçamento e o cadastro de motorista parceiro; o que sobrar (como registros de contato sem seu nome) em até 30 dias, exceto o que a
+          lei obrigar a guardar. Os números de indicação ficam só como contagem, sem identificar ninguém.
         </p>
         <h2>Encarregado (DPO)</h2>
         {dpoNome && dpoEmail ? (

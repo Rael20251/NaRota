@@ -341,8 +341,9 @@ function Motorista({ motorista, temTelefone, aoPedir }: { motorista: MotoristaDa
       <Cartao>
         <p className="text-xs font-bold uppercase tracking-wider text-grafite/50">Motorista parceiro</p>
         <p className="mt-1 text-2xl font-extrabold tracking-wider">{motorista.codigo}</p>
-        <p className="mt-1 text-sm text-grafite/60">Seu código está ativo. Veja os acessos e imprima o adesivo com o QR.</p>
-        <Link href={`/motorista?codigo=${motorista.codigo}`} className={`${estiloBotao} mt-4 w-full`}>Meu painel e QR</Link>
+        <p className="mt-1 text-sm text-grafite/60">Seu código está ativo. Veja quantas pessoas vieram pelo seu QR e imprima o adesivo.</p>
+        <Link href="/indicacoes" className={`${estiloBotao} mt-4 w-full`}>Minhas indicações</Link>
+        <Link href={`/motorista?codigo=${motorista.codigo}`} className="mt-2 block text-center text-sm font-semibold text-grafite/70 underline">Meu QR e adesivo</Link>
       </Cartao>
     );
   }

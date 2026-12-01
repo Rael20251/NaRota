@@ -32,9 +32,13 @@ export async function middleware(req: NextRequest, evento: NextFetchEvent) {
   const codigo = req.nextUrl.searchParams.get("m");
   if (!codigo || !CODIGO_VALIDO.test(codigo)) return renovarSessao(req);
 
-  evento.waitUntil(registrarAcesso(codigo));
+  // Pessoa nova = este navegador ainda não tinha vindo por este QR (não guardamos nada que identifique o passageiro).
+  const novo = req.cookies.get(COOKIE_ORIGEM)?.value !== codigo.toUpperCase();
+  evento.waitUntil(resumoIp(req, "qr").then((chave) => registrarAcesso(codigo, novo, chave)));
   const url = req.nextUrl.clone();
   url.searchParams.delete("m");
+  // Quem lê o QR no banco do carro cai numa tela de boas-vindas simples e leve, feita para o celular.
+  if (url.pathname === "/") url.pathname = "/bem-vindo";
   const res = NextResponse.redirect(url);
   res.cookies.set(COOKIE_ORIGEM, codigo.toUpperCase(), {
     maxAge: 60 * 60 * 24 * 30,
@@ -70,18 +74,26 @@ async function renovarSessao(req: NextRequest) {
   return res;
 }
 
-/** Conta o acesso pelo QR. Sem banco configurado, não faz nada. Falhas não atrapalham a visita. */
-async function registrarAcesso(codigo: string) {
+/**
+ * Conta a leitura do QR. Sem banco configurado, não faz nada. Falhas não atrapalham a visita.
+ * O banco ignora leituras repetidas do mesmo lugar (mais de 6 por hora no mesmo QR), para ninguém inflar o número.
+ */
+async function registrarAcesso(codigo: string, novo: boolean, chaveLugar: string) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const chave = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !chave) return;
+  // Chaves novas (sb_secret_...) vão só no apikey; as antigas (JWT, começam com "eyJ") também no Authorization.
+  const headers = { apikey: chave, ...(chave.startsWith("eyJ") ? { Authorization: `Bearer ${chave}` } : {}), "Content-Type": "application/json" };
   try {
-    await fetch(`${url}/rest/v1/rpc/registrar_acesso_qr`, {
+    const r = await fetch(`${url}/rest/v1/rpc/registrar_acesso_qr`, {
       method: "POST",
-      // Chaves novas (sb_secret_...) vão só no apikey; as antigas (JWT, começam com "eyJ") também no Authorization.
-      headers: { apikey: chave, ...(chave.startsWith("eyJ") ? { Authorization: `Bearer ${chave}` } : {}), "Content-Type": "application/json" },
-      body: JSON.stringify({ p_codigo: codigo }),
+      headers,
+      body: JSON.stringify({ p_codigo: codigo, p_novo: novo, p_chave: chaveLugar }),
     });
+    // Banco ainda sem a função nova (migração das indicações): conta do jeito antigo.
+    if (r.status === 404) {
+      await fetch(`${url}/rest/v1/rpc/registrar_acesso_qr`, { method: "POST", headers, body: JSON.stringify({ p_codigo: codigo }) });
+    }
   } catch {
     // Sem rede ou banco fora do ar: a visita segue normalmente.
   }
@@ -118,10 +130,15 @@ async function protegerAdmin(req: NextRequest) {
 
 /** Chave das tentativas: o IP vira um resumo (hash) que não dá para desfazer; o IP nunca é salvo. */
 async function chaveAdmin(req: NextRequest) {
+  return `admin:ip:${await resumoIp(req, "")}`;
+}
+
+/** Resumo (hash) do IP com um "sal" secreto; não dá para voltar ao IP. `uso` separa os resumos de cada finalidade. */
+async function resumoIp(req: NextRequest, uso: string) {
   const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || req.headers.get("x-real-ip") || "sem-ip";
   const sal = process.env.SUPABASE_SERVICE_ROLE_KEY?.slice(-12) ?? "narota";
-  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${sal}:${ip}`));
-  return `admin:ip:${[...new Uint8Array(bytes)].slice(0, 12).map((b) => b.toString(16).padStart(2, "0")).join("")}`;
+  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(uso ? `${sal}:${uso}:${ip}` : `${sal}:${ip}`));
+  return [...new Uint8Array(bytes)].slice(0, 12).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 /** Chama uma função do banco. Sem banco, ou se falhar, devolve false (não bloqueia). */

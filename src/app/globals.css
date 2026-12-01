@@ -80,7 +80,8 @@ h1, h2, h3 { @apply font-titulo; text-wrap: balance; }
 }
 
 /* Palavra que troca em "rolo" (como um caça-níquel). Cada palavra fica 2s. */
-.rolo { display: inline-grid; height: 1.12em; overflow: hidden; vertical-align: bottom; }
+/* A palavra que gira fica na mesma linha de base do texto: mesma altura de linha e alinhada pelo topo da linha. */
+.rolo { display: inline-grid; height: 1.3em; line-height: 1.3; overflow: hidden; vertical-align: top; }
 .rolo > span { grid-area: 1/1; animation: rolo var(--total) cubic-bezier(.7,0,.2,1) infinite; animation-delay: calc(var(--i) * 2s); transform: translateY(110%); }
 @keyframes rolo { 0% { transform: translateY(110%); } 4%, 16% { transform: translateY(0); } 20%, 100% { transform: translateY(-110%); } }
 

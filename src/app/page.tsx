@@ -106,7 +106,7 @@ export default async function Home() {
           <h1 data-revela-texto className="mt-5 max-w-3xl text-[2.6rem] font-extrabold leading-[1] tracking-tight sm:text-7xl">
             Quem faz, <span className="text-limao">perto de você.</span>
           </h1>
-          <p data-revela data-atraso="0.25" className="mt-5 text-xl font-semibold text-white/80 sm:text-2xl">
+          <p data-revela data-atraso="0.25" className="mt-5 text-xl font-semibold leading-[1.3] text-white/80 sm:text-2xl sm:leading-[1.3]">
             Hoje eu preciso de{" "}
             <span className="rolo text-limao" style={{ "--total": `${rolo.length * 2}s` } as React.CSSProperties}>
               {rolo.map((r, i) => (

@@ -105,7 +105,7 @@ export default async function Motorista({ searchParams }: { searchParams: Promis
             <div className="grid grid-cols-3 gap-3">
               {([
                 ["Acessos", total.acessos],
-                ["Cadastros", total.cadastros],
+                ["Contas criadas", total.cadastros],
                 ["Contatos", total.contatos],
               ] as const).map(([t, v]) => (
                 <Cartao key={t} className="text-center">
@@ -114,6 +114,9 @@ export default async function Motorista({ searchParams }: { searchParams: Promis
                 </Cartao>
               ))}
             </div>
+            <Link href="/indicacoes" className="toque flex items-center justify-between rounded-3xl bg-grafite px-5 py-4 font-bold text-white">
+              Ver minhas indicações em detalhe <span aria-hidden="true" className="text-limao">→</span>
+            </Link>
             <Cartao>
               <h2 className="font-bold">Acessos por semana</h2>
               <ul className="mt-4 space-y-3">
