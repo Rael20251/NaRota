@@ -176,6 +176,38 @@ async function compareceu(ontem: string) {
   return n;
 }
 
+/** Dias depois de um serviço que deu certo para lembrar o cliente de chamar o mesmo profissional de novo. */
+export const DIAS_CHAMAR_DE_NOVO = 14;
+
+/**
+ * "Chamar de novo": duas semanas depois de um serviço em que o profissional compareceu,
+ * lembra o cliente (uma vez por contato) com o link do anúncio, se ele continua no ar e sem pausa.
+ */
+async function chamarDeNovo(dia: string) {
+  const s = db()!;
+  const { data } = await s
+    .from("pedidos_contato")
+    .select(`${COLUNAS}, perfil:perfis(status, pausado)`)
+    .eq("data_servico", dia)
+    .eq("compareceu", true)
+    .not("perfil_id", "is", null)
+    .limit(300);
+  let n = 0;
+  type Linha = LinhaPedidoAviso & { perfil: { status: string; pausado: boolean } | null };
+  for (const p of (data ?? []) as unknown as Linha[]) {
+    if (p.perfil?.status !== "publicado" || p.perfil.pausado) continue;
+    const nome = p.perfis?.usuarios?.nome_publico?.split(" ")[0] ?? "o profissional";
+    const ok = await enviarParaLado(p, "clicou", {
+      chave: `de_novo:${p.id}`,
+      assunto: `precisa de ${nome} de novo?`,
+      texto: `Faz duas semanas do serviço com ${nome} (${assunto(p)}). Se precisar de novo, é só chamar pelo mesmo link: sem procurar, sem taxa.`,
+      caminho: `/profissional/${p.perfil_id}`,
+    });
+    if (ok) n++;
+  }
+  return n;
+}
+
 /** Quem disse que fechou e não avaliou em 3 dias recebe um segundo lembrete (uma vez). */
 async function avaliarDeNovo() {
   const s = db()!;
@@ -327,6 +359,7 @@ export async function rodarLembretes(agora = new Date()) {
     ["vespera", () => vespera(somarDias(hoje, 1))],
     ["agenda", () => lembrarAgenda(somarDias(hoje, 1))],
     ["compareceu", () => compareceu(somarDias(hoje, -1))],
+    ["chamar_de_novo", () => chamarDeNovo(somarDias(hoje, -DIAS_CHAMAR_DE_NOVO))],
     ["avaliar", avaliarDeNovo],
     ["destaque", destaqueAcabando],
     ["atualizar", () => atualizarAnuncio(hoje.slice(0, 7))],

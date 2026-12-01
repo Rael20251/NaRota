@@ -2,6 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { db } from "./repo";
 import { ErroConta } from "./erros";
+import { apagarImagensIdentidade } from "./identidade";
 import type { Sessao } from "./auth";
 import { erroDoBanco as falhou } from "./erros";
 import { MAX_FOTOS, urlFoto } from "./fotos";
@@ -310,6 +311,8 @@ export async function dadosDaConta(id: string) {
 export async function apagarConta(id: string, authId: string) {
   const s = db();
   if (!s) return;
+  // Fotos de documento ainda em análise ficam no Storage: apaga antes da conta.
+  await apagarImagensIdentidade(id).catch((e) => console.error("[apagarConta] documentos:", e));
   const m = await s.from("motoristas").delete().eq("usuario_id", id);
   falhou("apagar motorista", m.error);
   const u = await s.from("usuarios").delete().eq("id", id);

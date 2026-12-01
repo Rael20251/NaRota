@@ -14,6 +14,8 @@ type Props = {
   dataServico: string | null;
   presenca: "vou" | "nao_vou" | null;
   compareceu: boolean | null;
+  /** Anúncio do profissional (para o "Chamar de novo"). Null quando o contato veio de uma vaga. */
+  perfilId?: string | null;
   /** O dia do serviço já chegou (pode responder se compareceu). */
   jaChegou: boolean;
 };
@@ -21,7 +23,7 @@ type Props = {
 const dataBr = (d: string) => d.split("-").reverse().join("/");
 
 /** Véspera e depois do serviço: o profissional confirma se vai; o contratante diz se ele compareceu. */
-export function Presenca({ id, token, papel, nome, dataServico, presenca: p0, compareceu: c0, jaChegou }: Props) {
+export function Presenca({ id, token, papel, nome, dataServico, presenca: p0, compareceu: c0, perfilId, jaChegou }: Props) {
   const [presenca, setPresenca] = useState(p0);
   const [compareceu, setCompareceu] = useState(c0);
   const [erro, setErro] = useState("");
@@ -87,10 +89,21 @@ export function Presenca({ id, token, papel, nome, dataServico, presenca: p0, co
                     <button disabled={enviando} onClick={() => mandar({ acao: "compareceu", compareceu: false }, () => setCompareceu(false))} className={estiloBotaoClaro}>Não</button>
                   </div>
                 </>
-              ) : (
+              ) : compareceu ? (
                 <>
                   <p className="font-bold">Obrigado! Agora conte como foi.</p>
                   <Link href={`/avaliar/${id}${token ? `?t=${token}` : ""}`} className={`${estiloBotao} mt-3`}>Avaliar</Link>
+                  {perfilId && (
+                    <Link href={`/profissional/${perfilId}`} className={`${estiloBotaoClaro} mt-2 w-full`}>Chamar de novo</Link>
+                  )}
+                  <p className="mt-2 text-xs text-grafite/50">O contato também fica em “Salvos”, para chamar de novo quando precisar.</p>
+                </>
+              ) : (
+                <>
+                  <p className="font-bold">Sentimos muito. Obrigado por contar.</p>
+                  <p className="mt-1 text-sm text-grafite/60">Isso aparece no perfil dele como comparecimento e ajuda outros vizinhos.</p>
+                  <Link href="/buscar" className={`${estiloBotao} mt-3`}>Ver outros profissionais</Link>
+                  <Link href={`/avaliar/${id}${token ? `?t=${token}` : ""}`} className="mt-3 block text-sm underline">Avaliar mesmo assim</Link>
                 </>
               )}
             </div>

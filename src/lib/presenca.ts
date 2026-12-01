@@ -7,13 +7,13 @@ import { db, type ResumoPedido } from "./repo";
  * Dia do serviço, confirmação da véspera ("vou / não vou") e comparecimento.
  * É daqui que sai o "Compareceu em X de Y" do perfil.
  */
-export type EstadoServico = { dataServico: string | null; presenca: "vou" | "nao_vou" | null; compareceu: boolean | null };
+export type EstadoServico = { dataServico: string | null; presenca: "vou" | "nao_vou" | null; compareceu: boolean | null; perfilId: string | null };
 
 export async function estadoServico(id: string): Promise<EstadoServico> {
   const s = db();
-  if (!s) return { dataServico: null, presenca: null, compareceu: null };
-  const { data } = await s.from("pedidos_contato").select("data_servico, presenca, compareceu").eq("id", id).maybeSingle();
-  return { dataServico: (data?.data_servico as string) ?? null, presenca: (data?.presenca as EstadoServico["presenca"]) ?? null, compareceu: (data?.compareceu as boolean | null) ?? null };
+  if (!s) return { dataServico: null, presenca: null, compareceu: null, perfilId: null };
+  const { data } = await s.from("pedidos_contato").select("data_servico, presenca, compareceu, perfil_id").eq("id", id).maybeSingle();
+  return { dataServico: (data?.data_servico as string) ?? null, presenca: (data?.presenca as EstadoServico["presenca"]) ?? null, compareceu: (data?.compareceu as boolean | null) ?? null, perfilId: (data?.perfil_id as string) ?? null };
 }
 
 /** Qualquer das partes pode informar o dia combinado (até 60 dias para a frente). */

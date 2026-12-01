@@ -1,6 +1,7 @@
 "use client";
 
 import type { ItemAgendaTela } from "./Agenda";
+import type { EstadoIdentidadeConta } from "./VerificarIdentidade";
 import Link from "next/link";
 import { useState } from "react";
 import type { Oportunidade } from "@/lib/dados";
@@ -20,6 +21,8 @@ export type Extras = {
   avisosLigados: boolean;
   /** Compromissos da agenda (null = demonstração, sem banco). */
   agenda?: ItemAgendaTela[] | null;
+  /** Verificação nível 2 (null = não deu para ler, ex.: migração ainda não aplicada). */
+  identidade?: EstadoIdentidadeConta | null;
 };
 
 const dataBr = (iso: string) => new Date(iso).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });

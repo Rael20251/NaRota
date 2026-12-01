@@ -4,21 +4,7 @@ import { useRef, useState } from "react";
 import type { FotoDaConta } from "@/lib/contas";
 import { enviar } from "@/lib/enviar";
 import { MAX_FOTOS } from "@/lib/fotos";
-
-/** Reduz a foto no próprio celular (até 1280 px, JPEG) antes de enviar: sobe rápido e gasta pouco dado. */
-async function reduzir(arquivo: File): Promise<Blob> {
-  const img = await createImageBitmap(arquivo);
-  const escala = Math.min(1, 1280 / Math.max(img.width, img.height));
-  const tela = document.createElement("canvas");
-  tela.width = Math.round(img.width * escala);
-  tela.height = Math.round(img.height * escala);
-  tela.getContext("2d")!.drawImage(img, 0, 0, tela.width, tela.height);
-  for (const q of [0.82, 0.7, 0.55]) {
-    const b = await new Promise<Blob | null>((ok) => tela.toBlob(ok, "image/jpeg", q));
-    if (b && b.size < 900 * 1024) return b;
-  }
-  throw new Error("grande");
-}
+import { reduzirImagem as reduzir } from "@/lib/reduzirImagem";
 
 const rotulo = { pendente: "Em revisão", aprovada: "No ar", recusada: "Recusada" } as const;
 
