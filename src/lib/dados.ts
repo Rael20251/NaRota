@@ -33,6 +33,8 @@ export type Perfil = {
   dias: Dia[];
   /** Turnos em que atende (manhã, tarde, noite). Vazio = não informou. */
   turnos?: Turno[];
+  /** Um dos 10 primeiros da profissão na cidade ("Fundadores do bairro"). */
+  fundador?: boolean;
   precoMin?: number;
   precoMax?: number;
   unidadePreco: string;
@@ -116,6 +118,7 @@ export const perfis: Perfil[] = [
     contratadoPorVizinhos: 5,
     whatsapp: DEMO_ZAP,
     destaqueAte: "2026-12-31",
+    fundador: true,
     avaliacoes: [
       {
         autor: "Ana, Águas Claras",

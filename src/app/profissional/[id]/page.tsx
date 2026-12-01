@@ -85,6 +85,11 @@ export default async function PerfilPage({ params }: Props) {
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <h1 data-revela-texto className="text-2xl font-extrabold tracking-tight sm:text-4xl">{p.nome}</h1>
                 {emDestaque(p) && <Etiqueta>Destaque</Etiqueta>}
+                {p.fundador && (
+                  <span title="Um dos primeiros profissionais da sua profissão no bairro, desde o lançamento do NaRota">
+                    <Etiqueta escura>Fundador</Etiqueta>
+                  </span>
+                )}
               </div>
               <p className="text-grafite/70">{p.titulo}</p>
               <p className="mt-1 flex items-center gap-1 text-sm text-grafite/60">

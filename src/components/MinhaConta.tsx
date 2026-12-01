@@ -92,6 +92,7 @@ export function MinhaConta({ conta, anuncios, vagas, motorista, extras, divulgar
             <p className="mt-4 text-sm text-grafite/60">Você ainda não tem anúncio.</p>
           )}
           {anuncio && <FotosAnuncio fotos={anuncio.fotos} aoMudar={() => router.refresh()} />}
+          {anuncio?.status === "publicado" && <KitProfissional id={anuncio.id} />}
           {ativos.length < limite && (
             <Link href="/ofereco" className={`${estiloBotao} mt-4`}>Criar meu anúncio</Link>
           )}
@@ -545,5 +546,26 @@ function SeusDados() {
         </div>
       )}
     </Cartao>
+  );
+}
+
+/** Kit do profissional: cartão pronto (foto, QR do perfil e "Me chame pelo NaRota") para o status do WhatsApp. */
+function KitProfissional({ id }: { id: string }) {
+  const base = `/profissional/${id}/cartao`;
+  return (
+    <div className="mt-5 rounded-2xl bg-nevoa p-4">
+      <p className="font-bold">Kit do profissional</p>
+      <p className="mt-1 text-sm text-grafite/70">
+        Seu cartão com foto e QR do perfil. Poste no status do WhatsApp e no Instagram: quem ler o QR cai direto no seu anúncio.
+      </p>
+      <div className="mt-3 flex gap-3">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={base} alt="Prévia do seu cartão" loading="lazy" className="h-40 w-auto rounded-xl shadow-leve" />
+        <div className="flex flex-col justify-center gap-2">
+          <a href={`${base}?baixar=1`} download className={estiloBotaoEscuro}>Baixar para o status</a>
+          <a href={`${base}?formato=post&baixar=1`} download className={estiloBotaoClaro}>Baixar para post</a>
+        </div>
+      </div>
+    </div>
   );
 }

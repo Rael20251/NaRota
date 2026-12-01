@@ -89,6 +89,7 @@ export function AvisoDemo() {
 
 export function Rodape() {
   const links = [
+    { href: "/profissionais", t: "Para profissionais" },
     { href: "/destaque", t: "Destaque" },
     { href: "/motorista", t: "Motorista parceiro" },
     { href: "/ajuda", t: "Ajuda e contato" },

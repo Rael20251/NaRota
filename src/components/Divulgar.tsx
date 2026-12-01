@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { OpcoesCategoria, OpcoesRegiao } from "./OpcoesCatalogo";
 
 /** Números do QR para a conta (só do dono). */
 export type NumerosQr = { hoje: number; semana: number; contas: number; total: number; serie: number[] };
@@ -102,6 +103,45 @@ function baixarPng(svg: string, nome: string) {
     a.click();
   };
   img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}
+
+/**
+ * Cadastro assistido: o link do convite já abre o anúncio com a profissão, a cidade e o nome preenchidos.
+ * Bom para mandar a um profissional que você conheceu (na corrida, na loja de material, por indicação).
+ */
+function ConviteAssistido({ link }: { link: string }) {
+  const [f, setF] = useState({ categoria: "", regiao: "", nome: "" });
+  const [copiado, setCopiado] = useState(false);
+  const params = new URLSearchParams(Object.entries(f).filter(([, v]) => v.trim()) as [string, string][]);
+  const pronto = `${link}${params.size ? `&${params}` : ""}`;
+  const primeiro = f.nome.trim().split(" ")[0];
+  const texto = `Oi${primeiro ? `, ${primeiro}` : ""}! Separei para você o anúncio no NaRota, o site que liga o cliente do bairro direto ao seu WhatsApp. É grátis e já está meio preenchido, leva 5 minutos:`;
+  const campo = "w-full rounded-xl bg-white/10 px-3 py-2 text-sm text-white ring-1 ring-white/15 [&>option]:text-grafite [&>optgroup]:text-grafite";
+  return (
+    <details className="rounded-2xl bg-white/5 p-3 ring-1 ring-white/10">
+      <summary className="cursor-pointer text-sm font-bold text-limao">Convite pronto para um profissional</summary>
+      <p className="mt-2 text-xs text-white/60">Escolha a profissão e a cidade: o anúncio abre já preenchido para a pessoa.</p>
+      <div className="mt-2 grid gap-2 sm:grid-cols-3">
+        <select aria-label="Profissão" value={f.categoria} onChange={(e) => setF({ ...f, categoria: e.target.value })} className={campo}>
+          <option value="">Profissão</option>
+          <OpcoesCategoria />
+        </select>
+        <select aria-label="Cidade" value={f.regiao} onChange={(e) => setF({ ...f, regiao: e.target.value })} className={campo}>
+          <option value="">Cidade</option>
+          <OpcoesRegiao />
+        </select>
+        <input aria-label="Nome do profissional" placeholder="Nome (opcional)" maxLength={60} value={f.nome} onChange={(e) => setF({ ...f, nome: e.target.value })} className={campo} />
+      </div>
+      <div className="mt-2 grid grid-cols-2 gap-2">
+        <button type="button" onClick={() => enviarLink(pronto, texto)} className="toque rounded-xl bg-limao px-3 py-2 text-sm font-bold text-grafite">
+          Mandar no WhatsApp
+        </button>
+        <button type="button" onClick={async () => setCopiado(await copiar(pronto))} className="toque rounded-xl bg-white/10 px-3 py-2 text-sm font-bold">
+          {copiado ? "Copiado ✓" : "Copiar link"}
+        </button>
+      </div>
+    </details>
+  );
 }
 
 /**
@@ -214,13 +254,18 @@ export function Divulgar({ dados, motoristaPendente }: { dados: DadosDivulgar; m
                   </Link>
                 </>
               ) : (
-                <button
-                  type="button"
-                  onClick={() => baixarPng(item.svg, "narota-convite.png")}
-                  className="toque col-span-2 rounded-2xl bg-white/10 px-3 py-2.5 text-center text-sm font-bold hover:bg-white/15"
-                >
-                  Baixar QR do convite
-                </button>
+                <>
+                  <button
+                    type="button"
+                    onClick={() => baixarPng(item.svg, "narota-convite.png")}
+                    className="toque col-span-2 rounded-2xl bg-white/10 px-3 py-2.5 text-center text-sm font-bold hover:bg-white/15"
+                  >
+                    Baixar QR do convite
+                  </button>
+                  <div className="col-span-2">
+                    <ConviteAssistido link={item.link} />
+                  </div>
+                </>
               )}
             </div>
           </div>

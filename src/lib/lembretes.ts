@@ -67,7 +67,7 @@ const assunto = (p: LinhaPedidoAviso) =>
 
 // Avisos na hora ---------------------------------------------------------------------
 
-export async function avisarAnuncioAprovado(perfilId: string) {
+export async function avisarAnuncioAprovado(perfilId: string, fundador = false) {
   const s = db();
   if (!s) return;
   const { data } = await s.from("perfis").select("usuario_id, titulo").eq("id", perfilId).maybeSingle();
@@ -75,7 +75,9 @@ export async function avisarAnuncioAprovado(perfilId: string) {
   await avisarUsuario(data.usuario_id as string, {
     chave: `aprovado:${perfilId}`,
     assunto: "seu anúncio está no ar",
-    texto: `Seu anúncio "${data.titulo}" foi aprovado e já aparece na busca do NaRota. Divulgue o link para seus clientes e peça avaliações.`,
+    texto: fundador
+      ? `Seu anúncio "${data.titulo}" foi aprovado! Você é um dos Fundadores do bairro: ganhou o selo Fundador e 30 dias de destaque grátis. Em Minha conta, baixe seu cartão com QR (Kit do profissional) e poste no status do WhatsApp.`
+      : `Seu anúncio "${data.titulo}" foi aprovado e já aparece na busca do NaRota. Em Minha conta, baixe seu cartão com QR (Kit do profissional) e poste no status do WhatsApp.`,
     caminho: `/profissional/${perfilId}`,
   });
 }

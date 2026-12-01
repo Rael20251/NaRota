@@ -46,7 +46,7 @@ export default async function BemVindo() {
         <h2 className="mt-8 text-lg font-extrabold">O que você quer fazer?</h2>
         <div className="mt-3 grid gap-3">
           <Escolha href="/buscar" icone={<Search className="h-6 w-6" />} titulo="Preciso de um profissional" texto="Veja quem atende perto de você" destaque />
-          <Escolha href="/ofereco" icone={<Wallet className="h-6 w-6" />} titulo="Quero divulgar meu trabalho" texto="Anúncio grátis, pronto em 5 minutos" />
+          <Escolha href="/profissionais" icone={<Wallet className="h-6 w-6" />} titulo="Quero divulgar meu trabalho" texto="Anúncio grátis e sem comissão. Os primeiros viram Fundadores" />
           <Escolha href="/procuro-trabalho" icone={<BadgeCheck className="h-6 w-6" />} titulo="Estou procurando trabalho" texto="Vagas de diária e serviço" />
           <Escolha href="/indicar" icone={<HeartHandshake className="h-6 w-6" />} titulo="Quero indicar um profissional" texto="Conhece alguém bom? A gente convida, de graça" />
         </div>
