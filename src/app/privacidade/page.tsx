@@ -19,7 +19,7 @@ export default function Privacidade() {
           <li>Conta: e-mail (ou o nome e o e-mail que o Google informa, se você entrar com Google), nome público, telefone (WhatsApp) e cidade.</li>
           <li>Anúncio e vagas: categoria, descrição, cidades, dias e faixa de preço.</li>
           <li>Motorista parceiro: aplicativo em que dirige, carro e região.</li>
-          <li>Verificação de documentos: o site ainda não recebe documentos. Quando receber, serão usados só para conferência.</li>
+          <li>Selo de identidade (opcional): foto de um documento com foto e uma selfie segurando o documento. Ficam num armazenamento privado, só a equipe vê, por links que expiram em minutos, e são apagadas logo depois da conferência. Guardamos só o resultado (aprovado ou não) e a data.</li>
           <li>
             Uso: cliques no botão de WhatsApp (para registrar o pedido de contato) e um resumo do endereço IP (não dá para recuperar o IP)
             para barrar robôs e leituras repetidas do QR, apagado em até 1 dia.
@@ -54,7 +54,7 @@ export default function Privacidade() {
           <li>Registrar se o serviço fechou e liberar avaliações.</li>
           <li>Prevenir golpes, perfis falsos e abusos.</li>
           <li>Medir quantas visitas e cadastros vieram de cada motorista parceiro, de forma agregada.</li>
-          <li>Mandar avisos sobre o que você fez no site (anúncio aprovado, pedido de orçamento, vaga nova na sua área, lembrete da véspera, resumo da semana). Dá para desligar em Minha conta.</li>
+          <li>Mandar avisos sobre o que você fez no site (anúncio aprovado, pedido de orçamento, vaga nova na sua área, lembrete da véspera, lembrete para chamar de novo quem já te atendeu, resumo da semana). Dá para desligar em Minha conta.</li>
         </ul>
         <h2>O que não fazemos</h2>
         <ul>

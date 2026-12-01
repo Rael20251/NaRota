@@ -24,6 +24,7 @@ export default async function PresencaPage({ params }: { params: Promise<{ token
         dataServico={e.dataServico}
         presenca={e.presenca}
         compareceu={e.compareceu}
+        perfilId={e.perfilId}
         jaChegou={!!e.dataServico && e.dataServico <= hojeBrasilia()}
       />
     </Pagina>

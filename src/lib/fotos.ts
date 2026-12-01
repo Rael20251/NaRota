@@ -13,3 +13,6 @@ export function tipoDaImagem(b: Uint8Array): "image/jpeg" | "image/webp" | null 
   if (b.length > 12 && String.fromCharCode(...b.slice(0, 4)) === "RIFF" && String.fromCharCode(...b.slice(8, 12)) === "WEBP") return "image/webp";
   return null;
 }
+
+/** Foto do documento e selfie da verificação nível 2: um pouco maiores, para dar para ler o documento. */
+export const MAX_BYTES_DOCUMENTO = 1900 * 1024;

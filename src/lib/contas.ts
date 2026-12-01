@@ -4,6 +4,7 @@ import { COOKIE_CONVITE, COOKIE_ORIGEM } from "@/middleware";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { db } from "./repo";
 import { ErroConta } from "./erros";
+import { apagarImagensIdentidade } from "./identidade";
 import type { Sessao } from "./auth";
 import { erroDoBanco as falhou } from "./erros";
 import { MAX_FOTOS, urlFoto } from "./fotos";
@@ -348,6 +349,8 @@ export async function apagarConta(id: string, authId: string) {
   // O pedido de orçamento guarda nome e WhatsApp; com a conta apagada, ele não deve ficar.
   const o = await s.from("pedidos_orcamento").delete().eq("usuario_id", id);
   if (o.error) console.error("[apagarConta] orçamentos:", o.error.message);
+  // Fotos de documento ainda em análise ficam no Storage: apaga antes da conta.
+  await apagarImagensIdentidade(id).catch((e) => console.error("[apagarConta] documentos:", e));
   const m = await s.from("motoristas").delete().eq("usuario_id", id);
   falhou("apagar motorista", m.error);
   const u = await s.from("usuarios").delete().eq("id", id);
