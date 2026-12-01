@@ -1,7 +1,7 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { urlDoSite } from "./avisar";
-import { db } from "./repo";
+import { db, donoDoAlvo, motoristaDaOrigem } from "./repo";
 
 /**
  * Pagamento Pix dos destaques pelo Mercado Pago.
@@ -69,10 +69,11 @@ export async function alvoDoDestaque(tipo: "perfil" | "vaga", id: string): Promi
 }
 
 /** Cria o destaque "pendente" e a cobrança Pix. Devolve o id do destaque. */
-export async function criarCobranca(d: { produto: Produto; alvo: AlvoDestaque; email: string; motorista?: string }) {
+export async function criarCobranca(d: { produto: Produto; alvo: AlvoDestaque; email: string; motorista?: string; usuarioId?: string | null }) {
   const s = db()!;
   const plano = planos[d.produto];
-  const motorista = d.motorista ? (await s.from("motoristas").select("id").eq("codigo", d.motorista).eq("status", "ativo").maybeSingle()).data : null;
+  // O motorista não ganha comissão pelo destaque do próprio anúncio.
+  const motorista = await motoristaDaOrigem(s, d.motorista, [d.usuarioId, await donoDoAlvo(s, d.alvo.tipo, d.alvo.id)]);
   const novo = await s
     .from("destaques")
     .insert({

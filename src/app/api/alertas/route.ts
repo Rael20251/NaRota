@@ -3,6 +3,7 @@ import { z } from "zod";
 import { falhaInterna, lerCorpo } from "@/lib/api";
 import { alertasDisponiveis, criarAlerta } from "@/lib/alertas";
 import { caiuNaIsca, chaveIp, dentroDoLimite } from "@/lib/antispam";
+import { sessaoAtual } from "@/lib/auth";
 import { categorias, dias, regioes } from "@/lib/dados";
 
 const slug = (lista: { slug: string }[]) => z.enum(lista.map((x) => x.slug) as [string, ...string[]]).nullable().optional();
@@ -28,10 +29,17 @@ export async function POST(req: NextRequest) {
   if (!(await dentroDoLimite(`alerta:${chaveIp(req)}`, 10, 60))) {
     return NextResponse.json({ erro: "Muitos alertas deste aparelho. Tente mais tarde." }, { status: 429 });
   }
+  const { email, consentimento: _c, site: _s, ...criterios } = c.dados;
+  // O e-mail da conta logada já foi confirmado no login. Qualquer outro recebe antes um e-mail de confirmação,
+  // e cada e-mail recebe no máximo 3 desses por dia (ninguém usa o site para encher a caixa de outra pessoa).
+  const sessao = await sessaoAtual().catch(() => null);
+  const confirmado = !!sessao?.email && sessao.email.toLowerCase() === email;
+  if (!confirmado && !(await dentroDoLimite(`alerta-email:${email}`, 3, 24 * 60))) {
+    return NextResponse.json({ erro: "Já mandamos confirmações demais para este e-mail hoje. Confira sua caixa de entrada." }, { status: 429 });
+  }
   try {
-    const { email, consentimento: _c, site: _s, ...criterios } = c.dados;
-    const r = await criarAlerta(criterios, email);
-    return r.ok ? NextResponse.json({ ok: true }, { status: 201 }) : NextResponse.json({ erro: r.erro }, { status: 409 });
+    const r = await criarAlerta(criterios, email, confirmado);
+    return r.ok ? NextResponse.json({ ok: true, confirmar: r.confirmar }, { status: 201 }) : NextResponse.json({ erro: r.erro }, { status: 409 });
   } catch (e) {
     return falhaInterna("alertas", e);
   }

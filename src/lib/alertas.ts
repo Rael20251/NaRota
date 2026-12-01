@@ -22,11 +22,17 @@ export function descreverAlerta(c: CriteriosAlerta) {
   return `${oque}${c.regiao ? ` em ${nomeRegiao(c.regiao)}` : ""}`;
 }
 
-export async function criarAlerta(c: CriteriosAlerta, email: string) {
+/**
+ * Cria um alerta. Se o e-mail é o da conta logada (já confirmado no login), o alerta já sai ativo.
+ * Senão fica esperando a confirmação pelo link do e-mail: assim ninguém cadastra o e-mail de outra pessoa.
+ */
+export async function criarAlerta(c: CriteriosAlerta, email: string, emailConfirmado = false) {
   const s = db();
-  if (!s) return { ok: true };
-  const ativos = await s.from("alertas_busca").select("id", { count: "exact", head: true }).eq("email", email).eq("ativo", true);
-  if ((ativos.count ?? 0) >= 10) return { ok: false, erro: "Este e-mail já tem 10 alertas ativos. Cancele algum antes." };
+  if (!s) return { ok: true, confirmar: false };
+  // Conta os ativos e os que esperam confirmação (os cancelados têm cancelado_em).
+  const ativos = await s.from("alertas_busca").select("id", { count: "exact", head: true }).eq("email", email).is("cancelado_em", null);
+  if ((ativos.count ?? 0) >= 10) return { ok: false, erro: "Este e-mail já tem 10 alertas. Cancele algum antes." };
+  const token = randomBytes(24).toString("base64url");
   const { error } = await s.from("alertas_busca").insert({
     tipo: c.tipo,
     categoria: c.categoria || null,
@@ -35,11 +41,40 @@ export async function criarAlerta(c: CriteriosAlerta, email: string) {
     tipo_vaga: c.tipoVaga || null,
     termo: c.termo?.trim() || null,
     email,
-    token: randomBytes(24).toString("base64url"),
+    token,
     consentiu_em: new Date().toISOString(),
+    ativo: emailConfirmado,
   });
   if (error) throw new Error(`criarAlerta: ${error.message}`);
-  return { ok: true };
+  if (!emailConfirmado) {
+    const base = urlDoSite();
+    await enviarEmail(
+      [email],
+      "NaRota: confirme seu alerta de busca",
+      [
+        `Alguém (provavelmente você) pediu para receber avisos do NaRota sobre “${descreverAlerta(c)}”.`,
+        "",
+        `Para confirmar, abra o link e toque em “Confirmar”: ${base}/alertas/confirmar?token=${token}`,
+        "",
+        "Se não foi você, é só ignorar este e-mail. Sem confirmação, nada mais é enviado.",
+      ].join("\n"),
+    );
+  }
+  return { ok: true, confirmar: !emailConfirmado };
+}
+
+/** Confirma o alerta pelo link do e-mail (só os que ainda não foram cancelados). */
+export async function confirmarAlerta(token: string) {
+  const s = db();
+  if (!s) return true;
+  const { error, count } = await s
+    .from("alertas_busca")
+    .update({ ativo: true }, { count: "exact" })
+    .eq("token", token)
+    .eq("ativo", false)
+    .is("cancelado_em", null);
+  if (error) throw new Error(`confirmarAlerta: ${error.message}`);
+  return (count ?? 0) > 0;
 }
 
 export async function cancelarAlerta(token: string) {
@@ -57,8 +92,8 @@ export async function cancelarAlerta(token: string) {
 export async function alertaPorToken(token: string) {
   const s = db();
   if (!s) return null;
-  const { data } = await s.from("alertas_busca").select("tipo, categoria, regiao, termo, ativo").eq("token", token).maybeSingle();
-  return data as { tipo: "perfil" | "vaga"; categoria: string | null; regiao: string | null; termo: string | null; ativo: boolean } | null;
+  const { data } = await s.from("alertas_busca").select("tipo, categoria, regiao, termo, ativo, cancelado_em").eq("token", token).maybeSingle();
+  return data as { tipo: "perfil" | "vaga"; categoria: string | null; regiao: string | null; termo: string | null; ativo: boolean; cancelado_em: string | null } | null;
 }
 
 type Alvo = { categoria: string; regioes: string[]; dias: string[]; tipoVaga?: string; texto: string };

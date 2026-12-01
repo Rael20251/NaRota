@@ -11,11 +11,18 @@ type Criterios = { tipo: "perfil" | "vaga"; categoria?: string; regiao?: string;
 export function AlertaBusca({ criterios, descricao }: { criterios: Criterios; descricao: string }) {
   const [email, setEmail] = useState("");
   const [aceite, setAceite] = useState(false);
-  const [estado, setEstado] = useState<"" | "enviando" | "ok">("");
+  const [estado, setEstado] = useState<"" | "enviando" | "ok" | "confirmar">("");
   const [erro, setErro] = useState("");
   const isca = useRef<HTMLInputElement>(null);
   const valido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) && aceite;
 
+  if (estado === "confirmar") {
+    return (
+      <p className="mt-4 rounded-xl bg-limao-claro p-3 text-sm font-semibold">
+        Quase lá: mandamos um e-mail para {email.trim()}. Abra o link dele para confirmar o alerta “{descricao}”.
+      </p>
+    );
+  }
   if (estado === "ok") {
     return (
       <p className="mt-4 rounded-xl bg-limao-claro p-3 text-sm font-semibold">
@@ -31,12 +38,12 @@ export function AlertaBusca({ criterios, descricao }: { criterios: Criterios; de
         setEstado("enviando");
         setErro("");
         const limpo = Object.fromEntries(Object.entries(criterios).map(([k, v]) => [k, v || null]));
-        const r = await enviar("/api/alertas", { ...limpo, tipo: criterios.tipo, email: email.trim(), consentimento: true, site: isca.current?.value });
+        const r = await enviar<{ confirmar?: boolean }>("/api/alertas", { ...limpo, tipo: criterios.tipo, email: email.trim(), consentimento: true, site: isca.current?.value });
         if (!r.ok) {
           setEstado("");
           return setErro(r.erro);
         }
-        setEstado("ok");
+        setEstado(r.dados?.confirmar ? "confirmar" : "ok");
       }}
       className="relative mx-auto mt-6 max-w-md border-t border-black/5 pt-5 text-left"
     >

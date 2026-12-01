@@ -197,9 +197,16 @@ export async function anuncioParaEditar(usuarioId: string) {
 export async function excluirAnuncio(usuarioId: string, id: string) {
   const s = db();
   if (!s) return true;
+  // As fotos ficam num bucket público: guarda os caminhos antes, porque apagar o anúncio apaga as linhas.
+  const fotos = await s.from("perfil_fotos").select("caminho, perfis!inner(usuario_id)").eq("perfil_id", id).eq("perfis.usuario_id", usuarioId);
   // Anúncio escondido pela moderação não pode ser apagado pela conta (fica o registro).
   const { error, count } = await s.from("perfis").delete({ count: "exact" }).eq("id", id).eq("usuario_id", usuarioId).neq("status", "oculto");
   falhou("excluirAnuncio", error);
+  const caminhos = (fotos.data ?? []).map((f) => f.caminho as string);
+  if ((count ?? 0) > 0 && caminhos.length) {
+    const r = await s.storage.from("fotos").remove(caminhos);
+    if (r.error) console.error("[excluirAnuncio] fotos não apagadas:", r.error.message);
+  }
   return (count ?? 0) > 0;
 }
 
@@ -351,12 +358,40 @@ export async function apagarConta(id: string, authId: string) {
   if (o.error) console.error("[apagarConta] orçamentos:", o.error.message);
   // Fotos de documento ainda em análise ficam no Storage: apaga antes da conta.
   await apagarImagensIdentidade(id).catch((e) => console.error("[apagarConta] documentos:", e));
+  // Alertas de busca e registros do WhatsApp ficam ligados ao e-mail e ao telefone, não à conta.
+  await apagarDadosDeContato(s, id).catch((e) => console.error("[apagarConta] contato:", e));
   const m = await s.from("motoristas").delete().eq("usuario_id", id);
   falhou("apagar motorista", m.error);
   const u = await s.from("usuarios").delete().eq("id", id);
   falhou("apagar conta", u.error);
-  const a = await s.auth.admin.deleteUser(authId);
-  if (a.error) console.error("[apagarConta] login não apagado:", a.error.message);
+  // O login é apagado por último. Se falhar, tenta de novo; se ainda falhar, a equipe é avisada
+  // (senão a pessoa entraria de novo e ganharia uma conta vazia, achando que nada foi apagado).
+  let a = await s.auth.admin.deleteUser(authId);
+  if (a.error) a = await s.auth.admin.deleteUser(authId);
+  if (a.error) {
+    console.error("[apagarConta] login não apagado:", a.error.message);
+    const { avisarEquipe } = await import("./avisar");
+    await avisarEquipe("login não apagado", [`A conta foi apagada, mas o login ${authId} não.`, "Apague à mão no Supabase: Authentication > Users."]).catch(() => {});
+  }
+}
+
+/** Apaga o que fica guardado pelo e-mail e pelo telefone da conta, se nenhuma outra conta usa os mesmos. */
+async function apagarDadosDeContato(s: SupabaseClient, id: string) {
+  const { data: u } = await s.from("usuarios").select("email, telefone").eq("id", id).maybeSingle();
+  const email = (u?.email as string | null)?.toLowerCase();
+  const telefone = u?.telefone as string | null;
+  if (email) {
+    const outra = await s.from("usuarios").select("id", { count: "exact", head: true }).ilike("email", email).neq("id", id);
+    if (!outra.count) await s.from("alertas_busca").delete().eq("email", email);
+  }
+  if (telefone) {
+    const outra = await s.from("usuarios").select("id", { count: "exact", head: true }).eq("telefone", telefone).neq("id", id);
+    if (!outra.count) {
+      await s.from("telefones_confirmados").delete().eq("telefone", telefone);
+      await s.from("codigos_telefone").delete().eq("telefone", telefone);
+      await s.from("mensagens_whatsapp").delete().eq("telefone", telefone);
+    }
+  }
 }
 
 // Fotos dos trabalhos e pausa do anúncio ---------------------------------------------
@@ -382,6 +417,8 @@ export async function adicionarFoto(usuarioId: string, bytes: Uint8Array, tipo: 
   const up = await s.storage.from("fotos").upload(caminho, bytes, { contentType: tipo, upsert: false });
   if (up.error) throw new Error(`upload: ${up.error.message}`);
   const { data, error } = await s.from("perfil_fotos").insert({ perfil_id: perfil, caminho }).select("id").single();
+  // Sem a linha no banco, o arquivo ficaria solto no bucket público.
+  if (error) await s.storage.from("fotos").remove([caminho]);
   falhou("adicionarFoto", error);
   return { id: data!.id as string };
 }
