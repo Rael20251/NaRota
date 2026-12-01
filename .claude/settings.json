@@ -1,0 +1,10 @@
+{
+  "extraKnownMarketplaces": {
+    "agentes-tracker": {
+      "source": { "source": "github", "repo": "Rael20251/agentes-tracker" }
+    }
+  },
+  "enabledPlugins": {
+    "agentes-tracker@agentes-tracker": true
+  }
+}
