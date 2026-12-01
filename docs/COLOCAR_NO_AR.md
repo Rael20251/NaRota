@@ -62,7 +62,7 @@ A IA transforma o texto ou áudio do profissional num perfil organizado. Sem ela
    | `NEXT_PUBLIC_SUPABASE_URL` | do passo 1 |
    | `SUPABASE_SERVICE_ROLE_KEY` | do passo 1 |
    | `ADMIN_SENHA` | uma senha forte só sua, para o painel `/admin` |
-   | `NEXT_PUBLIC_SITE_URL` | `https://narota.com.br` (ou o endereço da Vercel enquanto não tiver domínio) |
+   | `NEXT_PUBLIC_SITE_URL` | Opcional. Sem ela, o site usa o domínio de produção da Vercel (hoje narota-theta.vercel.app; vira narota.com.br sozinho quando o domínio for o principal na Vercel). |
    | `ANTHROPIC_API_KEY` | do passo 2 |
 
 4. Clique em **Deploy**. Em 2 minutos o site estará num endereço como `narota.vercel.app`.
