@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { cronAutorizado } from "@/lib/cron";
 import { rodarLembretes } from "@/lib/lembretes";
 import { limparFotosOrfas } from "@/lib/limpeza";
 import { enviarPerguntasFechou, whatsappAtivo } from "@/lib/whatsapp";
@@ -12,8 +13,7 @@ export const maxDuration = 60;
  * e apaga fotos órfãs do bucket público.
  */
 export async function GET(req: NextRequest) {
-  const segredo = process.env.CRON_SECRET;
-  if (!segredo || req.headers.get("authorization") !== `Bearer ${segredo}`) return NextResponse.json({ erro: "Não autorizado." }, { status: 401 });
+  if (!cronAutorizado(req.headers.get("authorization"))) return NextResponse.json({ erro: "Não autorizado." }, { status: 401 });
   const resultado: Record<string, unknown> = {};
   try {
     resultado.fechou = whatsappAtivo() ? await enviarPerguntasFechou() : "WhatsApp não configurado";
