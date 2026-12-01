@@ -1,4 +1,6 @@
 import "server-only";
+import { cookies } from "next/headers";
+import { COOKIE_CONVITE, COOKIE_ORIGEM } from "@/middleware";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { db } from "./repo";
 import { ErroConta } from "./erros";
@@ -56,6 +58,17 @@ export async function contaDaSessao(sessao: Sessao, motorista?: string, convite?
   if (atual.data) {
     const d = atual.data as unknown as Record<string, unknown> & { regioes: { slug: string } | null };
     return linhaParaConta(d, d.regioes?.slug ?? null);
+  }
+  // Na primeira vez, a origem vem dos cookies do QR / do convite mesmo quando quem chamou não passou
+  // (assim quem entra pelo Google ou pelo e-mail continua contando para o motorista do QR).
+  if (motorista === undefined || convite === undefined) {
+    try {
+      const jar = await cookies();
+      motorista ??= jar.get(COOKIE_ORIGEM)?.value;
+      convite ??= jar.get(COOKIE_CONVITE)?.value;
+    } catch {
+      // Fora de uma requisição (tarefas agendadas): sem origem.
+    }
   }
   const origem = motorista ? (await s.from("motoristas").select("id").eq("codigo", motorista).eq("status", "ativo").maybeSingle()).data : null;
   const indicou = convite && /^[0-9a-f]{8}$/.test(convite) ? (await s.from("usuarios").select("id").eq("codigo_convite", convite).maybeSingle()).data : null;
@@ -299,18 +312,43 @@ export async function dadosDaConta(id: string) {
   if (!s) return null;
   const [u, p, o, m] = await Promise.all([
     s.from("usuarios").select("nome_publico, email, telefone, contratante_nome, contratante_tipo, plano, aceitou_termos_em, criado_em").eq("id", id).maybeSingle(),
-    s.from("perfis").select("titulo, descricao, servicos, dias, preco_min_centavos, preco_max_centavos, unidade_preco, status, criado_em, atualizado_em").eq("usuario_id", id),
+    s.from("perfis").select("titulo, descricao, servicos, dias, preco_min_centavos, preco_max_centavos, unidade_preco, status, criado_em, atualizado_em, perfil_fotos(caminho, status, criado_em)").eq("usuario_id", id),
     s.from("oportunidades").select("titulo, descricao, quando, tipo, data_inicio, data_fim, remuneracao_centavos, unidade, requisitos, status, criado_em").eq("contratante_id", id),
     s.from("motoristas").select("codigo, nome, aplicativo, carro, status, criado_em").eq("usuario_id", id),
   ]);
   for (const r of [u, p, o, m]) falhou("dadosDaConta", r.error);
-  return { conta: u.data, anuncios: p.data, vagas: o.data, motorista_parceiro: m.data, gerado_em: new Date().toISOString() };
+  // Partes que vieram depois (agenda, orçamentos, alertas): se a tabela ainda não existir, o resto do arquivo sai igual.
+  const [agenda, orcamentos, alertas] = await Promise.all([
+    s.from("agenda_itens").select("dia, turno, hora, cliente, local, observacao, criado_em").eq("usuario_id", id),
+    s.from("pedidos_orcamento").select("nome, telefone, descricao, quando, consentiu_em, criado_em").eq("usuario_id", id),
+    u.data?.email ? s.from("alertas_busca").select("tipo, categoria, regiao, dia, tipo_vaga, termo, criado_em").eq("email", u.data.email) : { data: [] },
+  ]);
+  return {
+    conta: u.data,
+    anuncios: p.data,
+    vagas: o.data,
+    motorista_parceiro: m.data,
+    agenda: agenda.data ?? [],
+    pedidos_de_orcamento: orcamentos.data ?? [],
+    alertas_de_busca: alertas.data ?? [],
+    gerado_em: new Date().toISOString(),
+  };
 }
 
-/** Apaga a conta: anúncios, vagas, pedido de motorista e o login. */
+/** Apaga a conta: anúncios (com as fotos guardadas), vagas, pedidos de orçamento, pedido de motorista e o login. */
 export async function apagarConta(id: string, authId: string) {
   const s = db();
   if (!s) return;
+  // As fotos ficam num bucket público: apagar só a linha do banco deixaria o arquivo acessível pelo link.
+  const fotos = await s.from("perfil_fotos").select("caminho, perfis!inner(usuario_id)").eq("perfis.usuario_id", id);
+  const caminhos = (fotos.data ?? []).map((f) => f.caminho as string);
+  if (caminhos.length) {
+    const r = await s.storage.from("fotos").remove(caminhos);
+    if (r.error) console.error("[apagarConta] fotos não apagadas:", r.error.message);
+  }
+  // O pedido de orçamento guarda nome e WhatsApp; com a conta apagada, ele não deve ficar.
+  const o = await s.from("pedidos_orcamento").delete().eq("usuario_id", id);
+  if (o.error) console.error("[apagarConta] orçamentos:", o.error.message);
   // Fotos de documento ainda em análise ficam no Storage: apaga antes da conta.
   await apagarImagensIdentidade(id).catch((e) => console.error("[apagarConta] documentos:", e));
   const m = await s.from("motoristas").delete().eq("usuario_id", id);

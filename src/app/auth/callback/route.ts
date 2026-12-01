@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { authAtiva, caminhoSeguro, clienteAuth } from "@/lib/auth";
+import { authAtiva, caminhoSeguro, clienteAuth, criarContaNaEntrada } from "@/lib/auth";
 
 /** Volta do Google ou do link do e-mail: troca o código pela sessão e segue para a página pedida. */
 export async function GET(req: NextRequest) {
@@ -15,5 +15,7 @@ export async function GET(req: NextRequest) {
       ? await auth.verifyOtp({ token_hash: tokenHash, type: p.get("type") === "signup" ? "signup" : "email" })
       : { error: new Error("sem código") };
   if (error) return NextResponse.redirect(new URL(`/entrar?erro=link&proximo=${encodeURIComponent(proximo)}`, req.url));
+  // Cria a conta já na volta do login, enquanto o cookie do QR está aqui: a indicação do motorista não se perde.
+  await criarContaNaEntrada(auth);
   return NextResponse.redirect(new URL(proximo, req.url));
 }

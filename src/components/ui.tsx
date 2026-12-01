@@ -161,7 +161,7 @@ export const estiloBotaoClaro =
 
 /** Pílula de filtro ou opção (cidade, dia, serviço). */
 export const estiloPilula = (ativa: boolean) =>
-  `toque inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold ring-1 transition-colors ${
+  `toque inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-semibold ring-1 transition-colors ${
     ativa ? "bg-grafite text-white ring-grafite" : "bg-white text-grafite ring-linha hover:ring-grafite/40"
   }`;
 

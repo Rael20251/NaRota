@@ -42,6 +42,23 @@ export const sessaoAtual = cache(async (): Promise<Sessao | null> => {
   return { authId: u.id, email: u.email ?? null, nome: meta.full_name ?? meta.name ?? null };
 });
 
+/**
+ * Logo depois do login: cria a linha da conta (se ainda não existe), lendo os cookies do QR do motorista
+ * e do convite. Falhas não impedem o login (a conta é criada depois, na primeira tela que precisar dela).
+ */
+export async function criarContaNaEntrada(auth: ReturnType<typeof createServerClient>["auth"]) {
+  try {
+    const { data } = await auth.getUser();
+    const u = data.user;
+    if (!u) return;
+    const meta = (u.user_metadata ?? {}) as { full_name?: string; name?: string };
+    const { contaDaSessao } = await import("./contas");
+    await contaDaSessao({ authId: u.id, email: u.email ?? null, nome: meta.full_name ?? meta.name ?? null });
+  } catch {
+    // Banco fora do ar: segue o login.
+  }
+}
+
 /** Provedores ligados no Supabase (para mostrar só os botões que funcionam). */
 export async function provedoresAtivos(): Promise<{ email: boolean; google: boolean }> {
   if (!authAtiva()) return { email: false, google: false };
