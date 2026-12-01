@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
-import { NextResponse, type NextRequest } from "next/server";
+import { registrarAceite } from "@/lib/aceites";
+import { after, NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { caiuNaIsca, chaveIp, dentroDoLimite } from "@/lib/antispam";
 import { falhaInterna, lerCorpo } from "@/lib/api";
@@ -37,6 +38,7 @@ export async function POST(req: NextRequest) {
     const conta = sessao ? await contaDaSessao(sessao).catch(() => null) : null;
     const motorista = (await cookies()).get(COOKIE_ORIGEM)?.value;
     const r = await criarIndicacao({ ...c.dados, telefone, usuarioId: conta?.id, motorista });
+    after(() => registrarAceite(req.headers, { contexto: "indicacao", usuarioId: conta?.id }));
     if (r.situacao === "nova") {
       await avisarEquipe(`indicação: ${nomeCategoria(c.dados.categoria).toLowerCase()}`, [
         `${c.dados.quemIndicou} indicou ${c.dados.nome} (${nomeCategoria(c.dados.categoria)}${c.dados.regiao ? `, ${nomeRegiao(c.dados.regiao)}` : ""}).`,

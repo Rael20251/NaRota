@@ -101,7 +101,9 @@ export function PedirOrcamento({ categoriaInicial = "", regiaoInicial = "" }: { 
         </div>
         <label className="flex items-start gap-2 text-sm text-grafite/70">
           <input type="checkbox" checked={aceite} onChange={(e) => setAceite(e.target.checked)} className="mt-1" />
-          Aceito que meu nome, meu WhatsApp e este pedido sejam enviados para até 3 profissionais da região (ou, se ainda não houver ninguém, para a equipe do NaRota procurar alguém), que vão me chamar. O NaRota não cobra nada.
+          Aceito que meu nome, meu WhatsApp e este pedido sejam enviados para até 3 profissionais da região (ou, se ainda não houver ninguém, para a equipe do NaRota procurar alguém), que vão me chamar. O NaRota não cobra nada. Li e aceito os{" "}
+          <Link href="/termos" className="underline" target="_blank">Termos</Link> e a{" "}
+          <Link href="/privacidade" className="underline" target="_blank">Política de Privacidade</Link>.
         </label>
         {erro && <p role="alert" className="font-semibold text-red-700">{erro}</p>}
         <button disabled={!aceite || enviando} className={`${estiloBotao} w-full disabled:opacity-50`}>{enviando ? "Enviando…" : "Pedir orçamentos"}</button>

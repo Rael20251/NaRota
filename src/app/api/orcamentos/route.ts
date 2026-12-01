@@ -1,4 +1,5 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { after, NextResponse, type NextRequest } from "next/server";
+import { registrarAceite } from "@/lib/aceites";
 import { z } from "zod";
 import { caiuNaIsca, chaveIp, dentroDoLimite } from "@/lib/antispam";
 import { falhaInterna, lerCorpo } from "@/lib/api";
@@ -34,6 +35,7 @@ export async function POST(req: NextRequest) {
     const sessao = await sessaoAtual();
     const conta = sessao ? await contaDaSessao(sessao).catch(() => null) : null;
     const escolhidos = await criarOrcamento({ ...c.dados, telefone, usuarioId: conta?.id });
+    after(() => registrarAceite(req.headers, { contexto: "orcamento", usuarioId: conta?.id, telefone }));
     const servico = `${nomeCategoria(c.dados.categoria).toLowerCase()} em ${nomeRegiao(c.dados.regiao)}`;
     await avisarEquipe(
       escolhidos.length ? "pedido de orçamento" : `pedido SEM profissional: ${servico}`,

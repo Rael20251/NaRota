@@ -117,6 +117,10 @@ export function IndicarProfissional({ categoriaInicial = "" }: { categoriaInicia
           <input type="checkbox" checked={publicar} onChange={(e) => setPublicar(e.target.checked)} className="mt-1" />
           Pode mostrar no perfil do profissional o meu primeiro nome e o motivo da indicação.
         </label>
+        <p className="text-xs text-grafite/50">
+          Ao indicar, você declara que conhece o profissional e aceita os <Link href="/termos" className="underline" target="_blank">Termos</Link> e a{" "}
+          <Link href="/privacidade" className="underline" target="_blank">Política de Privacidade</Link>.
+        </p>
         {erro && <p role="alert" className="font-semibold text-red-700">{erro}</p>}
         <button disabled={enviando} className={`${estiloBotao} w-full disabled:opacity-50`}>{enviando ? "Enviando…" : "Indicar profissional"}</button>
         <button

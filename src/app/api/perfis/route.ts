@@ -1,4 +1,5 @@
 import { after, NextResponse, type NextRequest } from "next/server";
+import { registrarAceite } from "@/lib/aceites";
 import { z } from "zod";
 import { COOKIE_ORIGEM } from "@/middleware";
 import { exigirConta, lerCorpo, responderErro } from "@/lib/api";
@@ -60,6 +61,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ erro: "Muitos cadastros deste aparelho. Tente mais tarde." }, { status: 429 });
     }
     const r = await publicarPerfil({ ...resto, telefone, usuarioId, motorista: req.cookies.get(COOKIE_ORIGEM)?.value });
+    if (r && r.id !== "demo") after(() => registrarAceite(req.headers, { contexto: "perfil", usuarioId, telefone }));
     if (!r) return NextResponse.json({ erro: "Esse anúncio não pode ser editado." }, { status: 404 });
     if (r.id !== "demo") {
       after(() =>

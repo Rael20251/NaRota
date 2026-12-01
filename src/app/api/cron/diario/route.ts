@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { cronAutorizado } from "@/lib/cron";
 import { rodarLembretes } from "@/lib/lembretes";
+import { limparAceitesAntigos } from "@/lib/aceites";
 import { limparIndicacoesAntigas } from "@/lib/indicarProfissional";
 import { limparFotosOrfas } from "@/lib/limpeza";
 import { enviarPerguntasFechou, whatsappAtivo } from "@/lib/whatsapp";
@@ -34,6 +35,12 @@ export async function GET(req: NextRequest) {
   } catch (e) {
     console.error("[cron indicações]", e);
     resultado.indicacoes_apagadas = "falhou";
+  }
+  try {
+    resultado.aceites = await limparAceitesAntigos();
+  } catch (e) {
+    console.error("[cron aceites]", e);
+    resultado.aceites = "falhou";
   }
   return NextResponse.json({ ok: true, ...resultado });
 }
