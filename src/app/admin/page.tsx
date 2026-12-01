@@ -2,6 +2,9 @@ import Link from "next/link";
 import { Admin } from "@/components/Admin";
 import { IdentidadeAdmin } from "@/components/IdentidadeAdmin";
 import { PedidosSemProfissional } from "@/components/PedidosSemProfissional";
+import { IndicacoesAdmin } from "@/components/IndicacoesAdmin";
+import { indicacoesAbertas } from "@/lib/indicarProfissional";
+import { SITE_URL } from "@/lib/site";
 import { pedidosSemProfissional } from "@/lib/orcamentos";
 import { filaIdentidade } from "@/lib/identidade";
 import { MetasPiloto } from "@/components/MetasPiloto";
@@ -17,7 +20,7 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminPage() {
   await garantirAdmin();
-  const [fila, numeros, dadosMetas, painel, identidades, semProfissional] = await Promise.all([
+  const [fila, numeros, dadosMetas, painel, identidades, semProfissional, indicados] = await Promise.all([
     filaModeracao(),
     resumoAdmin(),
     dadosMetasPiloto().catch(() => false as const),
@@ -25,6 +28,7 @@ export default async function AdminPage() {
     dadosPainel().catch((e) => (console.error("[painel]", e), false as const)),
     filaIdentidade().catch((e) => (console.error("[identidade]", e), null)),
     pedidosSemProfissional().catch((e) => (console.error("[sem profissional]", e), null)),
+    indicacoesAbertas().catch((e) => (console.error("[indicados]", e), null)),
   ]);
   return (
     <Pagina
@@ -41,6 +45,7 @@ export default async function AdminPage() {
           <span aria-hidden="true">→</span>
         </Link>
         {semProfissional && <PedidosSemProfissional pedidos={semProfissional} />}
+        {indicados && <IndicacoesAdmin indicacoes={indicados} site={SITE_URL} />}
         {identidades && <IdentidadeAdmin fila={identidades} />}
         {/* Se a consulta das metas falhar, a fila de moderação continua funcionando. */}
         {painel !== false && <PainelMetricas p={painel ?? painelDemonstracao()} demonstracao={!painel} />}

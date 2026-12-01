@@ -96,8 +96,13 @@ export default async function Buscar({ searchParams }: { searchParams: Promise<B
         </Link>
       </div>
 
+      <p className="mt-6 text-sm text-grafite/70">
+        Conhece um bom profissional que ainda não está aqui?{" "}
+        <Link href={`/indicar${f.categoria ? `?categoria=${f.categoria}` : ""}`} className="font-semibold underline underline-offset-4">Indique ele</Link>, a gente convida.
+      </p>
+
       {resultado.length > 0 && (
-        <p className="mt-6 text-sm text-grafite/70">
+        <p className="mt-2 text-sm text-grafite/70">
           Não achou quem queria?{" "}
           <Link href={linkPublicar} className="font-semibold underline underline-offset-4">Publique o que precisa</Link> e receba interessados.
         </p>

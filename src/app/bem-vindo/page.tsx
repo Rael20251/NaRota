@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, MessageCircle, Search, ShieldCheck, Sparkles, UserRound, Wallet } from "lucide-react";
+import { ArrowRight, BadgeCheck, HeartHandshake, MessageCircle, Search, ShieldCheck, Sparkles, UserRound, Wallet } from "lucide-react";
 import { Cabecalho, estaLogado } from "@/components/Pagina";
 import { visualProfissao } from "@/components/Profissao";
 import { cookies } from "next/headers";
@@ -48,6 +48,7 @@ export default async function BemVindo() {
           <Escolha href="/buscar" icone={<Search className="h-6 w-6" />} titulo="Preciso de um profissional" texto="Veja quem atende perto de você" destaque />
           <Escolha href="/ofereco" icone={<Wallet className="h-6 w-6" />} titulo="Quero divulgar meu trabalho" texto="Anúncio grátis, pronto em 5 minutos" />
           <Escolha href="/procuro-trabalho" icone={<BadgeCheck className="h-6 w-6" />} titulo="Estou procurando trabalho" texto="Vagas de diária e serviço" />
+          <Escolha href="/indicar" icone={<HeartHandshake className="h-6 w-6" />} titulo="Quero indicar um profissional" texto="Conhece alguém bom? A gente convida, de graça" />
         </div>
 
         <h2 className="mt-8 text-lg font-extrabold">Ou toque numa profissão</h2>

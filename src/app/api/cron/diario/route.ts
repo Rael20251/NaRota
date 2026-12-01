@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { cronAutorizado } from "@/lib/cron";
 import { rodarLembretes } from "@/lib/lembretes";
+import { limparIndicacoesAntigas } from "@/lib/indicarProfissional";
 import { limparFotosOrfas } from "@/lib/limpeza";
 import { enviarPerguntasFechou, whatsappAtivo } from "@/lib/whatsapp";
 
@@ -10,7 +11,7 @@ export const maxDuration = 60;
 /**
  * Rodado todo dia às 10h de Brasília pela Vercel (vercel.json). Só aceita a chamada com o CRON_SECRET.
  * Faz o "Fechou?" pelo WhatsApp e os lembretes (véspera, comparecimento, avaliar, destaque, anúncio parado, resumo semanal)
- * e apaga fotos órfãs do bucket público.
+ * e apaga fotos órfãs do bucket público e indicações de profissionais com mais de 60 dias.
  */
 export async function GET(req: NextRequest) {
   if (!cronAutorizado(req.headers.get("authorization"))) return NextResponse.json({ erro: "Não autorizado." }, { status: 401 });
@@ -27,6 +28,12 @@ export async function GET(req: NextRequest) {
   } catch (e) {
     console.error("[cron fotos órfãs]", e);
     resultado.fotos_orfas = "falhou";
+  }
+  try {
+    resultado.indicacoes_apagadas = await limparIndicacoesAntigas();
+  } catch (e) {
+    console.error("[cron indicações]", e);
+    resultado.indicacoes_apagadas = "falhou";
   }
   return NextResponse.json({ ok: true, ...resultado });
 }

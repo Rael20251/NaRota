@@ -29,6 +29,7 @@ export default function Privacidade() {
             a leitura (e se foi a primeira vez neste aparelho). Se você criar conta ou anunciar nesse período, isso conta para o motorista.
             O motorista vê só números (leituras, pessoas novas, contas, anúncios e contatos), nunca seu nome, telefone ou e-mail.
           </li>
+          <li>Indicação de profissional: o nome, o WhatsApp e a profissão de quem foi indicado, e o nome de quem indicou. Usamos o WhatsApp só para um convite e apagamos a indicação depois de 60 dias.</li>
           <li>Buscas: quantas buscas houve por profissão e cidade em cada dia, sem identificar quem buscou.</li>
           <li>Agenda do profissional (opcional): os compromissos que você mesmo anota, visíveis só para você.</li>
           <li>Destaque pago: e-mail, produto e valor, enviados ao Mercado Pago para gerar o Pix. O NaRota não vê dados do seu banco.</li>
