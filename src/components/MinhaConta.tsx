@@ -10,10 +10,11 @@ import { formatarTelefone, MSG_CONFIRMAR_TELEFONE } from "@/lib/telefone";
 import { ConfirmarTelefone } from "./ConfirmarTelefone";
 import { Avisos, IndicarColega, MeuDesempenho, PedidosParaVoce, VagasParaVoce, type Extras } from "./ContaExtras";
 import { Agenda } from "./Agenda";
+import { Divulgar, useContagem, type DadosDivulgar } from "./Divulgar";
 import { FotosAnuncio } from "./FotosAnuncio";
 import { VerificarIdentidade } from "./VerificarIdentidade";
 import { OpcoesRegiao } from "./OpcoesCatalogo";
-import { Cartao, estiloBotao, estiloBotaoClaro, estiloBotaoEscuro, estiloCampo } from "./ui";
+import { Cartao, estiloBotao, estiloBotaoClaro, estiloBotaoEscuro, estiloCampo, estiloPilula } from "./ui";
 
 const nomeStatus: Record<string, string> = {
   em_revisao: "Em revisão",
@@ -28,20 +29,33 @@ const nomeStatus: Record<string, string> = {
 const corStatus = (s: string) =>
   s === "publicado" || s === "aberta" ? "bg-limao text-grafite" : s.startsWith("oculta") || s === "oculto" ? "bg-red-100 text-red-800" : "bg-nevoa text-grafite/70";
 
-type Props = { conta: Conta; anuncios: AnuncioDaConta[]; vagas: VagaDaConta[]; motorista: MotoristaDaConta | null; extras?: Extras };
+type Props = {
+  conta: Conta;
+  anuncios: AnuncioDaConta[];
+  vagas: VagaDaConta[];
+  motorista: MotoristaDaConta | null;
+  extras?: Extras;
+  divulgar?: DadosDivulgar;
+};
 
-export function MinhaConta({ conta, anuncios, vagas, motorista, extras }: Props) {
+export function MinhaConta({ conta, anuncios, vagas, motorista, extras, divulgar }: Props) {
   const router = useRouter();
   const ativos = anuncios.filter((a) => a.status !== "oculto");
   const vagasAtivas = vagas.filter((v) => v.status === "em_revisao" || v.status === "aberta");
   const limite = conta.plano === "pro" ? 10 : 1;
   const anuncio = ativos[0];
+  const temQr = !!divulgar?.qr;
+  const painelDivulgar = divulgar && <Divulgar dados={divulgar} motoristaPendente={motorista?.status === "pendente" ? motorista.codigo : null} />;
 
   return (
+    <>
+    <Resumo anuncio={anuncio} vagasAbertas={vagasAtivas.length} extras={extras} divulgar={divulgar} />
+    <NavConta temAnuncio={!!anuncio} />
     <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
       <div className="space-y-4">
-        <MeusDados conta={conta} aoSalvar={() => router.refresh()} />
+        {temQr && painelDivulgar}
 
+        <div id="anuncio" className="scroll-mt-28">
         <Cartao>
           <Cabecalho titulo="Meu anúncio" sub="Seu perfil de profissional na busca. É por ele que os clientes te chamam." />
           {anuncios.length ? (
@@ -82,6 +96,9 @@ export function MinhaConta({ conta, anuncios, vagas, motorista, extras }: Props)
             <Link href="/ofereco" className={`${estiloBotao} mt-4`}>Criar meu anúncio</Link>
           )}
         </Cartao>
+        </div>
+
+        {!temQr && painelDivulgar}
 
         {anuncio && extras?.identidade && <VerificarIdentidade estado={extras.identidade} aoEnviar={() => router.refresh()} />}
         {anuncio && extras && <Agenda itens={extras.agenda ?? []} demonstracao={extras.agenda === null} lembrete={extras.avisosLigados} />}
@@ -89,6 +106,7 @@ export function MinhaConta({ conta, anuncios, vagas, motorista, extras }: Props)
         {anuncio && extras && <PedidosParaVoce pedidos={extras.pedidos} />}
         {anuncio && extras && <VagasParaVoce vagas={extras.vagas} categoria={anuncio.categoria} />}
 
+        <div id="vagas" className="scroll-mt-28 space-y-4">
         <PerfilContratante conta={conta} aoSalvar={() => router.refresh()} />
 
         <Cartao>
@@ -118,6 +136,11 @@ export function MinhaConta({ conta, anuncios, vagas, motorista, extras }: Props)
             <p className="mt-4 text-sm text-grafite/60">No plano grátis cabe 1 vaga aberta por vez. Encerre a atual para publicar outra.</p>
           )}
         </Cartao>
+        </div>
+
+        <div id="dados" className="scroll-mt-28">
+          <MeusDados conta={conta} aoSalvar={() => router.refresh()} />
+        </div>
       </div>
 
       <div className="space-y-4">
@@ -139,9 +162,11 @@ export function MinhaConta({ conta, anuncios, vagas, motorista, extras }: Props)
         </Cartao>
 
         {extras && <Avisos inicial={conta.avisos} ligados={extras.avisosLigados} />}
-        {extras?.linkConvite && <IndicarColega link={extras.linkConvite} indicados={extras.indicados} />}
+        {extras?.linkConvite && !divulgar?.convite && <IndicarColega link={extras.linkConvite} indicados={extras.indicados} />}
 
-        <Motorista motorista={motorista} temTelefone={!!conta.telefone} aoPedir={() => router.refresh()} />
+        <div id="motorista" className="scroll-mt-28">
+          <Motorista motorista={motorista} temTelefone={!!conta.telefone} aoPedir={() => router.refresh()} />
+        </div>
 
         <form action="/auth/sair" method="post">
           <button className={`${estiloBotaoClaro} w-full`}>Sair da conta</button>
@@ -150,6 +175,82 @@ export function MinhaConta({ conta, anuncios, vagas, motorista, extras }: Props)
         <SeusDados />
       </div>
     </div>
+    </>
+  );
+}
+
+/** Números do topo: o essencial da conta num relance, cada um leva à sua parte. */
+function Resumo({
+  anuncio,
+  vagasAbertas,
+  extras,
+  divulgar,
+}: {
+  anuncio?: AnuncioDaConta;
+  vagasAbertas: number;
+  extras?: Extras;
+  divulgar?: DadosDivulgar;
+}) {
+  const d = extras?.desempenho;
+  const itens: { rotulo: string; valor: number | string; href: string; destaque?: boolean }[] = [
+    {
+      rotulo: "Meu anúncio",
+      valor: anuncio ? (anuncio.pausado ? "Em pausa" : (nomeStatus[anuncio.status] ?? anuncio.status)) : "Criar",
+      href: anuncio ? "#anuncio" : "/ofereco",
+      destaque: !anuncio || anuncio.status === "publicado",
+    },
+    { rotulo: "Visitas em 7 dias", valor: d?.visitas7 ?? 0, href: "#anuncio" },
+    { rotulo: "Chamadas em 30 dias", valor: d?.contatos30 ?? 0, href: "#anuncio" },
+    divulgar?.qr
+      ? { rotulo: "Pelo seu QR hoje", valor: divulgar.qr.numeros.hoje, href: "#divulgar" }
+      : { rotulo: "Vagas abertas", valor: vagasAbertas, href: "#vagas" },
+  ];
+  return (
+    <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      {itens.map((i, n) => (
+        <a
+          key={i.rotulo}
+          href={i.href}
+          className={`toque group rounded-3xl p-4 shadow-leve transition-transform hover:-translate-y-0.5 motion-safe:animate-[surgir_.4s_ease-out_both] ${
+            i.destaque ? "bg-limao text-grafite" : "bg-white"
+          }`}
+          style={{ animationDelay: `${n * 60}ms` }}
+        >
+          <ValorResumo v={i.valor} />
+          <span className="mt-0.5 flex items-center justify-between text-sm text-grafite/60">
+            {i.rotulo}
+            <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">→</span>
+          </span>
+        </a>
+      ))}
+    </div>
+  );
+}
+
+function ValorResumo({ v }: { v: number | string }) {
+  const n = useContagem(typeof v === "number" ? v : 0);
+  return <span className="block font-titulo text-2xl font-extrabold tabular-nums sm:text-3xl">{typeof v === "number" ? n.toLocaleString("pt-BR") : v}</span>;
+}
+
+/** Atalhos fixos no topo para pular entre as partes da conta (no celular, rola para o lado). */
+function NavConta({ temAnuncio }: { temAnuncio: boolean }) {
+  const partes = [
+    ["#divulgar", "Divulgar"],
+    ["#anuncio", temAnuncio ? "Meu anúncio" : "Anunciar"],
+    ["#vagas", "Vagas"],
+    ["#motorista", "Motorista"],
+    ["#dados", "Meus dados"],
+  ] as const;
+  return (
+    <nav aria-label="Partes da conta" className="sticky top-16 z-20 -mx-4 mb-4 overflow-x-auto bg-nevoa/90 px-4 py-2 backdrop-blur sm:mx-0 sm:rounded-full sm:px-2">
+      <ul className="flex gap-2">
+        {partes.map(([href, r]) => (
+          <li key={href}>
+            <a href={href} className={estiloPilula(false)}>{r}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }
 

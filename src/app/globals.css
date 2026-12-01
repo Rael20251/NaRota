@@ -123,3 +123,7 @@ html.anima [data-revela-texto] { visibility: hidden; animation: aparece-tarde 0s
   .rolo > span:not(:first-child) { display: none; }
   html.anima [data-revela-texto] { visibility: visible; animation: none; }
 }
+
+/* Minha conta: barrinhas que crescem e blocos que surgem ao trocar de aba. */
+@keyframes crescer { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes surgir { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
