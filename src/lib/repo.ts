@@ -275,6 +275,28 @@ export type Papel = "contratante" | "profissional";
  */
 export type ResumoPedido = { id: string; nomeProfissional: string | null; tituloVaga: string | null; papel: Papel; lado: "dono" | "clicou"; token: string | null };
 
+/** Dono de um anúncio (perfil) ou de uma vaga. */
+export async function donoDoAlvo(s: SupabaseClient, tipo: "perfil" | "vaga", id: string): Promise<string | null> {
+  const r =
+    tipo === "perfil"
+      ? await s.from("perfis").select("usuario_id").eq("id", id).maybeSingle()
+      : await s.from("oportunidades").select("usuario_id:contratante_id").eq("id", id).maybeSingle();
+  return (r.data?.usuario_id as string | undefined) ?? null;
+}
+
+/**
+ * Motorista do QR (cookie de origem) a quem o contato ou o pagamento conta.
+ * Não conta quando a própria conta do motorista é uma das partes: senão daria para ganhar comissão
+ * pondo o próprio código no navegador e chamando ou pagando o próprio anúncio.
+ */
+export async function motoristaDaOrigem(s: SupabaseClient, codigo: string | undefined, partes: (string | null | undefined)[]) {
+  if (!codigo) return null;
+  const { data } = await s.from("motoristas").select("id, usuario_id").eq("codigo", codigo).eq("status", "ativo").maybeSingle();
+  if (!data) return null;
+  if (data.usuario_id && partes.some((p) => p && p === data.usuario_id)) return null;
+  return { id: data.id as string };
+}
+
 export async function criarPedido(d: { perfilId?: string; oportunidadeId?: string; motorista?: string; usuarioId?: string | null }) {
   const s = db();
   if (!s) {
@@ -284,7 +306,7 @@ export async function criarPedido(d: { perfilId?: string; oportunidadeId?: strin
   const perfil = d.perfilId ? await obterPerfil(d.perfilId) : null;
   const vaga = !perfil && d.oportunidadeId ? await obterOportunidade(d.oportunidadeId) : null;
   if (!perfil && !vaga) return null;
-  const motorista = d.motorista ? (await s.from("motoristas").select("id").eq("codigo", d.motorista).maybeSingle()).data : null;
+  const motorista = await motoristaDaOrigem(s, d.motorista, [d.usuarioId, await donoDoAlvo(s, perfil ? "perfil" : "vaga", (perfil ? d.perfilId : d.oportunidadeId)!)]);
   const { data, error } = await s
     .from("pedidos_contato")
     .insert({
@@ -678,10 +700,20 @@ export async function moderar(tipo: ItemModeracao["tipo"], id: string, aprovar: 
           : tipo === "motorista"
             ? await s.from("motoristas").update({ status: aprovar ? "ativo" : "recusado", ativo: aprovar }).eq("id", id)
             : tipo === "foto"
-              ? await s.from("perfil_fotos").update({ status: aprovar ? "aprovada" : "recusada" }).eq("id", id)
+              ? await moderarFoto(s, id, aprovar)
               : await resolverDenuncia(s, id, aprovar);
   falhou("moderar", r.error);
   return true;
+}
+
+/** Foto recusada sai do bucket público na hora (a linha fica, para contar no limite e no histórico). */
+async function moderarFoto(s: SupabaseClient, id: string, aprovar: boolean) {
+  const r = await s.from("perfil_fotos").update({ status: aprovar ? "aprovada" : "recusada" }).eq("id", id).select("caminho").maybeSingle();
+  if (!aprovar && r.data?.caminho) {
+    const rm = await s.storage.from("fotos").remove([r.data.caminho as string]);
+    if (rm.error) console.error("[moderar foto] arquivo não apagado:", rm.error.message);
+  }
+  return r;
 }
 
 /** Denúncia aceita: oculta o perfil, a vaga ou a avaliação denunciada. Nos dois casos a denúncia é encerrada. */

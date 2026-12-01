@@ -1,12 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
 import { SITE_URL } from "@/lib/site";
 import { MovimentoGlobal } from "@/components/movimento/MovimentoGlobal";
 
-const texto = Inter({ subsets: ["latin"], variable: "--fonte-texto", display: "swap" });
-const titulo = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["600", "700", "800"], variable: "--fonte-titulo", display: "swap" });
+// Fontes guardadas no próprio repositório: o build não depende mais do Google Fonts (que fazia o CI falhar às vezes).
+const texto = localFont({ src: "./fontes/inter.woff2", weight: "100 900", variable: "--fonte-texto", display: "swap" });
+const titulo = localFont({ src: "./fontes/plus-jakarta-sans.woff2", weight: "200 800", variable: "--fonte-titulo", display: "swap" });
 
 const descricao =
   "Encontre diarista, eletricista e outros profissionais perto de você no DF e no Entorno, ou divulgue seu trabalho de graça.";
