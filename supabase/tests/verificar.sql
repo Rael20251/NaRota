@@ -374,4 +374,42 @@ begin
   delete from usuarios where id = u;
 end $$;
 
+-- Identidade (20261205): aprovar dá nível 2, apaga os caminhos, vale para anúncio novo; recusar não dá selo
+do $$
+declare u uuid; pf uuid; pf2 uuid; v uuid; n integer; r record;
+begin
+  insert into usuarios (nome_publico, email, telefone) values ('Doc Teste', 'doc@exemplo.com', '5561911120001') returning id into u;
+  insert into perfis (usuario_id, categoria_id, titulo, descricao, status) values (u, 1, 'Doc', 'Anúncio do teste de identidade', 'publicado') returning id into pf;
+  insert into verificacoes_identidade (usuario_id, doc_caminho, selfie_caminho) values (u, 'a/doc.jpg', 'a/selfie.jpg') returning id into v;
+  begin
+    insert into verificacoes_identidade (usuario_id, doc_caminho, selfie_caminho) values (u, 'b/doc.jpg', 'b/selfie.jpg');
+    raise exception 'aceitou dois pedidos pendentes da mesma pessoa';
+  exception when unique_violation then null;
+  end;
+  select * into r from decidir_verificacao(v, false, 'ilegível');
+  if r.doc_caminho <> 'a/doc.jpg' then raise exception 'recusa não devolveu os caminhos para apagar'; end if;
+  select nivel_verificacao into n from perfis where id = pf;
+  if n <> 0 then raise exception 'recusa deu selo (nivel %)', n; end if;
+  insert into verificacoes_identidade (usuario_id, doc_caminho, selfie_caminho) values (u, 'c/doc.jpg', 'c/selfie.jpg') returning id into v;
+  perform decidir_verificacao(v, true, null);
+  select nivel_verificacao into n from perfis where id = pf;
+  if n <> 2 then raise exception 'aprovação não deu nível 2 (nivel %)', n; end if;
+  if exists (select 1 from verificacoes_identidade where usuario_id = u and (doc_caminho is not null or selfie_caminho is not null)) then
+    raise exception 'caminhos das imagens ficaram no banco depois da decisão';
+  end if;
+  if exists (select 1 from decidir_verificacao(v, false, null)) then raise exception 'decidiu duas vezes o mesmo pedido'; end if;
+  select nivel_verificacao into n from perfis where id = pf;
+  if n <> 2 then raise exception 'segunda decisão mexeu no selo (nivel %)', n; end if;
+  -- Trocar o telefone por um não confirmado não derruba o nível 2.
+  update usuarios set telefone = '5561911120002' where id = u;
+  select nivel_verificacao into n from perfis where id = pf;
+  if n <> 2 then raise exception 'troca de telefone derrubou o nível 2 (nivel %)', n; end if;
+  delete from perfis where id = pf;  -- plano grátis: 1 anúncio
+  insert into perfis (usuario_id, categoria_id, titulo, descricao, status) values (u, 2, 'Doc 2', 'Segundo anúncio do teste', 'em_revisao') returning id into pf2;
+  select nivel_verificacao into n from perfis where id = pf2;
+  if n <> 2 then raise exception 'anúncio novo não nasceu com nível 2 (nivel %)', n; end if;
+  delete from usuarios where id = u;
+  if exists (select 1 from verificacoes_identidade where usuario_id = u) then raise exception 'pedido de identidade ficou depois de apagar a conta'; end if;
+end $$;
+
 \echo 'Banco OK: todas as verificações passaram.'

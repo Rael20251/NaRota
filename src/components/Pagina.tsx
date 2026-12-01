@@ -20,7 +20,7 @@ export async function estaLogado() {
 export function Cabecalho({ logado, largura = "max-w-5xl", escuro = false }: { logado: boolean; largura?: string; escuro?: boolean }) {
   const passa = escuro ? "hover:bg-white/10 hover:text-white" : "hover:bg-nevoa hover:text-grafite";
   return (
-    <header className={`sticky top-0 z-30 border-b backdrop-blur-xl ${escuro ? "border-white/10 bg-grafite/75 text-white" : "border-linha bg-white/80"}`}>
+    <header className={`sticky top-0 print:hidden z-30 border-b backdrop-blur-xl ${escuro ? "border-white/10 bg-grafite/75 text-white" : "border-linha bg-white/80"}`}>
       <div className={`mx-auto flex ${largura} items-center justify-between gap-4 px-4 py-3`}>
         <Link href="/" aria-label="NaRota, início" className="toque" data-magnetico="0.25">
           <Logo claro={escuro} />
@@ -97,7 +97,7 @@ export function Rodape() {
     { href: "/privacidade", t: "Privacidade" },
   ];
   return (
-    <footer className="relative mt-8 overflow-hidden bg-grafite pb-24 text-white sm:pb-0">
+    <footer className="relative mt-8 print:hidden overflow-hidden bg-grafite pb-24 text-white sm:pb-0">
       <div className="mx-auto grid max-w-5xl grid-cols-1 gap-8 px-4 pt-12 sm:grid-cols-[1fr_auto]">
         <div data-revela>
           <p className="font-titulo text-2xl font-extrabold leading-tight sm:text-3xl">
