@@ -1,5 +1,5 @@
 import { Pagina } from "@/components/Pagina";
-import { LimiteGratis, PrecisaEntrar } from "@/components/PrecisaEntrar";
+import { LimiteGratis } from "@/components/PrecisaEntrar";
 import { PublicarVaga, type SugestaoVaga } from "@/components/PublicarVaga";
 import { categorias, regioes } from "@/lib/catalogo";
 import { proximaData } from "@/lib/quando";
@@ -29,7 +29,8 @@ export default async function Contratar({ searchParams }: { searchParams: Promis
   let conteudo: React.ReactNode = <PublicarVaga exigirCodigo={whatsappAtivo()} sugestao={sugestao} />;
   if (s.tipo === "entrar") {
     const qs = new URLSearchParams(Object.entries(busca).filter(([, v]) => typeof v === "string" && v) as [string, string][]).toString();
-    conteudo = <PrecisaEntrar proximo={`/contratar${qs ? `?${qs}` : ""}`} oQue="publicar uma vaga" />;
+    // Mostra o formulário primeiro; o login só é pedido no fim, e o rascunho volta preenchido.
+    conteudo = <PublicarVaga sugestao={sugestao} entrarAntes={`/contratar${qs ? `?${qs}` : ""}`} />;
   }
   if (s.tipo === "conta") {
     const abertas = s.vagas.filter((v) => v.status === "em_revisao" || v.status === "aberta").length;

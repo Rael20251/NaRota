@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { nomeRegiao, regioesPorGrupo, semAcento } from "@/lib/catalogo";
+import { MAIS_PROCURADAS, nomeRegiao, regioesComPiloto, semAcento } from "@/lib/catalogo";
 import { estiloCampo } from "./ui";
 
 /** Escolha de várias cidades: as marcadas ficam no topo, com busca por nome e lista agrupada. */
@@ -43,7 +43,9 @@ export function EscolherRegioes({ valor, mudar, maximo = 15 }: { valor: string[]
             aria-label="Buscar cidade"
           />
           <div className="max-h-64 overflow-y-auto p-2">
-            {regioesPorGrupo.map((g) => {
+            {regioesComPiloto.map((g) => {
+              // Ao procurar pelo nome, "Mais procuradas" sairia repetido.
+              if (termo && g.grupo === MAIS_PROCURADAS) return null;
               const lista = g.regioes
                 .filter((r) => !termo || semAcento(r.nome).includes(termo) || r.apelidos?.some((a) => a.includes(termo)))
                 .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));

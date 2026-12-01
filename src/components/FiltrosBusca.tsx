@@ -6,6 +6,7 @@ import { CalendarDays, ChevronDown, MapPin, Search, X } from "lucide-react";
 import { Gaveta } from "./Gaveta";
 import { IconeProfissao } from "./Profissao";
 import { estiloPilula } from "./ui";
+import { MAIS_PROCURADAS } from "@/lib/catalogo";
 
 type Opcao = { slug: string; nome: string };
 type Filtros = { categoria?: string; regiao?: string; dia?: string; q?: string };
@@ -111,6 +112,8 @@ export function FiltrosBusca({
             <button type="button" onClick={() => ir({ regiao: undefined })} className={estiloPilula(!f.regiao)}>Todas as cidades</button>
           </div>
           {grupos.map((g) => {
+            // "Mais procuradas" repete cidades: some quando a pessoa procura pelo nome.
+            if (g.grupo === MAIS_PROCURADAS && filtroCidade.trim()) return null;
             const lista = g.regioes.filter((r) => semAcento(r.nome).includes(semAcento(filtroCidade.trim())));
             if (!lista.length) return null;
             return (

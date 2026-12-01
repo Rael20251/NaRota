@@ -51,9 +51,9 @@ export async function criarOrcamento(o: NovoOrcamento): Promise<Escolhido[]> {
   if (error) throw new Error(`orcamento perfis: ${error.message}`);
   // Não manda o pedido para o próprio anúncio de quem pediu.
   const lista = (perfis ?? []).filter((p) => p.usuario_id !== o.usuarioId);
-  if (!lista.length) return [];
+  // Sem ninguém na região, o pedido é guardado mesmo assim (modo concierge): a equipe vê no /admin e chama a pessoa.
   const semana = new Date(Date.now() - 7 * 86400000).toISOString();
-  const { data: envios } = await s.from("orcamento_envios").select("perfil_id").in("perfil_id", lista.map((p) => p.id)).gte("criado_em", semana);
+  const { data: envios } = !lista.length ? { data: [] } : await s.from("orcamento_envios").select("perfil_id").in("perfil_id", lista.map((p) => p.id)).gte("criado_em", semana);
   const recebidos = new Map<string, number>();
   for (const e of envios ?? []) recebidos.set(e.perfil_id as string, (recebidos.get(e.perfil_id as string) ?? 0) + 1);
   const escolhidos = ordenarCandidatos(
@@ -141,4 +141,33 @@ export async function pedidosRecebidos(usuarioId: string): Promise<PedidoRecebid
       em: l.criado_em,
       pedidoId: l.pedido_id,
     }));
+}
+
+export type PedidoSemProfissional = { id: string; nome: string; telefone: string; categoria: string; regiao: string; descricao: string; quando: string | null; em: string };
+
+/** Pedidos de orçamento dos últimos 30 dias que não acharam profissional e ninguém atendeu ainda. */
+export async function pedidosSemProfissional(): Promise<PedidoSemProfissional[] | null> {
+  const s = db();
+  if (!s) return null;
+  const { data, error } = await s
+    .from("pedidos_orcamento")
+    .select("id, nome, telefone, descricao, quando, criado_em, categorias(slug), regioes(slug), orcamento_envios(perfil_id)")
+    .is("atendido_em", null)
+    .gte("criado_em", new Date(Date.now() - 30 * 86400000).toISOString())
+    .order("criado_em", { ascending: false })
+    .limit(100);
+  if (error) throw new Error(`pedidosSemProfissional: ${error.message}`);
+  type Linha = { id: string; nome: string; telefone: string; descricao: string; quando: string | null; criado_em: string; categorias: { slug: string } | null; regioes: { slug: string } | null; orcamento_envios: unknown[] | null };
+  return ((data ?? []) as unknown as Linha[])
+    .filter((l) => !l.orcamento_envios?.length)
+    .map((l) => ({ id: l.id, nome: l.nome, telefone: l.telefone, categoria: l.categorias?.slug ?? "", regiao: l.regioes?.slug ?? "", descricao: l.descricao, quando: l.quando, em: l.criado_em }));
+}
+
+/** A equipe já chamou a pessoa: o pedido sai da lista. */
+export async function marcarAtendido(id: string) {
+  const s = db();
+  if (!s) return true;
+  const { error } = await s.from("pedidos_orcamento").update({ atendido_em: new Date().toISOString() }).eq("id", id).is("atendido_em", null);
+  if (error) throw new Error(`marcarAtendido: ${error.message}`);
+  return true;
 }

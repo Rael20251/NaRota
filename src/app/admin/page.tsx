@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Admin } from "@/components/Admin";
 import { IdentidadeAdmin } from "@/components/IdentidadeAdmin";
+import { PedidosSemProfissional } from "@/components/PedidosSemProfissional";
+import { pedidosSemProfissional } from "@/lib/orcamentos";
 import { filaIdentidade } from "@/lib/identidade";
 import { MetasPiloto } from "@/components/MetasPiloto";
 import { Pagina } from "@/components/Pagina";
@@ -15,13 +17,14 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminPage() {
   await garantirAdmin();
-  const [fila, numeros, dadosMetas, painel, identidades] = await Promise.all([
+  const [fila, numeros, dadosMetas, painel, identidades, semProfissional] = await Promise.all([
     filaModeracao(),
     resumoAdmin(),
     dadosMetasPiloto().catch(() => false as const),
     // Se o painel falhar (ex.: migração ainda não aplicada), a moderação continua funcionando.
     dadosPainel().catch((e) => (console.error("[painel]", e), false as const)),
     filaIdentidade().catch((e) => (console.error("[identidade]", e), null)),
+    pedidosSemProfissional().catch((e) => (console.error("[sem profissional]", e), null)),
   ]);
   return (
     <Pagina
@@ -37,6 +40,7 @@ export default async function AdminPage() {
           <span><b>Relatório da semana e do piloto</b><span className="block text-sm text-white/60">Por motorista, comparecimento e metas. Imprimir ou baixar planilha.</span></span>
           <span aria-hidden="true">→</span>
         </Link>
+        {semProfissional && <PedidosSemProfissional pedidos={semProfissional} />}
         {identidades && <IdentidadeAdmin fila={identidades} />}
         {/* Se a consulta das metas falhar, a fila de moderação continua funcionando. */}
         {painel !== false && <PainelMetricas p={painel ?? painelDemonstracao()} demonstracao={!painel} />}

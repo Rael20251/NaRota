@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { FiltrosBusca } from "@/components/FiltrosBusca";
 import { BellRing } from "lucide-react";
-import { categorias, nomeCategoria, nomeRegiao, regioesPorGrupo } from "@/lib/catalogo";
+import { categorias, MAIS_PROCURADAS, nomeCategoria, nomeRegiao, regioesComPiloto, regioesPorGrupo } from "@/lib/catalogo";
 import { Pagina } from "@/components/Pagina";
 import { CartaoPerfil, estiloBotaoEscuro } from "@/components/ui";
 import { dias } from "@/lib/dados";
@@ -15,9 +15,9 @@ export const metadata = { title: "Buscar profissional · NaRota" };
 const listaCategorias = [...categorias]
   .sort((a, b) => (a.slug === "outros" ? 1 : b.slug === "outros" ? -1 : a.nome.localeCompare(b.nome, "pt-BR")))
   .map((c) => ({ slug: c.slug, nome: c.nome }));
-const listaGrupos = regioesPorGrupo.map((g) => ({
+const listaGrupos = regioesComPiloto.map((g) => ({
   grupo: g.grupo,
-  regioes: [...g.regioes].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR")).map((r) => ({ slug: r.slug, nome: r.nome })),
+  regioes: (g.grupo === MAIS_PROCURADAS ? g.regioes : [...g.regioes].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"))).map((r) => ({ slug: r.slug, nome: r.nome })),
 }));
 
 type Busca = { categoria?: string; regiao?: string; dia?: string; q?: string };

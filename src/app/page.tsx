@@ -299,7 +299,7 @@ export default async function Home() {
             <div>
               <IconeProfissao slug="diarista" tamanho="lg" />
               <h2 data-revela-texto className="mt-5 max-w-md text-3xl font-extrabold tracking-tight sm:text-5xl">Faz algum serviço?</h2>
-              <p data-revela className="mt-3 max-w-md text-white/70">Toque na sua profissão, marque o que faz e onde atende. Em 2 minutos seu anúncio fica pronto, de graça.</p>
+              <p data-revela className="mt-3 max-w-md text-white/70">Toque na sua profissão, marque o que faz e onde atende. Em 5 minutos seu anúncio fica pronto, de graça.</p>
             </div>
             <Link
               href="/ofereco"

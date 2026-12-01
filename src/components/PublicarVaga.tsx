@@ -17,11 +17,14 @@ export function PublicarVaga({
   inicial,
   sugestao,
   exigirCodigo = false,
+  entrarAntes,
 }: {
   inicial?: { quem: string; zap: string };
   sugestao?: SugestaoVaga;
   /** Pede o código do WhatsApp antes de publicar (quando o envio automático está ligado). */
   exigirCodigo?: boolean;
+  /** Sem conta: a pessoa preenche tudo e só entra no fim. Caminho para voltar depois de entrar. */
+  entrarAntes?: string;
 }) {
   const [zapConfirmado, setZapConfirmado] = useState(false);
   const [enviado, setEnviado] = useState(false);
@@ -55,7 +58,7 @@ export function PublicarVaga({
   const hoje = hojeEmBrasilia();
   const dataOk = f.dataFlexivel || (!!f.dataInicio && f.dataInicio >= hoje && (!f.dataFim || f.dataFim >= f.dataInicio));
   const horaOk = f.horarioACombinar || !!f.horaInicio;
-  const valido = f.quem && f.categoria && f.regiao && f.titulo && dataOk && horaOk && f.descricao && f.zap.replace(/\D/g, "").length >= 10 && f.aceite && (!exigirCodigo || zapConfirmado);
+  const valido = f.quem && f.categoria && f.regiao && f.titulo && dataOk && horaOk && f.descricao && f.zap.replace(/\D/g, "").length >= 10 && f.aceite && (!exigirCodigo || !!entrarAntes || zapConfirmado);
   const agenda = {
     dataInicio: f.dataFlexivel ? null : f.dataInicio || null,
     dataFim: f.dataFlexivel || !f.dataFim ? null : f.dataFim,
@@ -145,7 +148,18 @@ export function PublicarVaga({
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        if (valido) publicar();
+        if (!valido) return;
+        if (entrarAntes) {
+          // O rascunho já está guardado (sessionStorage): entra e volta para o formulário preenchido.
+          try {
+            sessionStorage.setItem(RASCUNHO, JSON.stringify({ ...f, aceite: false }));
+          } catch {
+            // Segue para o login mesmo assim.
+          }
+          window.location.assign(`/entrar?proximo=${encodeURIComponent(entrarAntes)}`);
+          return;
+        }
+        publicar();
       }}
       className="relative mx-auto max-w-2xl"
     >
@@ -252,7 +266,7 @@ export function PublicarVaga({
             Seu WhatsApp
             <input inputMode="tel" value={f.zap} onChange={muda("zap")} placeholder="(61) 9 0000-0000" className={`${estiloCampo} mt-1`} />
           </label>
-          {exigirCodigo && (
+          {exigirCodigo && !entrarAntes && (
             <div className="sm:col-span-2">
               <ConfirmarTelefone telefone={f.zap} confirmado={zapConfirmado} onConfirmado={setZapConfirmado} />
             </div>
@@ -266,8 +280,9 @@ export function PublicarVaga({
           </label>
         </div>
         <button disabled={!valido || enviando} className={`${estiloBotao} mt-6 w-full sm:w-auto`}>
-          {enviando ? "Publicando…" : "Publicar de graça"}
+          {enviando ? "Publicando…" : entrarAntes ? "Entrar e publicar" : "Publicar de graça"}
         </button>
+        {entrarAntes && <p className="mt-2 text-sm text-grafite/60">Para publicar, entre com o Google ou com o seu e-mail. O que você preencheu fica guardado.</p>}
         {erro && <p role="alert" className="mt-3 text-sm font-semibold text-red-700">{erro}</p>}
       </Cartao>
     </form>
