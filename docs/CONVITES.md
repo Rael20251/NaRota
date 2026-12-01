@@ -13,7 +13,7 @@ Troque `[SEU NOME]` e confira o link antes de mandar. Enquanto não houver domí
 > Oi, [NOME]! Tudo bem? Aqui é o [SEU NOME].
 > Estou começando o **NaRota**, um site para quem mora em Águas Claras e na Asa Sul achar diarista e profissional de reparos perto de casa. O cliente te chama direto no seu WhatsApp.
 > Anunciar é **grátis** e o NaRota **não cobra nada por cliente nem fica com parte do seu serviço**.
-> Você conta o que faz (pode ser por voz) e o site monta o anúncio. Leva uns 5 minutos:
+> Você conta o que faz (toca na profissão e marca onde atende) e o site monta o anúncio. Leva uns 5 minutos:
 > https://narota-theta.vercel.app/ofereco
 > Se travar em alguma parte, me chama que eu te ajudo.
 

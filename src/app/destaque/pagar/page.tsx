@@ -45,7 +45,7 @@ export default async function PagarDestaque({ searchParams }: { searchParams: Pr
             {id && <p role="alert" className="mb-3 text-sm font-semibold text-red-700">Não encontramos esse anúncio. Confira o link.</p>}
             <label className="block text-sm font-semibold">
               Link do seu {plano.alvo === "perfil" ? "perfil" : "anúncio de vaga"}
-              <input name="link" required placeholder={plano.alvo === "perfil" ? "narota.com.br/profissional/…" : "narota.com.br/oportunidade/…"} className={`${estiloCampo} mt-1`} />
+              <input name="link" required placeholder={plano.alvo === "perfil" ? "link do seu perfil (…/profissional/…)" : "link da sua vaga (…/oportunidade/…)"} className={`${estiloCampo} mt-1`} />
             </label>
             <p className="mt-1 text-xs text-grafite/50">
               Dica: abra seu {plano.alvo === "perfil" ? "perfil" : "anúncio"} e toque em “Destacar”, que já traz tudo preenchido.

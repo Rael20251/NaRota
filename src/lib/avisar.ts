@@ -1,9 +1,8 @@
 import "server-only";
 import { SITE_URL } from "./site";
 
-// Enquanto o domínio não está no ar, o link aponta para o endereço da Vercel.
-export const urlDoSite = () =>
-  process.env.NEXT_PUBLIC_SITE_URL ? SITE_URL : process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : SITE_URL;
+// O endereço (Vercel agora, narota.com.br depois) é decidido em lib/site.ts.
+export const urlDoSite = () => SITE_URL;
 
 /**
  * Manda um e-mail para a equipe quando entra algo para revisar.
