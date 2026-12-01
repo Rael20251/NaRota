@@ -13,6 +13,12 @@ export const metadata = {
 
 export const revalidate = 300;
 
+/** Nome curto para caber no quadradinho do celular ("Montador de móveis" vira "Montador"). */
+const nomeCurto = (slug: string) => {
+  const n = nomeCategoria(slug).replace(/\s*\(.*\)$/, "");
+  return n.length > 12 ? n.split(" ")[0] : n;
+};
+
 const PROFISSOES_DESTAQUE = ["diarista", "reparos", "eletricista", "encanador", "pintor", "montador"];
 
 const ganhos = [
@@ -70,32 +76,35 @@ export default async function Profissionais() {
           </Cartao>
         </div>
 
-        <section className="order-first rounded-3xl bg-grafite p-5 text-white shadow-leve sm:p-6 lg:order-none">
-          <p className="inline-flex items-center gap-1.5 rounded-full bg-limao px-2.5 py-1 text-xs font-extrabold text-grafite">
+        <Cartao className="order-first relative overflow-hidden lg:order-none">
+          <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-limao/40 blur-3xl" />
+          <p className="relative inline-flex items-center gap-1.5 rounded-full bg-limao-claro px-2.5 py-1 text-xs font-bold text-verde">
             <Sparkles aria-hidden="true" className="h-3.5 w-3.5" /> Fundadores do bairro
           </p>
-          <h2 className="mt-3 font-titulo text-2xl font-extrabold">Seja um dos {FUNDADORES_POR_CIDADE} primeiros</h2>
-          <p className="mt-2 text-sm text-white/75">
-            Os {FUNDADORES_POR_CIDADE} primeiros anúncios aprovados de cada profissão em cada cidade ganham o selo <b className="text-limao">Fundador</b> para
-            sempre e {DIAS_DESTAQUE_FUNDADOR} dias de destaque grátis no topo da busca.
+          <h2 className="relative mt-3 font-titulo text-xl font-extrabold">Seja um dos {FUNDADORES_POR_CIDADE} primeiros</h2>
+          <p className="relative mt-1.5 text-sm text-grafite/70">
+            Os {FUNDADORES_POR_CIDADE} primeiros aprovados de cada profissão em cada cidade ganham o selo <b className="text-verde">Fundador</b> e{" "}
+            {DIAS_DESTAQUE_FUNDADOR} dias no topo da busca, de graça.
           </p>
           {REGIOES_PILOTO.map((regiao) => {
             const daqui = vagas.filter((v) => v.regiao === regiao);
             if (!daqui.length) return null;
             return (
-              <div key={regiao} className="mt-5">
-                <h3 className="text-sm font-bold text-white/60">{nomeRegiao(regiao)}</h3>
-                <ul className="mt-2 grid gap-2">
+              <div key={regiao} className="relative mt-5">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-grafite/50">{nomeRegiao(regiao)}</h3>
+                <ul className="mt-2 grid grid-cols-2 gap-2">
                   {daqui.map((v) => (
                     <li key={v.categoria}>
                       <Link
                         href={`/ofereco?categoria=${v.categoria}&regiao=${v.regiao}`}
-                        className="toque flex items-center gap-3 rounded-2xl bg-white/5 p-2.5 ring-1 ring-white/10 transition hover:bg-white/10"
+                        className="toque flex h-full items-center gap-2.5 rounded-2xl bg-nevoa p-2.5 transition-colors hover:bg-limao-claro"
                       >
                         <IconeProfissao slug={v.categoria} tamanho="sm" />
-                        <span className="min-w-0 flex-1 truncate text-sm font-semibold">{nomeCategoria(v.categoria)}</span>
-                        <span className={`shrink-0 text-xs font-bold ${v.restantes ? "text-limao" : "text-white/50"}`}>
-                          {v.restantes ? `faltam ${v.restantes} ${v.restantes === 1 ? "vaga" : "vagas"}` : "esgotado"}
+                        <span className="min-w-0 leading-tight">
+                          <span className="block truncate text-[13px] font-semibold">{nomeCurto(v.categoria)}</span>
+                          <span className={`block text-xs ${v.restantes ? "font-bold text-verde" : "text-grafite/50"}`}>
+                            {v.restantes ? `${v.restantes} ${v.restantes === 1 ? "vaga" : "vagas"}` : "esgotado"}
+                          </span>
                         </span>
                       </Link>
                     </li>
@@ -104,12 +113,12 @@ export default async function Profissionais() {
               </div>
             );
           })}
-          <p className="mt-5 flex items-start gap-2 text-xs text-white/60">
+          <p className="relative mt-4 flex items-start gap-2 text-xs text-grafite/55">
             <Star aria-hidden="true" className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-            Vale para todas as profissões e cidades do DF e do Entorno, não só as listadas. O selo entra sozinho quando o anúncio é aprovado.
+            Vale para todas as profissões e cidades do DF e do Entorno. O selo entra sozinho na aprovação.
           </p>
-          <Link href="/ofereco" className={`${estiloBotao} mt-5 w-full`}>Quero ser fundador</Link>
-        </section>
+          <Link href="/ofereco" className={`${estiloBotao} relative mt-4 w-full`}>Quero ser fundador</Link>
+        </Cartao>
       </div>
     </Pagina>
   );
