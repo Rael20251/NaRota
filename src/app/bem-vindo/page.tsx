@@ -3,7 +3,10 @@ import Link from "next/link";
 import { ArrowRight, BadgeCheck, MessageCircle, Search, ShieldCheck, Sparkles, UserRound, Wallet } from "lucide-react";
 import { Cabecalho, estaLogado } from "@/components/Pagina";
 import { visualProfissao } from "@/components/Profissao";
+import { cookies } from "next/headers";
 import { categorias } from "@/lib/catalogo";
+import { statusMotorista } from "@/lib/contas";
+import { COOKIE_ORIGEM } from "@/middleware";
 
 export const metadata: Metadata = {
   title: "Bem-vindo ao NaRota",
@@ -19,7 +22,10 @@ const atalhos = ["diarista", "eletricista", "encanador", "reparos", "pintor", "a
  * leve (sem animações pesadas), botões grandes e uma escolha por vez.
  */
 export default async function BemVindo() {
-  const logado = await estaLogado();
+  const codigo = (await cookies()).get(COOKIE_ORIGEM)?.value;
+  const [logado, situacao] = await Promise.all([estaLogado(), codigo ? statusMotorista(codigo).catch(() => null) : null]);
+  // O selo só aparece com um código de motorista aprovado: um link errado não finge que está certo.
+  const indicado = situacao === "ativo";
   const lista = atalhos.map((s) => categorias.find((c) => c.slug === s)).filter((c) => !!c);
   return (
     <>
@@ -27,10 +33,10 @@ export default async function BemVindo() {
       <main className="mx-auto max-w-xl px-4 pb-16 pt-6">
         <section className="rounded-[28px] bg-grafite p-6 text-white">
           <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-white/80">
-            <Sparkles aria-hidden="true" className="h-3.5 w-3.5 text-limao" /> Indicado pelo seu motorista
+            <Sparkles aria-hidden="true" className="h-3.5 w-3.5 text-limao" /> {indicado ? "Indicado pelo seu motorista" : "Bem-vindo ao NaRota"}
           </p>
           <h1 className="mt-4 text-[2rem] font-extrabold leading-[1.1] tracking-tight">
-            Oi! Que bom que você <span className="text-limao">leu o QR.</span>
+            Oi! Que bom que você <span className="text-limao">{indicado ? "leu o QR." : "chegou."}</span>
           </h1>
           <p className="mt-3 text-base text-white/75">
             O NaRota liga você a diaristas, eletricistas e outros profissionais do DF e do Entorno. Você fala direto com eles no WhatsApp, sem pagar taxa.
@@ -40,7 +46,7 @@ export default async function BemVindo() {
         <h2 className="mt-8 text-lg font-extrabold">O que você quer fazer?</h2>
         <div className="mt-3 grid gap-3">
           <Escolha href="/buscar" icone={<Search className="h-6 w-6" />} titulo="Preciso de um profissional" texto="Veja quem atende perto de você" destaque />
-          <Escolha href="/ofereco" icone={<Wallet className="h-6 w-6" />} titulo="Quero divulgar meu trabalho" texto="Anúncio grátis, pronto em 2 minutos" />
+          <Escolha href="/ofereco" icone={<Wallet className="h-6 w-6" />} titulo="Quero divulgar meu trabalho" texto="Anúncio grátis, pronto em 5 minutos" />
           <Escolha href="/procuro-trabalho" icone={<BadgeCheck className="h-6 w-6" />} titulo="Estou procurando trabalho" texto="Vagas de diária e serviço" />
         </div>
 

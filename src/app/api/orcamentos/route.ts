@@ -4,7 +4,7 @@ import { caiuNaIsca, chaveIp, dentroDoLimite } from "@/lib/antispam";
 import { falhaInterna, lerCorpo } from "@/lib/api";
 import { sessaoAtual } from "@/lib/auth";
 import { avisarEquipe } from "@/lib/avisar";
-import { categorias, regioes } from "@/lib/catalogo";
+import { categorias, nomeCategoria, nomeRegiao, regioes } from "@/lib/catalogo";
 import { contaDaSessao } from "@/lib/contas";
 import { criarOrcamento } from "@/lib/orcamentos";
 import { normalizarTelefone } from "@/lib/repo";
@@ -34,7 +34,13 @@ export async function POST(req: NextRequest) {
     const sessao = await sessaoAtual();
     const conta = sessao ? await contaDaSessao(sessao).catch(() => null) : null;
     const escolhidos = await criarOrcamento({ ...c.dados, telefone, usuarioId: conta?.id });
-    await avisarEquipe("pedido de orçamento", [`${c.dados.nome} pediu ${c.dados.categoria} em ${c.dados.regiao}.`, `Enviado para ${escolhidos.length} profissional(is).`]);
+    const servico = `${nomeCategoria(c.dados.categoria).toLowerCase()} em ${nomeRegiao(c.dados.regiao)}`;
+    await avisarEquipe(
+      escolhidos.length ? "pedido de orçamento" : `pedido SEM profissional: ${servico}`,
+      escolhidos.length
+        ? [`${c.dados.nome} pediu ${servico}.`, `Enviado para ${escolhidos.length} profissional(is).`]
+        : [`${c.dados.nome} pediu ${servico} e ainda não há ninguém publicado.`, `"${c.dados.descricao}"`, "Ache alguém e chame a pessoa no WhatsApp: a lista está no /admin, em Pedidos sem profissional."],
+    );
     return NextResponse.json({ escolhidos }, { status: 201 });
   } catch (e) {
     return falhaInterna("orcamentos", e);

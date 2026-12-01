@@ -467,7 +467,7 @@ export function CadastroProfissional({
           <h2 className="mt-2 text-2xl font-extrabold">{editar ? "Alterações enviadas" : "Perfil enviado"}, {nome.split(" ")[0]}!</h2>
           <p className="mx-auto mt-2 max-w-md text-grafite/70">
             {salvoDeVerdade
-              ? "Recebemos seu perfil. Ele entra na busca depois de uma revisão rápida da equipe, e avisamos você pelo WhatsApp."
+              ? "Recebemos seu perfil. Ele entra na busca depois de uma revisão rápida da equipe, e avisamos você por e-mail. A equipe também pode te chamar no WhatsApp."
               : "Na versão de demonstração ele não é salvo. Na versão real, o perfil entra na busca depois de uma revisão rápida."}
           </p>
           <div className="mx-auto mt-6 max-w-md rounded-2xl bg-nevoa p-4 text-left ring-1 ring-linha">

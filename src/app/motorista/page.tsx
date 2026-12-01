@@ -59,7 +59,7 @@ export default async function Motorista({ searchParams }: { searchParams: Promis
               {codigo && (
                 <p role="alert" className="mt-3 rounded-xl bg-limao-claro p-3 text-sm font-semibold">
                   {status === "pendente"
-                    ? `O código ${codigo} ainda está em análise. Avisamos pelo WhatsApp quando for aprovado.`
+                    ? `O código ${codigo} ainda está em análise. A equipe te chama no WhatsApp quando for aprovado.`
                     : status === "recusado"
                       ? `O código ${codigo} não está ativo. Fale com a equipe pela página de ajuda.`
                       : `Não encontramos o código ${codigo}. Confira se digitou certo.`}

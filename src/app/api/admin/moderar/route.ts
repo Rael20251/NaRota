@@ -3,7 +3,7 @@ import { notificarAlertas } from "@/lib/alertas";
 import { avisarAnuncioAprovado, avisarVagaNova } from "@/lib/lembretes";
 import { z } from "zod";
 import { falhaInterna, lerCorpo } from "@/lib/api";
-import { moderar } from "@/lib/repo";
+import { ErroCodigo, moderar } from "@/lib/repo";
 import { bloqueioAdmin } from "@/lib/adminServidor";
 
 // Protegida pela senha do /admin no middleware e conferida de novo aqui.
@@ -11,6 +11,7 @@ const Esquema = z.object({
   tipo: z.enum(["perfil", "vaga", "avaliacao", "denuncia", "motorista", "foto"]),
   id: z.string().uuid(),
   aprovar: z.boolean(),
+  codigo: z.string().trim().max(12).optional(),
 });
 
 export async function POST(req: NextRequest) {
@@ -19,7 +20,7 @@ export async function POST(req: NextRequest) {
   const c = await lerCorpo(req, Esquema);
   if (c.erro) return c.erro;
   try {
-    await moderar(c.dados.tipo, c.dados.id, c.dados.aprovar);
+    await moderar(c.dados.tipo, c.dados.id, c.dados.aprovar, c.dados.tipo === "motorista" ? c.dados.codigo || undefined : undefined);
     // Aprovado: avisa quem tinha alerta compatível (depois de responder ao painel).
     const { tipo, id, aprovar } = c.dados;
     if (aprovar && (tipo === "perfil" || tipo === "vaga")) after(() => notificarAlertas(tipo, id));
@@ -28,6 +29,7 @@ export async function POST(req: NextRequest) {
     if (aprovar && tipo === "vaga") after(() => avisarVagaNova(id));
     return NextResponse.json({ ok: true });
   } catch (e) {
+    if (e instanceof ErroCodigo) return NextResponse.json({ erro: e.message }, { status: 400 });
     return falhaInterna("moderar", e);
   }
 }

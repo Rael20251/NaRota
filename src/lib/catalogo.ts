@@ -102,6 +102,15 @@ export const regioes: Regiao[] = [
 
 export const regioesPorGrupo = gruposRegiao.map((g) => ({ grupo: g, regioes: regioes.filter((r) => r.grupo === g) }));
 
+/** Cidades do piloto: aparecem primeiro nas listas, para quem chega pelo QR achar rápido. */
+export const REGIOES_PILOTO = ["aguas-claras", "asa-sul"];
+export const MAIS_PROCURADAS = "Mais procuradas";
+/** Os grupos de sempre, com "Mais procuradas" (as cidades do piloto) no topo. */
+export const regioesComPiloto = [
+  { grupo: MAIS_PROCURADAS, regioes: REGIOES_PILOTO.map((slug) => regioes.find((r) => r.slug === slug)!).filter(Boolean) },
+  ...regioesPorGrupo,
+];
+
 export const nomeCategoria = (slug: string) => categorias.find((c) => c.slug === slug)?.nome ?? slug;
 export const nomeRegiao = (slug: string) => regioes.find((r) => r.slug === slug)?.nome ?? slug;
 

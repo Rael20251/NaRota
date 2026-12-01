@@ -1,4 +1,4 @@
-import { categorias, regioesPorGrupo } from "@/lib/catalogo";
+import { categorias, MAIS_PROCURADAS, regioesComPiloto } from "@/lib/catalogo";
 
 /** <option>s de profissão, em ordem alfabética com "Outros" no fim. */
 export function OpcoesCategoria() {
@@ -12,13 +12,13 @@ export function OpcoesCategoria() {
   );
 }
 
-/** <option>s de cidade, agrupadas em Plano Piloto, demais RAs e Entorno. */
+/** <option>s de cidade: "Mais procuradas" (piloto) no topo, depois Plano Piloto, demais RAs e Entorno. */
 export function OpcoesRegiao() {
   return (
     <>
-      {regioesPorGrupo.map((g) => (
+      {regioesComPiloto.map((g) => (
         <optgroup key={g.grupo} label={g.grupo}>
-          {[...g.regioes].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR")).map((r) => (
+          {(g.grupo === MAIS_PROCURADAS ? g.regioes : [...g.regioes].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"))).map((r) => (
             <option key={r.slug} value={r.slug}>{r.nome}</option>
           ))}
         </optgroup>

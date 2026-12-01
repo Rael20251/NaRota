@@ -624,7 +624,7 @@ export async function metricasMotorista(codigo: string): Promise<SemanaMotorista
 
 // Moderação -------------------------------------------------------------------
 
-export type ItemModeracao = { id: string; tipo: "perfil" | "vaga" | "avaliacao" | "denuncia" | "motorista" | "foto"; titulo: string; detalhe: string; imagem?: string };
+export type ItemModeracao = { id: string; tipo: "perfil" | "vaga" | "avaliacao" | "denuncia" | "motorista" | "foto"; titulo: string; detalhe: string; imagem?: string; codigo?: string };
 
 export async function filaModeracao(): Promise<ItemModeracao[] | null> {
   const s = db();
@@ -672,6 +672,7 @@ export async function filaModeracao(): Promise<ItemModeracao[] | null> {
       id: x.id,
       tipo: "motorista" as const,
       titulo: `Motorista parceiro: ${x.nome} (${x.codigo})`,
+      codigo: x.codigo as string,
       detalhe: [x.aplicativo, x.carro, x.telefone ? `WhatsApp ${x.telefone}` : "sem WhatsApp"].filter(Boolean).join(" · "),
     })),
     ...(f.data ?? []).map((x) => {
@@ -687,7 +688,10 @@ export async function filaModeracao(): Promise<ItemModeracao[] | null> {
   ];
 }
 
-export async function moderar(tipo: ItemModeracao["tipo"], id: string, aprovar: boolean) {
+/** Código de motorista: só letras e números, 3 a 12 caracteres (é impresso no adesivo e falado na corrida). */
+export const CODIGO_MOTORISTA = /^[A-Z0-9]{3,12}$/;
+
+export async function moderar(tipo: ItemModeracao["tipo"], id: string, aprovar: boolean, codigo?: string) {
   const s = db();
   if (!s) return true;
   const r =
@@ -698,13 +702,29 @@ export async function moderar(tipo: ItemModeracao["tipo"], id: string, aprovar: 
         : tipo === "avaliacao"
           ? await s.from("avaliacoes").update({ moderacao: aprovar ? "publicada" : "oculta" }).eq("id", id)
           : tipo === "motorista"
-            ? await s.from("motoristas").update({ status: aprovar ? "ativo" : "recusado", ativo: aprovar }).eq("id", id)
+            ? await moderarMotorista(s, id, aprovar, codigo)
             : tipo === "foto"
               ? await moderarFoto(s, id, aprovar)
               : await resolverDenuncia(s, id, aprovar);
   falhou("moderar", r.error);
   return true;
 }
+
+/** Na aprovação, o admin pode trocar o código por um mais curto (só antes de ativar: depois o QR já foi impresso). */
+async function moderarMotorista(s: SupabaseClient, id: string, aprovar: boolean, codigo?: string) {
+  const novo = aprovar && codigo ? codigo.trim().toUpperCase() : undefined;
+  if (novo && !CODIGO_MOTORISTA.test(novo)) throw new ErroCodigo("O código precisa ter de 3 a 12 letras ou números, sem espaço.");
+  const r = await s
+    .from("motoristas")
+    .update({ status: aprovar ? "ativo" : "recusado", ativo: aprovar, ...(novo ? { codigo: novo } : {}) })
+    .eq("id", id)
+    .eq("status", "pendente");
+  if (r.error?.code === "23505") throw new ErroCodigo(`O código ${novo} já é de outro motorista. Escolha outro.`);
+  return r;
+}
+
+/** Erro que a API pode mostrar ao admin como está. */
+export class ErroCodigo extends Error {}
 
 /** Foto recusada sai do bucket público na hora (a linha fica, para contar no limite e no histórico). */
 async function moderarFoto(s: SupabaseClient, id: string, aprovar: boolean) {

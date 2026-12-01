@@ -14,7 +14,7 @@ export default async function Ofereco({ searchParams }: { searchParams: Promise<
   const tipoInicial = tipo === "trabalho" ? "trabalho" : tipo === "servicos" ? "servicos" : undefined;
   const s = await situacaoParaPublicar();
   const moldura = (filho: React.ReactNode, titulo = "Divulgue seu trabalho de graça") => (
-    <Pagina titulo={titulo} sub="Toque na sua profissão, marque o que faz e onde atende. Leva uns 2 minutos.">
+    <Pagina titulo={titulo} sub="Toque na sua profissão, marque o que faz e onde atende. Leva uns 5 minutos.">
       {filho}
       <p className="mt-6 text-center text-sm text-grafite/60">
         Quer receber mais chamadas? Veja as <Link href="/dicas" className="font-semibold underline underline-offset-4">dicas para montar um bom anúncio</Link>.
