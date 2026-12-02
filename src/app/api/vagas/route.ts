@@ -1,4 +1,5 @@
 import { after, NextResponse, type NextRequest } from "next/server";
+import { registrarAceite } from "@/lib/aceites";
 import { z } from "zod";
 import { COOKIE_ORIGEM } from "@/middleware";
 import { exigirConta, lerCorpo, responderErro } from "@/lib/api";
@@ -81,6 +82,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ erro: "Muitas vagas deste aparelho. Tente mais tarde." }, { status: 429 });
     }
     const r = await publicarVaga({ ...resto, quando, agenda, telefone, usuarioId, motorista: req.cookies.get(COOKIE_ORIGEM)?.value });
+    if (r && r.id !== "demo") after(() => registrarAceite(req.headers, { contexto: "vaga", usuarioId, telefone }));
     if (r && r.id !== "demo") after(() => avisarEquipe("nova vaga", [`${resto.quem} · ${nomeRegiao(resto.regiao)}`, resto.titulo]));
     return NextResponse.json(r, { status: 201 });
   } catch (e) {

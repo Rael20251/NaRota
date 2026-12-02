@@ -21,7 +21,7 @@ export async function dadosRelatorio(p: Periodo): Promise<DadosRelatorio | null>
     s.from("perfis").select("id", { count: "exact", head: true }).gte("criado_em", noPeriodo.gte).lt("criado_em", noPeriodo.lt),
     s.from("perfis").select("id", { count: "exact", head: true }).eq("status", "publicado"),
     s.from("avaliacoes").select("nota").gte("criado_em", noPeriodo.gte).lt("criado_em", noPeriodo.lt).limit(MAX),
-    s.from("destaques").select("valor_centavos, motorista_id, perfis(usuarios(origem_motorista))").eq("pagamento", "pago").gte("criado_em", noPeriodo.gte).lt("criado_em", noPeriodo.lt).limit(MAX),
+    s.from("destaques").select("valor_centavos, motorista_id, perfis(usuarios(origem_motorista))").eq("pagamento", "pago").neq("produto", "fundador").gte("criado_em", noPeriodo.gte).lt("criado_em", noPeriodo.lt).limit(MAX),
     s.from("pedidos_orcamento").select("id", { count: "exact", head: true }).gte("criado_em", noPeriodo.gte).lt("criado_em", noPeriodo.lt),
     s.from("denuncias").select("id", { count: "exact", head: true }).gte("criado_em", noPeriodo.gte).lt("criado_em", noPeriodo.lt),
     s.from("verificacoes_identidade").select("id", { count: "exact", head: true }).eq("status", "aprovada").gte("decidido_em", noPeriodo.gte).lt("decidido_em", noPeriodo.lt),

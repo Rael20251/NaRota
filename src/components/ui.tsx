@@ -64,6 +64,7 @@ export function CartaoPerfil({ p }: { p: Perfil }) {
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-titulo text-base font-bold">{p.nome}</span>
           {emDestaque(p) && <Etiqueta>Destaque</Etiqueta>}
+          {p.fundador && <Etiqueta escura>Fundador</Etiqueta>}
           {p.pausado && <span className="text-[11px] font-semibold text-grafite/50">Em pausa</span>}
         </div>
         <p className="truncate text-sm text-grafite/60">{p.titulo}</p>

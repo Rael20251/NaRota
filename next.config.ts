@@ -35,6 +35,8 @@ const cabecalhos = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // O cartão do profissional (imagem gerada no servidor) lê estas fontes do disco.
+  outputFileTracingIncludes: { "/profissional/[id]/cartao": ["./src/app/fontes/*.ttf"] },
   async headers() {
     return [{ source: "/:path*", headers: cabecalhos }];
   },

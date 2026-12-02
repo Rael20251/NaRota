@@ -1,4 +1,5 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { after, NextResponse, type NextRequest } from "next/server";
+import { registrarAceite } from "@/lib/aceites";
 import { z } from "zod";
 import { falhaInterna, lerCorpo } from "@/lib/api";
 import { alertasDisponiveis, criarAlerta } from "@/lib/alertas";
@@ -39,6 +40,7 @@ export async function POST(req: NextRequest) {
   }
   try {
     const r = await criarAlerta(criterios, email, confirmado);
+    if (r.ok) after(() => registrarAceite(req.headers, { contexto: "alerta" }));
     return r.ok ? NextResponse.json({ ok: true, confirmar: r.confirmar }, { status: 201 }) : NextResponse.json({ erro: r.erro }, { status: 409 });
   } catch (e) {
     return falhaInterna("alertas", e);

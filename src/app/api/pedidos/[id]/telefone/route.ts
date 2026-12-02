@@ -1,4 +1,5 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { after, NextResponse, type NextRequest } from "next/server";
+import { registrarAceite } from "@/lib/aceites";
 import { z } from "zod";
 import { chaveIp, dentroDoLimite } from "@/lib/antispam";
 import { falhaInterna, lerCorpo } from "@/lib/api";
@@ -17,6 +18,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   if (!(await dentroDoLimite(`lembrete:${chaveIp(req)}`, 20, 60))) return NextResponse.json({ erro: "Muitos pedidos seguidos. Espere um pouco." }, { status: 429 });
   try {
     if (!(await guardarTelefoneDoClique((await params).id, telefone))) return NextResponse.json({ erro: "Contato não encontrado." }, { status: 404 });
+    after(() => registrarAceite(req.headers, { contexto: "contato", telefone }));
     return NextResponse.json({ ok: true });
   } catch (e) {
     return falhaInterna("lembrete", e);

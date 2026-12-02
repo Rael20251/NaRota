@@ -1,5 +1,5 @@
 import "server-only";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { COOKIE_CONVITE, COOKIE_ORIGEM } from "@/middleware";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { db } from "./repo";
@@ -79,6 +79,16 @@ export async function contaDaSessao(sessao: Sessao, motorista?: string, convite?
     .select("id, nome_publico, email, telefone, contratante_nome, contratante_tipo, plano, avisos, codigo_convite")
     .single();
   falhou("criar conta", novo.error);
+  // Quem cria a conta aceita os Termos e a Privacidade (o aviso fica junto dos botões de entrar).
+  const { registrarAceite } = await import("./aceites");
+  let cab: Awaited<ReturnType<typeof headers>> | null = null;
+  try {
+    cab = await headers();
+  } catch {
+    // Fora de uma requisição: sem IP.
+  }
+  await s.from("usuarios").update({ aceitou_termos_em: new Date().toISOString() }).eq("id", (novo.data as { id: string }).id);
+  await registrarAceite(cab, { contexto: "conta", usuarioId: (novo.data as { id: string }).id });
   return linhaParaConta(novo.data as Record<string, unknown>, null);
 }
 

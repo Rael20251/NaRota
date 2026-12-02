@@ -1,4 +1,5 @@
 import { after, NextResponse, type NextRequest } from "next/server";
+import { registrarAceite } from "@/lib/aceites";
 import { z } from "zod";
 import { lerCorpo, responderErro } from "@/lib/api";
 import { caiuNaIsca, chaveIp, dentroDoLimite } from "@/lib/antispam";
@@ -32,6 +33,7 @@ export async function POST(req: NextRequest) {
   try {
     const { aceite: _a, site: _s, ...resto } = c.dados;
     const m = await pedirMotoristaSemConta({ ...resto, telefone });
+    if (m.codigo !== "DEMO") after(() => registrarAceite(req.headers, { contexto: "motorista", telefone }));
     if (m.novo && m.codigo !== "DEMO") {
       after(() => avisarEquipe("novo motorista parceiro", [`${resto.nome} (${m.codigo})`, `${resto.aplicativo} · ${resto.carro}`, `WhatsApp ${telefone}`]));
     }

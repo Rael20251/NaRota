@@ -2,6 +2,7 @@ import { Pagina } from "@/components/Pagina";
 import Link from "next/link";
 import { Texto } from "@/components/Texto";
 import { canaisSuporte } from "@/lib/suporte";
+import { controlador, VERSAO_TERMOS, VIGENCIA_TERMOS } from "@/lib/termos";
 
 export const metadata = { title: "Política de Privacidade · NaRota" };
 
@@ -10,10 +11,27 @@ export default function Privacidade() {
   // Encarregado (DPO): definido na Vercel. Sem os dados, o texto avisa que serão publicados.
   const dpoNome = process.env.ENCARREGADO_NOME?.trim();
   const dpoEmail = process.env.ENCARREGADO_EMAIL?.trim();
+  const c = controlador();
+  const contato = dpoEmail || canais.email || c.email;
   return (
-    <Pagina titulo="Política de Privacidade" sub="Como o NaRota trata seus dados, conforme a LGPD. Rascunho para o piloto.">
+    <Pagina titulo="Política de Privacidade" sub="Como o NaRota trata seus dados pessoais, conforme a Lei Geral de Proteção de Dados (Lei 13.709/2018).">
       <Texto>
-        <p className="!mt-0 rounded-xl bg-limao-claro p-3 text-sm font-semibold">Versão de rascunho · dezembro de 2026</p>
+        <p className="!mt-0 rounded-xl bg-limao-claro p-3 text-sm font-semibold">
+          Versão {VERSAO_TERMOS} · em vigor desde {VIGENCIA_TERMOS}
+        </p>
+        <h2>Quem cuida dos seus dados</h2>
+        <p>
+          O controlador dos dados é {c.nome ? <b>{c.nome}</b> : "o responsável pelo NaRota"}
+          {c.documento ? `, ${c.documento}` : ""}, em {c.cidade}. Para qualquer assunto de privacidade, fale com a gente
+          {contato ? (
+            <>
+              {" "}pelo e-mail <a href={`mailto:${contato}`}>{contato}</a>
+            </>
+          ) : (
+            <> pelos canais da página <Link href="/ajuda">Ajuda e contato</Link></>
+          )}
+          .
+        </p>
         <h2>Dados que coletamos</h2>
         <ul>
           <li>Conta: e-mail (ou o nome e o e-mail que o Google informa, se você entrar com Google), nome público, telefone (WhatsApp) e cidade.</li>
@@ -25,10 +43,16 @@ export default function Privacidade() {
             para barrar robôs e leituras repetidas do QR, apagado em até 1 dia.
           </li>
           <li>
+            Prova do aceite: quando você aceita os Termos e esta Política (ao criar conta, publicar, pedir orçamento, indicar ou deixar o
+            WhatsApp), guardamos a data, a versão aceita e o endereço IP. O IP é apagado depois de 6 meses (é o registro de acesso que o
+            Marco Civil da Internet manda guardar); a data e a versão ficam 5 anos, para provar o aceite se houver disputa.
+          </li>
+          <li>
             QR do motorista parceiro: quando você lê o QR no carro, o código do motorista fica guardado num cookie por 30 dias e contamos
             a leitura (e se foi a primeira vez neste aparelho). Se você criar conta ou anunciar nesse período, isso conta para o motorista.
             O motorista vê só números (leituras, pessoas novas, contas, anúncios e contatos), nunca seu nome, telefone ou e-mail.
           </li>
+          <li>Indicação de profissional: o nome, o WhatsApp e a profissão de quem foi indicado, e o nome de quem indicou. Usamos o WhatsApp só para um convite. Se o profissional não anunciar, apagamos a indicação depois de 60 dias; se anunciar, ela passa a contar no perfil dele (o primeiro nome e o motivo de quem indicou só aparecem com a permissão dessa pessoa).</li>
           <li>Buscas: quantas buscas houve por profissão e cidade em cada dia, sem identificar quem buscou.</li>
           <li>Agenda do profissional (opcional): os compromissos que você mesmo anota, visíveis só para você.</li>
           <li>Destaque pago: e-mail, produto e valor, enviados ao Mercado Pago para gerar o Pix. O NaRota não vê dados do seu banco.</li>
@@ -84,11 +108,14 @@ export default function Privacidade() {
           Algumas dessas empresas podem processar dados fora do Brasil. Nesses casos, a transferência segue as regras da LGPD (art. 33),
           com as garantias contratuais oferecidas por elas.
         </p>
-        <h2>Bases legais</h2>
-        <p>
-          Execução do serviço que você pediu (publicar perfil ou vaga), legítimo interesse (segurança e prevenção de fraude) e
-          consentimento (verificação de documentos e comunicações opcionais).
-        </p>
+        <h2>Bases legais (LGPD, art. 7º)</h2>
+        <ul>
+          <li>Execução de contrato e procedimentos a seu pedido: conta, anúncio, vaga, pedido de orçamento, contato pelo WhatsApp, avaliações e destaque pago.</li>
+          <li>Legítimo interesse: segurança, prevenção de golpes e robôs, moderação, números agregados do QR e convite a profissionais indicados por clientes. Você pode se opor pelos canais de contato.</li>
+          <li>Cumprimento de obrigação legal: registros de acesso (Marco Civil, art. 15) e dados fiscais do pagamento do destaque.</li>
+          <li>Exercício de direitos: guardar a prova do aceite e registros para nos defender em processos.</li>
+          <li>Consentimento: selo de identidade (documento e selfie), alertas de busca, “Fechou?” para quem só clicou e mensagens opcionais. Você pode retirar quando quiser.</li>
+        </ul>
         <h2>WhatsApp</h2>
         <p>
           As mensagens automáticas são enviadas pela plataforma oficial do WhatsApp (Meta), que recebe o número e o texto da mensagem
@@ -96,24 +123,60 @@ export default function Privacidade() {
         </p>
         <h2>Seus direitos</h2>
         <p>
-          Você pode ver, corrigir, baixar e apagar seus dados, apagar seu anúncio a qualquer momento e retirar consentimentos. Com conta,
+          Você pode confirmar se tratamos seus dados, ver, corrigir, baixar (portabilidade) e apagar seus dados, saber com quem
+          compartilhamos, se opor a um tratamento e retirar consentimentos (LGPD, art. 18). Respondemos em até 15 dias. Com conta,
           faça isso em “Minha conta”; sem conta, peça pelos canais em <Link href="/ajuda">Ajuda e contato</Link>
           {canais.email ? ` ou pelo e-mail ${canais.email}` : ""}. Alertas de busca são cancelados pelo link do próprio e-mail. Se achar que seus dados foram mal usados, você também pode
           reclamar na Autoridade Nacional de Proteção de Dados (ANPD), em gov.br/anpd.
         </p>
         <h2>Por quanto tempo guardamos</h2>
+        <ul>
+          <li>Conta, anúncio e vagas: enquanto a conta estiver ativa. Ao apagar a conta, removemos na hora o perfil, as fotos, as vagas, a agenda, os pedidos de orçamento e o cadastro de motorista parceiro; o resto (como registros de contato sem seu nome) em até 30 dias.</li>
+          <li>Documentos do selo de identidade: apagados logo depois da conferência.</li>
+          <li>Resumo do IP contra robôs: até 1 dia.</li>
+          <li>IP da prova de aceite: 6 meses. Data e versão do aceite: 5 anos.</li>
+          <li>Indicação de profissional que não anunciou: 60 dias.</li>
+          <li>Pagamentos do destaque: pelo prazo que a lei fiscal exigir (em geral, 5 anos).</li>
+          <li>Números do QR e das buscas: só como contagem, sem identificar ninguém.</li>
+        </ul>
+        <p>Podemos guardar por mais tempo o que uma autoridade ou a Justiça mandar guardar.</p>
+        <h2>Ordem da busca</h2>
         <p>
-          Enquanto sua conta estiver ativa. Ao apagar a conta, removemos na hora o perfil, as fotos, as vagas, a agenda, os pedidos de
-          orçamento e o cadastro de motorista parceiro; o que sobrar (como registros de contato sem seu nome) em até 30 dias, exceto o que a
-          lei obrigar a guardar. Os números de indicação ficam só como contagem, sem identificar ninguém.
+          A busca mostra primeiro os anúncios com destaque (sempre identificados) e depois ordena pelo selo de verificação e pelas avaliações;
+          anúncios em pausa vão para o fim. O pedido de orçamento vai primeiro para quem recebeu menos pedidos na semana, para dividir as
+          oportunidades. Nenhuma decisão sobre você é tomada só por computador: a
+          aprovação de anúncios é feita por uma pessoa da equipe, e você pode pedir revisão de qualquer decisão.
         </p>
-        <h2>Encarregado (DPO)</h2>
+        <h2>Segurança</h2>
+        <p>
+          Os dados ficam em banco protegido, com acesso só pelo servidor do site, conexão criptografada (HTTPS), senhas e chaves fora do
+          código e limite de tentativas contra robôs. Nenhum sistema é 100% seguro: se acontecer um incidente que possa causar risco ou dano
+          relevante a você, avisaremos você e a ANPD, como manda a lei.
+        </p>
+        <h2>Menores de idade</h2>
+        <p>O NaRota é só para maiores de 18 anos. Se soubermos de uma conta de menor, ela será apagada.</p>
+        <h2>Mudanças nesta Política</h2>
+        <p>
+          Quando mudarmos algo importante, a versão e a data no topo mudam e avisamos no site ou por e-mail antes de valer.
+        </p>
+        <h2>Encarregado (DPO) e canal de atendimento</h2>
         {dpoNome && dpoEmail ? (
           <p>
             {dpoNome} · <a href={`mailto:${dpoEmail}`}>{dpoEmail}</a>
           </p>
         ) : (
-          <p>O nome e o contato do encarregado serão publicados aqui antes do lançamento.</p>
+          <p>
+            Como agente de tratamento de pequeno porte, o NaRota está dispensado de indicar um encarregado (Resolução CD/ANPD nº 2/2022, art.
+            11), mas mantém um canal para receber pedidos e reclamações sobre dados pessoais
+            {contato ? (
+              <>
+                : <a href={`mailto:${contato}`}>{contato}</a>
+              </>
+            ) : (
+              <>, na página <Link href="/ajuda">Ajuda e contato</Link></>
+            )}
+            .
+          </p>
         )}
       </Texto>
     </Pagina>

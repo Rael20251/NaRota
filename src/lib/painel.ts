@@ -125,7 +125,7 @@ export async function dadosPainel(agora = new Date()): Promise<Painel | null> {
     s.from("acessos_qr").select("id", { count: "exact", head: true }),
     s.from("acessos_qr").select("id", { count: "exact", head: true }).gte("criado_em", desde30Iso),
     s.from("usuarios").select("id", { count: "exact", head: true }).not("origem_motorista", "is", null),
-    s.from("destaques").select("valor_centavos, fim, criado_em").eq("pagamento", "pago").limit(5000),
+    s.from("destaques").select("valor_centavos, fim, criado_em").eq("pagamento", "pago").neq("produto", "fundador").limit(5000),
     s.from("usuarios").select("id", { count: "exact", head: true }).eq("plano", "pro"),
     s.from("buscas_dia").select("dia, categoria, regiao, total").gte("dia", somarDias(hoje, -59)).limit(10000),
     s.from("perfil_visitas").select("visitas").gte("dia", desde30).limit(20000),

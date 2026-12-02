@@ -55,6 +55,7 @@ type LinhaPerfil = {
   compareceu_vezes?: number;
   comparecimento_total?: number;
   responde_rapido?: number;
+  fundador_em?: string | null;
 };
 
 type LinhaAvaliacao = {
@@ -90,6 +91,7 @@ export function linhaParaPerfil(l: LinhaPerfil, avaliacoes: Avaliacao[] = []): P
     pausado: !!l.pausado,
     fotos: (l.fotos ?? []).map(urlFoto),
     respondeRapido: Number(l.responde_rapido ?? 0),
+    fundador: !!l.fundador_em,
     comparecimento: Number(l.comparecimento_total ?? 0) > 0 ? { foi: Number(l.compareceu_vezes ?? 0), total: Number(l.comparecimento_total) } : undefined,
     // Na listagem, a média vem pronta da visão; repetimos a nota para os cartões calcularem igual.
     avaliacoes: avaliacoes.length
@@ -774,7 +776,7 @@ export async function dadosMetasPiloto(): Promise<DadosMetas | null> {
     s.from("acessos_qr").select("id", { count: "exact", head: true }),
     s.from("pedidos_contato").select("id", { count: "exact", head: true }),
     s.from("pedidos_contato").select("id", { count: "exact", head: true }).eq("estado_contratante", "fechou").eq("estado_profissional", "fechou"),
-    s.from("destaques").select("id", { count: "exact", head: true }).eq("pagamento", "pago"),
+    s.from("destaques").select("id", { count: "exact", head: true }).eq("pagamento", "pago").neq("produto", "fundador"),
   ]);
   falhou("metas", p.error ?? q.error ?? c.error ?? f.error ?? d.error);
   return {

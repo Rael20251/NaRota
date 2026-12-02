@@ -53,6 +53,7 @@ export function CadastroProfissional({
   exigirCodigo = false,
   entrarAntes,
   retomar = false,
+  sugestao,
 }: {
   tipoInicial?: Tipo;
   inicial?: { nome: string; zap: string };
@@ -63,24 +64,34 @@ export function CadastroProfissional({
   entrarAntes?: string;
   /** Voltou do login: recupera o rascunho guardado e abre na etapa final. */
   retomar?: boolean;
+  /** Cadastro assistido: o link já traz a profissão, a cidade e o nome. */
+  sugestao?: { categoria?: string; regiao?: string; nome?: string };
 }) {
   const [zapConfirmado, setZapConfirmado] = useState(false);
-  const [etapa, setEtapa] = useState<Etapa>(editar || tipoInicial ? "servico" : "tipo");
+  const [etapa, setEtapa] = useState<Etapa>(editar || tipoInicial || sugestao?.categoria ? "servico" : "tipo");
   const [tipo, setTipo] = useState<Tipo>(editar?.tipo ?? tipoInicial ?? "servicos");
   const isca = useRef<HTMLInputElement>(null);
   const [erro, setErro] = useState("");
-  const [perfil, setPerfil] = useState<PerfilSugerido>(editar ? { ...editar, dias: editar.dias as Dia[], turnos: (editar.turnos ?? []) as Turno[], avisos: [] } : vazio);
+  const [perfil, setPerfil] = useState<PerfilSugerido>(
+    editar
+      ? { ...editar, dias: editar.dias as Dia[], turnos: (editar.turnos ?? []) as Turno[], avisos: [] }
+      : { ...vazio, categoria: sugestao?.categoria ?? "", regioes: sugestao?.regiao ? [sugestao.regiao] : [] },
+  );
   // Texto livre só é usado se a pessoa escrever; senão montamos um a partir do que ela marcou.
   const [sobre, setSobre] = useState(editar?.descricao ?? "");
   const [outroServico, setOutroServico] = useState("");
   const [buscaProfissao, setBuscaProfissao] = useState("");
   const achadas = filtrarProfissoes(buscaProfissao);
   // A profissão já escolhida continua visível mesmo que não combine com o que foi escrito.
-  const profissoesFiltradas = achadas.some((c) => c.slug === perfil.categoria) || !perfil.categoria
-    ? achadas
-    : [...categoriasOrdenadas.filter((c) => c.slug === perfil.categoria), ...achadas];
+  // Veio de um convite com a profissão escolhida: mostra só ela (com "Trocar profissão"), sem a lista inteira.
+  const [soEscolhida, setSoEscolhida] = useState(!!sugestao?.categoria && !editar);
+  const profissoesFiltradas = soEscolhida && perfil.categoria && !buscaProfissao.trim()
+    ? categoriasOrdenadas.filter((c) => c.slug === perfil.categoria)
+    : achadas.some((c) => c.slug === perfil.categoria) || !perfil.categoria
+      ? achadas
+      : [...categoriasOrdenadas.filter((c) => c.slug === perfil.categoria), ...achadas];
   const [aCombinar, setACombinar] = useState(editar ? editar.precoMin == null : true);
-  const [nome, setNome] = useState(inicial?.nome ?? "");
+  const [nome, setNome] = useState(inicial?.nome ?? sugestao?.nome ?? "");
   const [zap, setZap] = useState(inicial?.zap ?? "");
   const [aceite, setAceite] = useState(false);
   const [publicando, setPublicando] = useState(false);
@@ -248,6 +259,11 @@ export function CadastroProfissional({
               </button>
             ))}
           </div>
+          {soEscolhida && perfil.categoria && !buscaProfissao.trim() && (
+            <button type="button" onClick={() => setSoEscolhida(false)} className="mt-2 text-sm font-semibold underline underline-offset-4">
+              Trocar profissão
+            </button>
+          )}
 
           {perfil.categoria && (
             <fieldset className="mt-6">
