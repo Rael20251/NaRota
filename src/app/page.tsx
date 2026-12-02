@@ -61,7 +61,7 @@ export default async function Home() {
       <section className="relative isolate overflow-hidden bg-grafite text-white" data-flutua-area>
         <div className="aurora" aria-hidden="true"><i /><i /><i /></div>
         <div className="grade-fina" aria-hidden="true" />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 pb-14 pt-10 sm:pb-20 sm:pt-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)] xl:grid-cols-[minmax(0,1fr)_440px]">
+        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 pb-14 pt-10 sm:pb-20 sm:pt-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)] xl:grid-cols-[minmax(0,1fr)_540px]">
           <div className="min-w-0">
           {/* O letreiro da marca, trocando de profissão como o do ônibus. */}
           <LetreiroAnimado profissoes={letreiro} className="mb-6 block h-auto w-full max-w-[22rem] drop-shadow-[0_18px_40px_rgba(198,244,50,.18)] sm:max-w-md" />
