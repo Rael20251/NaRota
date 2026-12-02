@@ -5,13 +5,13 @@ import { enviar } from "@/lib/enviar";
 import { guardarContato } from "@/lib/meus";
 
 /**
- * Registra o pedido de contato antes de abrir o WhatsApp.
- * É esse registro que permite perguntar "Fechou?" dois dias depois.
+ * Registra o pedido de contato e só então recebe o número e abre o WhatsApp.
+ * O número não vai escrito na página (ninguém consegue copiar os números em massa),
+ * e é esse registro que permite perguntar "Fechou?" dois dias depois.
  */
 export function BotaoWhatsApp({
   perfilId,
   oportunidadeId,
-  numero,
   mensagem,
   rotulo = "Chamar no WhatsApp",
   lembrete = false,
@@ -20,7 +20,6 @@ export function BotaoWhatsApp({
 }: {
   perfilId?: string;
   oportunidadeId?: string;
-  numero: string;
   mensagem: string;
   rotulo?: string;
   /** Oferece receber o "Fechou?" pelo WhatsApp (só quando o envio automático está ligado). */
@@ -32,28 +31,38 @@ export function BotaoWhatsApp({
 }) {
   const [enviando, setEnviando] = useState(false);
   const [pedido, setPedido] = useState<string | null>(null);
+  const [erro, setErro] = useState("");
 
   async function chamar() {
     setEnviando(true);
+    setErro("");
     const janela = window.open("", "_blank");
+    let numero: string | null = null;
     try {
       const r = await fetch("/api/pedidos", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ perfilId, oportunidadeId }),
       });
-      const dados = (await r.json()) as { id?: string };
-      if (dados.id) {
+      const dados = (await r.json()) as { id?: string; whatsapp?: string; erro?: string };
+      if (dados.id && dados.whatsapp) {
+        numero = dados.whatsapp;
         setPedido(dados.id);
         guardarContato({ pedidoId: dados.id, perfilId, oportunidadeId, titulo: titulo ?? rotulo, em: new Date().toISOString() });
+      } else {
+        setErro(dados.erro ?? "Não deu para abrir o contato agora. Tente de novo.");
       }
     } catch {
-      // Sem registro o contato ainda acontece; só não haverá a pergunta "Fechou?".
+      setErro("Sem conexão. Confira a internet e tente de novo.");
+    }
+    setEnviando(false);
+    if (!numero) {
+      janela?.close();
+      return;
     }
     const url = `https://wa.me/${numero}?text=${encodeURIComponent(mensagem)}`;
     if (janela) janela.location.href = url;
     else window.location.href = url;
-    setEnviando(false);
   }
 
   return (
@@ -71,6 +80,7 @@ export function BotaoWhatsApp({
         </svg>
         {enviando ? "Abrindo…" : rotulo}
       </button>
+      {erro && <p role="alert" className="mt-2 text-sm font-semibold text-red-700">{erro}</p>}
       {pedido && (
         <div className="mt-3 rounded-2xl bg-nevoa p-3 text-sm">
           <p>

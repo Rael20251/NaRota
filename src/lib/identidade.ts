@@ -1,6 +1,8 @@
 import "server-only";
 import { avisarUsuario } from "./avisos";
 import { ErroConta } from "./erros";
+import { formatarCnpj, formatarCpf } from "./documento";
+import { identificacoesDasContas } from "./identificacao";
 import { db } from "./repo";
 
 /**
@@ -66,6 +68,8 @@ export type PedidoIdentidade = {
   criadoEm: string;
   docUrl: string | null;
   selfieUrl: string | null;
+  /** CPF ou CNPJ que a pessoa informou, para conferir com o documento. */
+  documento: string | null;
 };
 
 /** Fila do admin, com links assinados que valem poucos minutos. */
@@ -74,12 +78,12 @@ export async function filaIdentidade(): Promise<PedidoIdentidade[] | null> {
   if (!s) return null;
   const { data, error } = await s
     .from("verificacoes_identidade")
-    .select("id, criado_em, doc_caminho, selfie_caminho, usuarios(nome_publico, telefone, email)")
+    .select("id, usuario_id, criado_em, doc_caminho, selfie_caminho, usuarios(nome_publico, telefone, email)")
     .eq("status", "pendente")
     .order("criado_em")
     .limit(50);
   if (error) throw new Error(`filaIdentidade: ${error.message}`);
-  type Linha = { id: string; criado_em: string; doc_caminho: string | null; selfie_caminho: string | null; usuarios: { nome_publico: string; telefone: string | null; email: string | null } | null };
+  type Linha = { id: string; usuario_id: string; criado_em: string; doc_caminho: string | null; selfie_caminho: string | null; usuarios: { nome_publico: string; telefone: string | null; email: string | null } | null };
   const linhas = (data ?? []) as unknown as Linha[];
   const caminhos = linhas.flatMap((l) => [l.doc_caminho, l.selfie_caminho]).filter((c): c is string => !!c);
   const links = new Map<string, string>();
@@ -87,8 +91,15 @@ export async function filaIdentidade(): Promise<PedidoIdentidade[] | null> {
     const { data: assinados } = await s.storage.from(BUCKET).createSignedUrls(caminhos, LINK_SEGUNDOS);
     for (const x of assinados ?? []) if (x.path && x.signedUrl) links.set(x.path, x.signedUrl);
   }
+  const idents = await identificacoesDasContas(linhas.map((l) => l.usuario_id));
+  const documento = (usuarioId: string) => {
+    const i = idents.get(usuarioId);
+    if (!i) return null;
+    return i.tipo === "cpf" ? `CPF ${formatarCpf(i.cpf!)}` : `CNPJ ${formatarCnpj(i.cnpj!)}${i.razao_social ? ` (${i.razao_social})` : ""}`;
+  };
   return linhas.map((l) => ({
     id: l.id,
+    documento: documento(l.usuario_id),
     nome: l.usuarios?.nome_publico ?? "Sem nome",
     telefone: l.usuarios?.telefone ?? null,
     email: l.usuarios?.email ?? null,

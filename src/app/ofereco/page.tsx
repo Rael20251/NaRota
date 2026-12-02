@@ -3,6 +3,7 @@ import { CadastroProfissional } from "@/components/CadastroProfissional";
 import { Pagina } from "@/components/Pagina";
 import { LimiteGratis } from "@/components/PrecisaEntrar";
 import { anuncioParaEditar } from "@/lib/contas";
+import { identificacaoDaConta } from "@/lib/identificacao";
 import { categorias, regioes } from "@/lib/catalogo";
 import { situacaoParaPublicar } from "@/lib/publicar";
 import { formatarTelefone } from "@/lib/telefone";
@@ -36,11 +37,11 @@ export default async function Ofereco({ searchParams }: { searchParams: Promise<
   if (s.tipo === "entrar") return moldura(<CadastroProfissional exigirCodigo={whatsappAtivo()} tipoInicial={tipoInicial} entrarAntes="/ofereco?retomar=1" sugestao={sugestao} />);
 
   const inicial = { nome: s.conta.nome, zap: formatarTelefone(s.conta.telefone) };
-  const atual = await anuncioParaEditar(s.conta.id);
-  if (editar && atual) return moldura(<CadastroProfissional exigirCodigo={whatsappAtivo()} inicial={inicial} editar={atual} />, "Editar meu anúncio");
+  const [atual, identificacaoAtual] = await Promise.all([anuncioParaEditar(s.conta.id), identificacaoDaConta(s.conta.id).catch(() => null)]);
+  if (editar && atual) return moldura(<CadastroProfissional exigirCodigo={whatsappAtivo()} inicial={inicial} editar={atual} identificacaoAtual={identificacaoAtual} />, "Editar meu anúncio");
   const limite = s.conta.plano === "pro" ? 10 : 1;
   if (s.anuncios.filter((a) => a.status !== "oculto").length >= limite) {
     return moldura(<LimiteGratis texto="No plano grátis cabe 1 anúncio ativo. Você pode editar o seu ou excluir para criar outro." />);
   }
-  return moldura(<CadastroProfissional exigirCodigo={whatsappAtivo()} tipoInicial={tipoInicial} inicial={inicial} retomar={retomar === "1"} sugestao={sugestao} />);
+  return moldura(<CadastroProfissional exigirCodigo={whatsappAtivo()} tipoInicial={tipoInicial} inicial={inicial} retomar={retomar === "1"} sugestao={sugestao} identificacaoAtual={identificacaoAtual} />);
 }

@@ -1,4 +1,6 @@
 import "server-only";
+import { formatarCnpj, mascararCpf } from "./documento";
+import { identificacoesDasContas } from "./identificacao";
 import { cache } from "react";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import * as demo from "./dados";
@@ -303,7 +305,7 @@ export async function criarPedido(d: { perfilId?: string; oportunidadeId?: strin
   const s = db();
   if (!s) {
     const ok = (d.perfilId && demo.perfilPorId(d.perfilId)) || (d.oportunidadeId && demo.oportunidadePorId(d.oportunidadeId));
-    return ok ? pedidosDemo.criarPedido(d) : null;
+    return ok ? { ...pedidosDemo.criarPedido(d), whatsapp: (d.perfilId ? demo.perfilPorId(d.perfilId)?.whatsapp : demo.oportunidadePorId(d.oportunidadeId!)?.whatsapp) ?? null } : null;
   }
   const perfil = d.perfilId ? await obterPerfil(d.perfilId) : null;
   const vaga = !perfil && d.oportunidadeId ? await obterOportunidade(d.oportunidadeId) : null;
@@ -322,7 +324,8 @@ export async function criarPedido(d: { perfilId?: string; oportunidadeId?: strin
     .select("id, perguntar_em")
     .single();
   falhou("criarPedido", error);
-  return { id: data!.id as string, perguntarEm: data!.perguntar_em as string };
+  // O número só sai daqui, depois de registrar o pedido: ele não vai escrito em nenhuma página.
+  return { id: data!.id as string, perguntarEm: data!.perguntar_em as string, whatsapp: (perfil?.whatsapp ?? vaga?.whatsapp ?? null) as string | null };
 }
 
 type LinhaPedidoResumo = {
@@ -464,7 +467,7 @@ export type NovoPerfil = {
 };
 
 /** Publica (ou edita) o perfil "em revisão": só aparece na busca depois de aprovado no /admin. */
-export async function publicarPerfil(p: NovoPerfil): Promise<{ id: string } | null> {
+export async function publicarPerfil(p: NovoPerfil): Promise<{ id: string; usuarioId?: string } | null> {
   const s = db();
   if (!s) return { id: "demo" };
   const usuario = p.usuarioId ?? (await usuarioPorTelefone(s, p.telefone, p.nome, p.motorista));
@@ -508,7 +511,7 @@ export async function publicarPerfil(p: NovoPerfil): Promise<{ id: string } | nu
     const ins = await s.from("perfil_regioes").insert((rs ?? []).map((r) => ({ perfil_id: id, regiao_id: r.id })));
     falhou("regioes do perfil", ins.error);
   }
-  return { id };
+  return { id, usuarioId: usuario };
 }
 
 export type NovaVaga = {
@@ -632,7 +635,7 @@ export async function filaModeracao(): Promise<ItemModeracao[] | null> {
   const s = db();
   if (!s) return null;
   const [p, o, a, d, m, f] = await Promise.all([
-    s.from("vw_perfis").select("id, nome, titulo, regioes, nivel_verificacao").eq("status", "em_revisao").limit(100),
+    s.from("vw_perfis").select("id, usuario_id, nome, titulo, regioes, nivel_verificacao").eq("status", "em_revisao").limit(100),
     s.from("vw_oportunidades").select("id, contratante_nome, titulo, regiao").eq("status", "em_revisao").limit(100),
     s.from("avaliacoes").select("id, papel, nota, comentario, criterios").eq("moderacao", "pendente").limit(100),
     s.from("denuncias").select("id, alvo_tipo, alvo_id, motivo, detalhe").eq("resolvida", false).limit(100),
@@ -645,12 +648,20 @@ export async function filaModeracao(): Promise<ItemModeracao[] | null> {
   falhou("fila perfis", p.error);
   falhou("fila vagas", o.error);
   falhou("fila denuncias", d.error);
+  const idents = await identificacoesDasContas((p.data ?? []).map((x) => x.usuario_id as string).filter(Boolean));
+  const textoIdent = (usuarioId: string) => {
+    const l = idents.get(usuarioId);
+    if (!l) return "";
+    if (l.tipo === "cpf") return ` · CPF ${mascararCpf(l.cpf!)}`;
+    const situacao = l.cnpj_ativo == null ? "não consultado" : `${l.cnpj_ativo ? "ativo" : "inativo"}${l.cnpj_mei ? ", MEI" : ""}`;
+    return ` · CNPJ ${formatarCnpj(l.cnpj!)} (${situacao}${l.razao_social ? `: ${l.razao_social}` : ""})`;
+  };
   return [
     ...(p.data ?? []).map((x) => ({
       id: x.id,
       tipo: "perfil" as const,
       titulo: `${x.nome} · ${x.titulo}`,
-      detalhe: `${(x.regioes as string[]).map(demo.nomeRegiao).join(", ")} · verificação nível ${x.nivel_verificacao}`,
+      detalhe: `${(x.regioes as string[]).map(demo.nomeRegiao).join(", ")} · verificação nível ${x.nivel_verificacao}${textoIdent(x.usuario_id as string)}`,
     })),
     ...(o.data ?? []).map((x) => ({
       id: x.id,

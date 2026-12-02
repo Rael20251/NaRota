@@ -8,6 +8,7 @@ import { authAtiva } from "@/lib/auth";
 import { avisarEquipe } from "@/lib/avisar";
 import { salvarConta } from "@/lib/contas";
 import { categorias, dias, nomeCategoria, regioes, turnos } from "@/lib/dados";
+import { documentoEmOutraConta, gravarIdentificacao, prepararIdentificacao } from "@/lib/identificacao";
 import { normalizarTelefone, publicarPerfil } from "@/lib/repo";
 import { telefoneConfirmado, whatsappAtivo } from "@/lib/whatsapp";
 
@@ -31,6 +32,8 @@ const Esquema = z.object({
   geradoPorIa: z.boolean(),
   editarId: z.string().uuid().optional(),
   site: z.string().optional(),
+  /** Opcional: MEI (CNPJ, aparece no perfil) ou CPF (só a equipe vê). Sem o campo, não muda nada. */
+  identificacao: z.object({ tipo: z.enum(["mei", "cpf", "nenhum"]), numero: z.string().max(20).optional() }).optional(),
 });
 
 /**
@@ -46,8 +49,10 @@ export async function POST(req: NextRequest) {
   if (whatsappAtivo() && !(await telefoneConfirmado(telefone))) {
     return NextResponse.json({ erro: "Confirme seu WhatsApp com o código antes de publicar." }, { status: 403 });
   }
-  const { aceite: _aceite, site: _site, ...resto } = c.dados;
+  const { aceite: _aceite, site: _site, identificacao, ...resto } = c.dados;
   try {
+    // Confere o MEI/CPF antes de salvar o anúncio, para não salvar pela metade.
+    const ident = await prepararIdentificacao(identificacao);
     let usuarioId: string | undefined;
     if (authAtiva()) {
       const a = await exigirConta(req);
@@ -60,15 +65,17 @@ export async function POST(req: NextRequest) {
     } else if (!(await dentroDoLimite(chaveIp(req), 5, 60))) {
       return NextResponse.json({ erro: "Muitos cadastros deste aparelho. Tente mais tarde." }, { status: 429 });
     }
+    await documentoEmOutraConta(usuarioId, ident);
     const r = await publicarPerfil({ ...resto, telefone, usuarioId, motorista: req.cookies.get(COOKIE_ORIGEM)?.value });
     if (r && r.id !== "demo") after(() => registrarAceite(req.headers, { contexto: "perfil", usuarioId, telefone }));
     if (!r) return NextResponse.json({ erro: "Esse anúncio não pode ser editado." }, { status: 404 });
+    if (r.usuarioId && ident !== undefined) await gravarIdentificacao(r.usuarioId, ident);
     if (r.id !== "demo") {
       after(() =>
         avisarEquipe(resto.editarId ? "anúncio editado" : "novo anúncio", [`${resto.nome} · ${nomeCategoria(resto.categoria)}`, resto.titulo]),
       );
     }
-    return NextResponse.json(r, { status: resto.editarId ? 200 : 201 });
+    return NextResponse.json({ id: r.id }, { status: resto.editarId ? 200 : 201 });
   } catch (e) {
     return responderErro("perfis", e);
   }

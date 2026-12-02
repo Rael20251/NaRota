@@ -15,14 +15,19 @@ const Esquema = z
 export async function POST(req: NextRequest) {
   const c = await lerCorpo(req, Esquema);
   if (c.erro) return c.erro;
-  if (!(await dentroDoLimite(`pedidos:${chaveIp(req)}`, 40, 60))) return NextResponse.json({ erro: "Muitos contatos seguidos. Espere um pouco." }, { status: 429 });
+  // O número do profissional só é entregue aqui. Limites por aparelho para ninguém juntar números em massa.
+  const ip = chaveIp(req);
+  if (!(await dentroDoLimite(`pedidos:${ip}`, 15, 60)) || !(await dentroDoLimite(`pedidos-dia:${ip}`, 40, 60 * 24))) {
+    return NextResponse.json({ erro: "Muitos contatos seguidos. Espere um pouco." }, { status: 429 });
+  }
   try {
     // Logado: o contato entra no histórico da conta ("Quem eu chamei").
     const sessao = await sessaoAtual();
     const conta = sessao ? await contaDaSessao(sessao).catch(() => null) : null;
     const pedido = await criarPedido({ ...c.dados, motorista: req.cookies.get(COOKIE_ORIGEM)?.value, usuarioId: conta?.id });
     if (!pedido) return NextResponse.json({ erro: "Perfil ou oportunidade não encontrado." }, { status: 404 });
-    return NextResponse.json({ id: pedido.id, perguntarEm: pedido.perguntarEm }, { status: 201 });
+    if (!pedido.whatsapp) return NextResponse.json({ erro: "Esse contato não está disponível agora." }, { status: 404 });
+    return NextResponse.json({ id: pedido.id, perguntarEm: pedido.perguntarEm, whatsapp: pedido.whatsapp }, { status: 201 });
   } catch (e) {
     return falhaInterna("pedidos", e);
   }

@@ -6,6 +6,7 @@ import { nomeRegiao } from "@/lib/catalogo";
 import { dias, faixaPreco, turnos, type Dia, type Turno } from "@/lib/dados";
 import { categoriasOrdenadas, descricaoPadrao, filtrarProfissoes, servicosSugeridos, tituloPadrao } from "@/lib/servicos";
 import { EscolherRegioes } from "./EscolherRegioes";
+import { cnpjValido, cpfValido, formatarCnpj, formatarCpf } from "@/lib/documento";
 import { enviar } from "@/lib/enviar";
 import type { PerfilSugerido } from "@/lib/estruturar";
 import { ConfirmarTelefone } from "./ConfirmarTelefone";
@@ -53,6 +54,7 @@ export function CadastroProfissional({
   exigirCodigo = false,
   entrarAntes,
   retomar = false,
+  identificacaoAtual = null,
   sugestao,
 }: {
   tipoInicial?: Tipo;
@@ -64,6 +66,8 @@ export function CadastroProfissional({
   entrarAntes?: string;
   /** Voltou do login: recupera o rascunho guardado e abre na etapa final. */
   retomar?: boolean;
+  /** MEI ou CPF que a conta já informou (o CPF vem escondido). */
+  identificacaoAtual?: IdentificacaoAtual;
   /** Cadastro assistido: o link já traz a profissão, a cidade e o nome. */
   sugestao?: { categoria?: string; regiao?: string; nome?: string };
 }) {
@@ -97,6 +101,16 @@ export function CadastroProfissional({
   const [publicando, setPublicando] = useState(false);
   const [salvoDeVerdade, setSalvoDeVerdade] = useState(false);
   const [perfilId, setPerfilId] = useState("");
+  // Identificação opcional: "manter" = deixar como já está na conta.
+  const [identModo, setIdentModo] = useState<"manter" | "nenhum" | "mei" | "cpf">(identificacaoAtual ? "manter" : "nenhum");
+  const [docNumero, setDocNumero] = useState("");
+  const docOk = identModo === "mei" ? cnpjValido(docNumero) : identModo === "cpf" ? cpfValido(docNumero) : true;
+  const identificacao =
+    identModo === "mei" || identModo === "cpf"
+      ? { tipo: identModo, numero: docNumero }
+      : identModo === "nenhum" && identificacaoAtual
+        ? { tipo: "nenhum" as const }
+        : undefined;
 
   // Ao voltar do login, recupera o que a pessoa já tinha marcado.
   useEffect(() => {
@@ -112,6 +126,9 @@ export function CadastroProfissional({
       if (r.nome) setNome(String(r.nome));
       if (r.zap) setZap(String(r.zap));
       setAceite(r.aceite === true);
+      // O CPF não fica guardado no aparelho: só o tipo, para a pessoa digitar de novo.
+      if (r.identModo === "mei" || r.identModo === "cpf") setIdentModo(r.identModo);
+      if (r.identModo === "mei" && r.docNumero) setDocNumero(String(r.docNumero));
       setEtapa(p.categoria && p.regioes.length ? "contato" : "servico");
     } catch {
       // Sem acesso ao armazenamento do navegador: a pessoa preenche de novo.
@@ -121,7 +138,7 @@ export function CadastroProfissional({
 
   function entrarEPublicar() {
     try {
-      localStorage.setItem(CHAVE_RASCUNHO, JSON.stringify({ tipo, perfil, sobre, aCombinar, nome, zap, aceite, em: Date.now() }));
+      localStorage.setItem(CHAVE_RASCUNHO, JSON.stringify({ tipo, perfil, sobre, aCombinar, nome, zap, aceite, identModo, docNumero: identModo === "mei" ? docNumero : "", em: Date.now() }));
     } catch {
       // Segue para o login mesmo assim.
     }
@@ -169,6 +186,7 @@ export function CadastroProfissional({
       geradoPorIa: false,
       editarId: editar?.id,
       site: isca.current?.value,
+      identificacao,
     });
     setPublicando(false);
     if (!r.ok) return setErro(r.erro);
@@ -423,6 +441,7 @@ export function CadastroProfissional({
             />
           </label>
           {exigirCodigo && !entrarAntes && <ConfirmarTelefone telefone={zap} confirmado={zapConfirmado} onConfirmado={setZapConfirmado} />}
+          <Identificacao atual={identificacaoAtual} modo={identModo} mudarModo={(m) => { setIdentModo(m); setDocNumero(""); }} numero={docNumero} mudarNumero={setDocNumero} ok={docOk} />
           <label className="mt-4 block text-sm font-semibold">
             Quer contar algo sobre você? <span className="font-normal text-grafite/50">(opcional)</span>
             <textarea
@@ -441,6 +460,9 @@ export function CadastroProfissional({
             <p className="text-grafite/70">{tituloPadrao(perfil.categoria, perfil.servicos)}</p>
             <p className="mt-1">{perfil.regioes.map(nomeRegiao).join(", ")}</p>
             <p className="mt-1 text-grafite/70">{faixaPreco({ precoMin: aCombinar ? undefined : (perfil.precoMin ?? undefined), precoMax: perfil.precoMax ?? undefined, unidadePreco: perfil.unidadePreco })}</p>
+            {identModo === "mei" && cnpjValido(docNumero) && <p className="mt-1 text-xs font-semibold text-verde">MEI · CNPJ {formatarCnpj(docNumero)}</p>}
+            {identModo === "manter" && identificacaoAtual?.tipo === "mei" && <p className="mt-1 text-xs font-semibold text-verde">MEI · CNPJ {formatarCnpj(identificacaoAtual.cnpj)}</p>}
+            {(identModo === "cpf" || (identModo === "manter" && identificacaoAtual?.tipo === "cpf")) && <p className="mt-1 text-xs font-semibold text-verde">CPF informado à equipe (o número não aparece)</p>}
           </div>
           <label className="mt-4 flex items-start gap-3 text-sm">
             <input type="checkbox" checked={aceite} onChange={(e) => setAceite(e.target.checked)} className="mt-1 h-4 w-4 accent-grafite" />
@@ -453,11 +475,11 @@ export function CadastroProfissional({
           <div className="mt-6 flex flex-wrap gap-2">
             <button type="button" onClick={() => setEtapa("onde")} className={estiloBotaoClaro}>Voltar</button>
             {entrarAntes ? (
-              <button type="button" onClick={entrarEPublicar} disabled={nome.trim().length < 2 || !zapValido || !aceite} className={estiloBotao}>
+              <button type="button" onClick={entrarEPublicar} disabled={nome.trim().length < 2 || !zapValido || !aceite || !docOk} className={estiloBotao}>
                 Entrar e publicar
               </button>
             ) : (
-              <button type="button" onClick={publicar} disabled={nome.trim().length < 2 || !zapValido || !aceite || publicando || (exigirCodigo && !zapConfirmado)} className={estiloBotao}>
+              <button type="button" onClick={publicar} disabled={nome.trim().length < 2 || !zapValido || !aceite || !docOk || publicando || (exigirCodigo && !zapConfirmado)} className={estiloBotao}>
                 {publicando ? "Salvando…" : editar ? "Salvar alterações" : "Publicar meu perfil"}
               </button>
             )}
@@ -498,6 +520,73 @@ export function CadastroProfissional({
         </Cartao>
       )}
     </div>
+  );
+}
+
+export type IdentificacaoAtual = { tipo: "mei"; cnpj: string } | { tipo: "cpf"; cpfMascarado: string } | null;
+
+/** MEI ou CPF, opcional. O CNPJ do MEI aparece no perfil; o CPF fica só com a equipe. */
+function Identificacao({
+  atual,
+  modo,
+  mudarModo,
+  numero,
+  mudarNumero,
+  ok,
+}: {
+  atual: IdentificacaoAtual;
+  modo: "manter" | "nenhum" | "mei" | "cpf";
+  mudarModo: (m: "manter" | "nenhum" | "mei" | "cpf") => void;
+  numero: string;
+  mudarNumero: (v: string) => void;
+  ok: boolean;
+}) {
+  const digitos = numero.replace(/\D/g, "").length;
+  const completo = modo === "mei" ? digitos === 14 : digitos === 11;
+  return (
+    <fieldset className="mt-4 rounded-2xl bg-white p-4 ring-1 ring-linha">
+      <legend className="sr-only">Identificação</legend>
+      <p className="text-sm font-semibold">
+        Quer se identificar? <span className="font-normal text-grafite/50">(opcional, passa mais confiança)</span>
+      </p>
+      {modo === "manter" && atual ? (
+        <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+          <span className="rounded-full bg-limao-claro px-3 py-1.5 font-semibold text-verde">
+            {atual.tipo === "mei" ? `MEI · CNPJ ${formatarCnpj(atual.cnpj)}` : `CPF ${atual.cpfMascarado}`}
+          </span>
+          <button type="button" onClick={() => mudarModo(atual.tipo)} className="font-semibold underline underline-offset-4">Trocar</button>
+          <button type="button" onClick={() => mudarModo("nenhum")} className="text-grafite/60 underline underline-offset-4">Tirar</button>
+        </div>
+      ) : (
+        <>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <Chip ativo={modo === "nenhum"} onClick={() => mudarModo("nenhum")}>Agora não</Chip>
+            <Chip ativo={modo === "mei"} onClick={() => mudarModo("mei")}>Tenho MEI</Chip>
+            <Chip ativo={modo === "cpf"} onClick={() => mudarModo("cpf")}>Pelo CPF</Chip>
+          </div>
+          {(modo === "mei" || modo === "cpf") && (
+            <label className="mt-3 block text-sm font-semibold">
+              {modo === "mei" ? "CNPJ do seu MEI" : "Seu CPF"}
+              <input
+                inputMode="numeric"
+                autoComplete="off"
+                value={numero}
+                onChange={(e) => mudarNumero(modo === "mei" ? formatarCnpj(e.target.value) : formatarCpf(e.target.value))}
+                placeholder={modo === "mei" ? "00.000.000/0001-00" : "000.000.000-00"}
+                aria-invalid={completo && !ok}
+                className={`${estiloCampo} mt-1`}
+              />
+              {completo && !ok && <span role="alert" className="mt-1 block text-xs font-semibold text-red-700">Algum número está errado. Confira e digite de novo.</span>}
+              <span className="mt-1 block text-xs font-normal text-grafite/60">
+                {modo === "mei"
+                  ? "O CNPJ do MEI é público e aparece no seu perfil. Conferimos na Receita Federal se ele está ativo. Quem contrata ganha mais segurança."
+                  : "Seu CPF nunca aparece no site. Só a equipe do NaRota vê, para conferir com seu documento. No perfil aparece só “CPF informado”."}
+              </span>
+            </label>
+          )}
+        </>
+      )}
+    </fieldset>
   );
 }
 
