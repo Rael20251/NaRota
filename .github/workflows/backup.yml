@@ -1,7 +1,8 @@
 # Backup diário do banco (Supabase) com pg_dump, CRIPTOGRAFADO antes de sair da máquina.
 # O repositório é público: o arquivo .gpg só abre com a senha BACKUP_SENHA (ninguém mais tem).
-# Fica DESLIGADO até existirem os segredos SUPABASE_DB_URL e BACKUP_SENHA
-# (GitHub > Settings > Secrets and variables > Actions).
+# Fica DESLIGADO até existirem os segredos SUPABASE_DB_SENHA (senha do banco) e BACKUP_SENHA
+# (GitHub > Settings > Secrets and variables > Actions). O endereço do banco já está aqui;
+# SUPABASE_DB_URL (endereço completo) continua aceito no lugar da senha.
 # Para restaurar: baixe o artefato, rode
 #   gpg --batch --passphrase "SENHA" -d narota-AAAA-MM-DD.sql.gz.gpg | gunzip > backup.sql
 #   psql "URL_DO_BANCO_NOVO" -f backup.sql
@@ -25,13 +26,19 @@ jobs:
     timeout-minutes: 20
     env:
       SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      SUPABASE_DB_SENHA: ${{ secrets.SUPABASE_DB_SENHA }}
       BACKUP_SENHA: ${{ secrets.BACKUP_SENHA }}
+      # Endereço do banco (não é segredo): pooler de sessão do Supabase em São Paulo, que aceita IPv4.
+      PGHOST: aws-0-sa-east-1.pooler.supabase.com
+      PGPORT: "5432"
+      PGUSER: postgres.sevhbtrmfqnnfiklqacc
+      PGDATABASE: postgres
     steps:
       - name: Conferir se o backup está ligado
         id: ligado
         run: |
-          if [ -z "$SUPABASE_DB_URL" ] || [ -z "$BACKUP_SENHA" ]; then
-            echo "Backup desligado: faltam os segredos SUPABASE_DB_URL e BACKUP_SENHA."
+          if { [ -z "$SUPABASE_DB_URL" ] && [ -z "$SUPABASE_DB_SENHA" ]; } || [ -z "$BACKUP_SENHA" ]; then
+            echo "Backup desligado: faltam os segredos SUPABASE_DB_SENHA e BACKUP_SENHA."
             echo "ok=false" >> "$GITHUB_OUTPUT"
           else
             echo "ok=true" >> "$GITHUB_OUTPUT"
@@ -44,8 +51,10 @@ jobs:
           umask 077
           arquivo="narota-$(date -u +%F).sql.gz.gpg"
           # Imagem oficial do Postgres 17 (mesma versão do Supabase) só para rodar o pg_dump.
-          docker run --rm -e URL="$SUPABASE_DB_URL" postgres:17 \
-            sh -c 'pg_dump "$URL" --schema=public --schema=auth --schema=storage --no-owner --no-privileges' \
+          destino="${SUPABASE_DB_URL:-}"
+          export PGPASSWORD="${SUPABASE_DB_SENHA:-}"
+          docker run --rm -e URL="$destino" -e PGHOST -e PGPORT -e PGUSER -e PGDATABASE -e PGPASSWORD postgres:17 \
+            sh -c 'pg_dump ${URL:+"$URL"} --schema=public --schema=auth --schema=storage --no-owner --no-privileges' \
             | gzip -9 \
             | gpg --batch --yes --symmetric --cipher-algo AES256 --passphrase-fd 3 -o "$arquivo" 3<<<"$BACKUP_SENHA"
           tamanho=$(stat -c %s "$arquivo")
