@@ -123,3 +123,8 @@ html.anima [data-revela-texto] { visibility: hidden; animation: aparece-tarde 0s
 /* Minha conta: barrinhas que crescem e blocos que surgem ao trocar de aba. */
 @keyframes crescer { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 @keyframes surgir { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* Rota pontilhada do mapa do topo: os pontinhos andam devagar. */
+@keyframes rota-anda { to { stroke-dashoffset: -90; } }
+.rota-anda { animation: rota-anda 6s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .rota-anda { animation: none; } }

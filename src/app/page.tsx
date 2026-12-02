@@ -8,6 +8,7 @@ import { CartaoPerfil } from "@/components/ui";
 import { categorias, nomeCategoria, regioes } from "@/lib/catalogo";
 import { Abertura } from "@/components/movimento/Abertura";
 import { LetreiroAnimado } from "@/components/LetreiroAnimado";
+import { MapaRota } from "@/components/MapaRota";
 import { MovimentoPagina } from "@/components/movimento/MovimentoGlobal";
 import { mediaNotas } from "@/lib/dados";
 import { listarPerfis } from "@/lib/repo";
@@ -24,15 +25,6 @@ const atalhos = [
 const letreiro = ["diarista", "pedreiro", "pintor", "encanador", "cuidadora", "montador"];
 // Palavras que trocam no título (6, o tempo do "rolo" no CSS conta com isso).
 const rolo = ["diarista", "eletricista", "pintor", "encanador", "jardineiro", "montador"];
-// Ícones que flutuam em volta do título: [profissão, posição, força do mouse, paralaxe].
-const flutuantes: [string, string, number, number][] = [
-  ["diarista", "left-[4%] top-[18%]", 1.2, 0.35],
-  ["eletricista", "right-[6%] top-[14%]", 0.8, 0.5],
-  ["encanador", "right-[16%] bottom-[18%]", 1.5, 0.25],
-  ["pintor", "right-[28%] bottom-[12%]", 0.6, 0.6],
-  ["jardinagem", "right-[38%] top-[6%]", 1, 0.4],
-];
-
 const passos = [
   { Icone: Search, t: "Escolha o serviço e a cidade", d: "Veja quem atende perto de você." },
   { Icone: Star, t: "Compare os perfis", d: "Notas de quem já contratou e selos que dizem o que foi conferido." },
@@ -69,24 +61,8 @@ export default async function Home() {
       <section className="relative isolate overflow-hidden bg-grafite text-white" data-flutua-area>
         <div className="aurora" aria-hidden="true"><i /><i /><i /></div>
         <div className="grade-fina" aria-hidden="true" />
-        {flutuantes.map(([slug, pos, forca, paralaxe], i) => {
-          const { Icone, tom } = visual(slug);
-          return (
-            <span key={slug} aria-hidden="true" className={`absolute hidden xl:block ${pos}`}>
-              <span data-paralaxe={paralaxe} className="block">
-                <span data-flutua={forca} className="block">
-                  <span
-                    className="grid h-12 w-12 animate-entra place-items-center rounded-2xl shadow-flutua ring-1 ring-white/20 sm:h-16 sm:w-16 sm:rounded-3xl"
-                    style={{ background: tom, animationDelay: `${0.9 + i * 0.12}s`, transform: `rotate(${(i % 2 ? 1 : -1) * (6 + i * 2)}deg)` }}
-                  >
-                    <Icone className="h-6 w-6 text-grafite/80 sm:h-8 sm:w-8" strokeWidth={1.8} />
-                  </span>
-                </span>
-              </span>
-            </span>
-          );
-        })}
-        <div className="relative mx-auto max-w-5xl px-4 pb-14 pt-10 sm:pb-20 sm:pt-24">
+        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 pb-14 pt-10 sm:pb-20 sm:pt-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)] xl:grid-cols-[minmax(0,1fr)_440px]">
+          <div className="min-w-0">
           {/* O letreiro da marca, trocando de profissão como o do ônibus. */}
           <LetreiroAnimado profissoes={letreiro} className="mb-6 block h-auto w-full max-w-[22rem] drop-shadow-[0_18px_40px_rgba(198,244,50,.18)] sm:max-w-md" />
           <p data-revela className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold text-white/80 ring-1 ring-white/15 backdrop-blur">
@@ -144,6 +120,8 @@ export default async function Home() {
               </div>
             ))}
           </dl>
+          </div>
+          <MapaRota cidades={regioes.length} />
         </div>
       </section>
 
