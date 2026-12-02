@@ -1,26 +1,27 @@
+import { CORES, colunasNome } from "@/lib/letreiro";
+
 /**
- * Abertura da primeira visita: a rota se desenha, o pino cai e o nome sobe letra por letra.
+ * Abertura da primeira visita: o letreiro NAROTA acende coluna por coluna, como o painel do ônibus.
  * Dura menos de 2,5 s, aparece uma vez por sessão e some sozinha (é CSS puro, não depende do JS).
  */
 export function Abertura() {
-  const nome = "NaRota".split("");
+  const cols = colunasNome();
+  const W = cols.length + 4;
   return (
     <>
       <div id="abertura" className="abertura" aria-hidden="true" suppressHydrationWarning>
-        <div className="flex flex-col items-center gap-5">
-          <svg viewBox="0 0 150 150" className="h-24 w-24">
-            <path className="rota" d="M10 136 C 40 136, 40 96, 70 96 S 100 56, 104 46" fill="none" stroke="#fff" strokeWidth="10" strokeLinecap="round" />
-            <g className="pino">
-              <path d="M110 0 C129 0 144 15 144 34 C144 57 118 76 110 84 C102 76 76 57 76 34 C76 15 91 0 110 0 Z" fill="#C6F432" />
-              <circle cx="110" cy="34" r="12" fill="#0E0F12" />
-            </g>
-          </svg>
-          <span className="flex overflow-hidden font-titulo text-5xl font-extrabold tracking-tight">
-            {nome.map((l, i) => (
-              <span key={i} className={`letra ${i >= 2 ? "text-limao" : ""}`} style={{ "--i": i } as React.CSSProperties}>{l}</span>
-            ))}
-          </span>
-        </div>
+        <svg viewBox={`0 0 ${W} 11`} className="w-[min(80vw,30rem)]">
+          <rect width={W} height="11" rx="1.6" fill={CORES.caixa} />
+          <rect x=".2" y=".2" width={W - 0.4} height="10.6" rx="1.45" fill="none" stroke={CORES.bordaEscuro} strokeWidth=".16" />
+          {cols.map((c, x) =>
+            c.bits.map((b, y) => (
+              <g key={`${x}-${y}`}>
+                <circle cx={x + 2.5} cy={y + 2.5} r=".37" fill={CORES.apagado} />
+                {b && <circle className="aceso" cx={x + 2.5} cy={y + 2.5} r=".37" fill={c.cor} style={{ "--c": x } as React.CSSProperties} />}
+              </g>
+            )),
+          )}
+        </svg>
       </div>
       <script
         dangerouslySetInnerHTML={{

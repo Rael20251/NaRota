@@ -7,6 +7,7 @@ import { IconeProfissao, visual, visualTodas } from "@/components/Profissao";
 import { CartaoPerfil } from "@/components/ui";
 import { categorias, nomeCategoria, regioes } from "@/lib/catalogo";
 import { Abertura } from "@/components/movimento/Abertura";
+import { LetreiroAnimado } from "@/components/LetreiroAnimado";
 import { MovimentoPagina } from "@/components/movimento/MovimentoGlobal";
 import { mediaNotas } from "@/lib/dados";
 import { listarPerfis } from "@/lib/repo";
@@ -19,6 +20,8 @@ const atalhos = [
   { href: "/contratar", titulo: "Preciso contratar", sub: "Publique uma diária ou vaga", tag: "Grátis" },
 ];
 
+// Profissões do letreiro do topo (até 9 letras para caber bem no celular).
+const letreiro = ["diarista", "pedreiro", "pintor", "encanador", "cuidadora", "montador"];
 // Palavras que trocam no título (6, o tempo do "rolo" no CSS conta com isso).
 const rolo = ["diarista", "eletricista", "pintor", "encanador", "jardineiro", "montador"];
 // Ícones que flutuam em volta do título: [profissão, posição, força do mouse, paralaxe].
@@ -84,21 +87,8 @@ export default async function Home() {
           );
         })}
         <div className="relative mx-auto max-w-5xl px-4 pb-14 pt-10 sm:pb-20 sm:pt-24">
-          {/* No celular, os ícones viram uma pilha em leque acima do título. */}
-          <div className="mb-5 flex xl:hidden" aria-hidden="true">
-            {flutuantes.map(([slug], i) => {
-              const { Icone, tom } = visual(slug);
-              return (
-                <span
-                  key={slug}
-                  className="-ml-2 grid h-11 w-11 animate-entra place-items-center rounded-2xl shadow-flutua ring-2 ring-grafite first:ml-0"
-                  style={{ background: tom, animationDelay: `${0.8 + i * 0.08}s`, rotate: `${(i % 2 ? 1 : -1) * 8}deg` }}
-                >
-                  <Icone className="h-5 w-5 text-grafite/80" strokeWidth={1.8} />
-                </span>
-              );
-            })}
-          </div>
+          {/* O letreiro da marca, trocando de profissão como o do ônibus. */}
+          <LetreiroAnimado profissoes={letreiro} className="mb-6 block h-auto w-full max-w-[22rem] drop-shadow-[0_18px_40px_rgba(198,244,50,.18)] sm:max-w-md" />
           <p data-revela className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold text-white/80 ring-1 ring-white/15 backdrop-blur">
             <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-limao opacity-75" /><span className="relative inline-flex h-2 w-2 rounded-full bg-limao" /></span>
             DF e Entorno · grátis para quem procura e para quem anuncia
