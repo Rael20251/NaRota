@@ -6,6 +6,7 @@ import type { NextRequest } from "next/server";
 import { faixaPreco, mediaNotas, nomeCategoria, nomeRegiao } from "@/lib/dados";
 import { obterPerfil } from "@/lib/repo";
 import { SITE_URL } from "@/lib/site";
+import { CORES, colunasNome } from "@/lib/letreiro";
 
 /**
  * Kit do profissional: cartão em PNG para postar no status do WhatsApp ou no Instagram.
@@ -110,12 +111,12 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
         </svg>
 
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-          <svg width="58" height="58" viewBox="0 0 64 64">
-            <path d="M32 6c11 0 20 9 20 20 0 13-15 25-20 31-5-6-20-18-20-31C12 15 21 6 32 6Z" fill={LIMAO} />
-            <circle cx="32" cy="26" r="8" fill={GRAFITE} />
+          {/* Logo: o letreiro de pontos com NAROTA aceso */}
+          <svg width={39 * 6.4} height={11 * 6.4} viewBox="0 0 39 11">
+            <rect width="39" height="11" rx="1.6" fill={CORES.caixa} />
+            <rect x=".2" y=".2" width="38.6" height="10.6" rx="1.45" fill="none" stroke={CORES.bordaEscuro} strokeWidth=".16" />
+            {colunasNome().map((c, x) => c.bits.map((b, y) => <circle key={`${x}-${y}`} cx={x + 2.5} cy={y + 2.5} r=".37" fill={b ? c.cor : CORES.apagado} />))}
           </svg>
-          <span style={{ fontSize: 46, fontFamily: "Jakarta", letterSpacing: -1 }}>Na</span>
-          <span style={{ fontSize: 46, fontFamily: "Jakarta", letterSpacing: -1, color: T.marca, marginLeft: -14 }}>Rota</span>
           {p.fundador && (
             <span style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 10, background: T.seloFundo, color: T.seloTexto, borderRadius: 999, padding: "12px 26px", fontSize: 28, fontFamily: "Jakarta" }}>
               <svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" fill={T.seloTexto} /></svg>
