@@ -1,6 +1,14 @@
 import type { NextConfig } from "next";
 
 const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+/** Sentry (desligado sem a chave): o navegador só pode enviar erros para o endereço da própria chave. */
+const sentry = (() => {
+  try {
+    return process.env.NEXT_PUBLIC_SENTRY_DSN ? new URL(process.env.NEXT_PUBLIC_SENTRY_DSN).origin : "";
+  } catch {
+    return "";
+  }
+})();
 
 /**
  * Cabeçalhos de segurança em todas as páginas:
@@ -16,7 +24,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob: ${supabase}`.trim(),
   "font-src 'self' data:",
-  `connect-src 'self' ${supabase}`.trim(),
+  `connect-src 'self' ${supabase} ${sentry}`.trim(),
   "frame-src 'none'",
   "frame-ancestors 'none'",
   "object-src 'none'",
