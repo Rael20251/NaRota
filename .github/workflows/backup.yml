@@ -1,0 +1,63 @@
+# Backup diário do banco (Supabase) com pg_dump, CRIPTOGRAFADO antes de sair da máquina.
+# O repositório é público: o arquivo .gpg só abre com a senha BACKUP_SENHA (ninguém mais tem).
+# Fica DESLIGADO até existirem os segredos SUPABASE_DB_URL e BACKUP_SENHA
+# (GitHub > Settings > Secrets and variables > Actions).
+# Para restaurar: baixe o artefato, rode
+#   gpg --batch --passphrase "SENHA" -d narota-AAAA-MM-DD.sql.gz.gpg | gunzip > backup.sql
+#   psql "URL_DO_BANCO_NOVO" -f backup.sql
+name: Backup do banco
+
+on:
+  schedule:
+    - cron: "0 6 * * *" # 03:00 em Brasília
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      BACKUP_SENHA: ${{ secrets.BACKUP_SENHA }}
+    steps:
+      - name: Conferir se o backup está ligado
+        id: ligado
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ] || [ -z "$BACKUP_SENHA" ]; then
+            echo "Backup desligado: faltam os segredos SUPABASE_DB_URL e BACKUP_SENHA."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Copiar o banco (pg_dump) e criptografar
+        if: steps.ligado.outputs.ok == 'true'
+        run: |
+          set -euo pipefail
+          umask 077
+          arquivo="narota-$(date -u +%F).sql.gz.gpg"
+          # Imagem oficial do Postgres 17 (mesma versão do Supabase) só para rodar o pg_dump.
+          docker run --rm -e URL="$SUPABASE_DB_URL" postgres:17 \
+            sh -c 'pg_dump "$URL" --schema=public --schema=auth --schema=storage --no-owner --no-privileges' \
+            | gzip -9 \
+            | gpg --batch --yes --symmetric --cipher-algo AES256 --passphrase-fd 3 -o "$arquivo" 3<<<"$BACKUP_SENHA"
+          tamanho=$(stat -c %s "$arquivo")
+          if [ "$tamanho" -lt 1000 ]; then echo "Backup pequeno demais ($tamanho bytes): algo falhou."; exit 1; fi
+          echo "ARQUIVO=$arquivo" >> "$GITHUB_ENV"
+          echo "Backup criptografado: $arquivo ($tamanho bytes)"
+
+      - name: Guardar o backup criptografado (30 dias)
+        if: steps.ligado.outputs.ok == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: backup-banco-${{ github.run_id }}
+          path: ${{ env.ARQUIVO }}
+          retention-days: 30
+          if-no-files-found: error
