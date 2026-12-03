@@ -20,7 +20,19 @@ import { dadosOrigens, nomeOrigem, origensDemonstracao } from "@/lib/origens";
 export const metadata = { title: "Administração · NaRota", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
-export default async function AdminPage() {
+// Abas do painel: uma coisa de cada vez. Abre em "Aprovar", que é o que mais pede ação.
+const ABAS = [
+  { id: "aprovar", nome: "Aprovar" },
+  { id: "pedidos", nome: "Pedidos" },
+  { id: "indicados", nome: "Indicados" },
+  { id: "numeros", nome: "Números" },
+  { id: "origens", nome: "De onde vêm" },
+] as const;
+type Aba = (typeof ABAS)[number]["id"];
+
+export default async function AdminPage({ searchParams }: { searchParams: Promise<{ aba?: string }> }) {
+  const pedida = (await searchParams).aba;
+  const aba: Aba = ABAS.some((a) => a.id === pedida) ? (pedida as Aba) : "aprovar";
   await garantirAdmin();
   const [fila, numeros, dadosMetas, painel, identidades, semProfissional, indicados, origens] = await Promise.all([
     filaModeracao(),
@@ -36,28 +48,90 @@ export default async function AdminPage() {
   // Sem banco (demonstração): números fictícios. Banco sem a migração 20261213: o quadro não aparece.
   const linhasOrigem = origens ?? (fila ? null : origensDemonstracao);
   const nomesOrigem = Object.fromEntries((linhasOrigem ?? []).map((l) => [l.origem, nomeOrigem(l.origem)]));
+  const pessoas7d = (linhasOrigem ?? []).reduce((t, l) => t + l.pessoas7d, 0);
+  const contas7d = (linhasOrigem ?? []).reduce((t, l) => t + l.contas7d, 0);
+  // Quantos itens pedem ação em cada aba (vira o número na aba e no cartão do resumo).
+  const pendentes: Partial<Record<Aba, number>> = {
+    // Sem banco, a fila de demonstração do componente Admin tem 5 itens.
+    aprovar: (fila ? fila.length : 5) + (identidades?.length ?? 0),
+    pedidos: semProfissional?.length ?? 0,
+    indicados: indicados?.length ?? 0,
+  };
+  const resumo = [
+    { aba: "aprovar" as Aba, n: pendentes.aprovar ?? 0, t: "para aprovar", acao: true },
+    { aba: "pedidos" as Aba, n: pendentes.pedidos ?? 0, t: "pedidos sem profissional", acao: true },
+    { aba: "indicados" as Aba, n: pendentes.indicados ?? 0, t: "profissionais indicados", acao: true },
+    { aba: "origens" as Aba, n: pessoas7d, t: `pessoas novas em 7 dias · ${contas7d} contas`, acao: false },
+  ];
   return (
     <Pagina
       titulo="Administração"
-      sub={
-        fila
-          ? "Aprovar perfis e vagas e tratar denúncias. Só aparece na busca o que for aprovado aqui."
-          : "Aprovar perfis e vagas, conferir documentos e tratar denúncias. Demonstração: nada aqui é salvo."
-      }
+      sub={fila ? "O que pede ação aparece primeiro. Só entra na busca o que for aprovado aqui." : "Demonstração: nada aqui é salvo."}
     >
-      <div className="space-y-6">
-        <Link href="/admin/relatorio" className="flex items-center justify-between rounded-2xl bg-grafite px-4 py-3 text-white">
-          <span><b>Relatório da semana e do piloto</b><span className="block text-sm text-white/60">Por motorista, comparecimento e metas. Imprimir ou baixar planilha.</span></span>
-          <span aria-hidden="true">→</span>
-        </Link>
-        {semProfissional && <PedidosSemProfissional pedidos={semProfissional} />}
-        {indicados && <IndicacoesAdmin indicacoes={indicados} site={SITE_URL} />}
-        {identidades && <IdentidadeAdmin fila={identidades} />}
-        {/* Se a consulta das metas falhar, a fila de moderação continua funcionando. */}
-        {linhasOrigem && <QuadroOrigens linhas={linhasOrigem} nomes={nomesOrigem} site={SITE_URL} demonstracao={!origens} />}
-        {painel !== false && <PainelMetricas p={painel ?? painelDemonstracao()} demonstracao={!painel} />}
-        {dadosMetas !== false && <MetasPiloto metas={calcularMetas(dadosMetas ?? dadosDemonstracao)} demonstracao={!dadosMetas} />}
-        <Admin fila={fila ?? undefined} numeros={numeros ?? undefined} />
+      <div className="space-y-5">
+        {/* Resumo: um número por assunto; tocar abre a aba. */}
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {resumo.map((r) => (
+            <Link
+              key={r.aba}
+              href={`/admin?aba=${r.aba}`}
+              className={`rounded-[22px] p-4 shadow-leve ring-1 transition-shadow hover:shadow-flutua ${
+                r.acao && r.n > 0 ? "bg-grafite text-white ring-grafite" : "bg-white ring-linha"
+              }`}
+            >
+              <p className={`font-titulo text-3xl font-extrabold leading-none ${r.acao && r.n > 0 ? "text-limao" : ""}`}>{r.n.toLocaleString("pt-BR")}</p>
+              <p className={`mt-1.5 text-xs font-semibold leading-snug ${r.acao && r.n > 0 ? "text-white/70" : "text-grafite/60"}`}>{r.t}</p>
+            </Link>
+          ))}
+        </div>
+
+        {/* Abas. No celular deslizam para o lado. */}
+        <nav aria-label="Seções do painel" className="-mx-4 overflow-x-auto px-4">
+          <div className="flex w-max gap-1 rounded-full bg-white p-1 shadow-leve ring-1 ring-linha">
+            {ABAS.map((a) => {
+              const ativa = a.id === aba;
+              const n = pendentes[a.id];
+              return (
+                <Link
+                  key={a.id}
+                  href={`/admin?aba=${a.id}`}
+                  aria-current={ativa ? "page" : undefined}
+                  className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-sm font-bold transition-colors ${
+                    ativa ? "bg-grafite text-white" : "text-grafite/70 hover:bg-nevoa"
+                  }`}
+                >
+                  {a.nome}
+                  {!!n && <span className={`rounded-full px-1.5 text-xs ${ativa ? "bg-limao text-grafite" : "bg-limao-claro text-verde"}`}>{n}</span>}
+                </Link>
+              );
+            })}
+            <Link href="/admin/relatorio" className="whitespace-nowrap rounded-full px-4 py-2 text-sm font-bold text-grafite/70 hover:bg-nevoa">
+              Relatório ↗
+            </Link>
+          </div>
+        </nav>
+
+        {aba === "aprovar" && (
+          <>
+            <Admin fila={fila ?? undefined} numeros={numeros ?? undefined} />
+            {identidades && <IdentidadeAdmin fila={identidades} />}
+          </>
+        )}
+        {aba === "pedidos" && <PedidosSemProfissional pedidos={semProfissional ?? []} />}
+        {aba === "indicados" && <IndicacoesAdmin indicacoes={indicados ?? []} site={SITE_URL} />}
+        {aba === "numeros" && (
+          <>
+            {/* Se a consulta das metas falhar, o resto do painel continua funcionando. */}
+            {painel !== false && <PainelMetricas p={painel ?? painelDemonstracao()} demonstracao={!painel} />}
+            {dadosMetas !== false && <MetasPiloto metas={calcularMetas(dadosMetas ?? dadosDemonstracao)} demonstracao={!dadosMetas} />}
+          </>
+        )}
+        {aba === "origens" &&
+          (linhasOrigem ? (
+            <QuadroOrigens linhas={linhasOrigem} nomes={nomesOrigem} site={SITE_URL} demonstracao={!origens} />
+          ) : (
+            <p className="rounded-2xl bg-white p-4 text-sm text-grafite/70 ring-1 ring-linha">Os números de origem ainda não estão disponíveis.</p>
+          ))}
       </div>
     </Pagina>
   );

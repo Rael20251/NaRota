@@ -46,19 +46,11 @@ export function Admin({ fila, numeros }: { fila?: ItemFila[]; numeros?: Numeros 
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {([
-          ["Pendentes", pendentes],
-          ["Perfis publicados", numeros?.perfis ?? 6],
-          ["Vagas abertas", numeros?.vagas ?? 4],
-          ["Contatos na semana", numeros?.contatosSemana ?? 14],
-        ] as const).map(([t, v]) => (
-          <Cartao key={t} className="text-center">
-            <p className="text-3xl font-extrabold">{v}</p>
-            <p className="text-sm text-grafite/60">{t}</p>
-          </Cartao>
-        ))}
-      </div>
+      {/* Uma linha só: o resumo grande fica no topo do painel. */}
+      <p className="text-sm text-grafite/60">
+        <b className="text-grafite">{pendentes}</b> pendentes · <b className="text-grafite">{numeros?.perfis ?? 6}</b> perfis no ar ·{" "}
+        <b className="text-grafite">{numeros?.vagas ?? 4}</b> vagas abertas · <b className="text-grafite">{numeros?.contatosSemana ?? 14}</b> contatos na semana
+      </p>
       <div className="flex flex-wrap gap-2">
         {tipos.map((t) => (
           <button
