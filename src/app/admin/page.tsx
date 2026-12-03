@@ -17,7 +17,7 @@ import { garantirAdmin } from "@/lib/adminServidor";
 import { QuadroOrigens } from "@/components/QuadroOrigens";
 import { dadosOrigens, nomeOrigem, origensDemonstracao } from "@/lib/origens";
 import { AreaAdmin } from "@/components/AreaAdmin";
-import { dadosArea, travaLigada } from "@/lib/area";
+import { dadosArea, sugestoesCidade, travaLigada } from "@/lib/area";
 
 export const metadata = { title: "Administração · NaRota", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -37,7 +37,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   const pedida = (await searchParams).aba;
   const aba: Aba = ABAS.some((a) => a.id === pedida) ? (pedida as Aba) : "aprovar";
   await garantirAdmin();
-  const [fila, numeros, dadosMetas, painel, identidades, semProfissional, indicados, origens, area] = await Promise.all([
+  const [fila, numeros, dadosMetas, painel, identidades, semProfissional, indicados, origens, area, sugestoes] = await Promise.all([
     filaModeracao(),
     resumoAdmin(),
     dadosMetasPiloto().catch(() => false as const),
@@ -49,6 +49,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     dadosOrigens().catch((e) => (console.error("[origens]", e), null)),
     // Sem a migração 20261214 a aba mostra um aviso; o resto do painel segue normal.
     dadosArea().catch((e) => (console.error("[área]", e), null)),
+    sugestoesCidade().catch((e) => (console.error("[sugestões]", e), null)),
   ]);
   // Sem banco (demonstração): números fictícios. Banco sem a migração 20261213: o quadro não aparece.
   const linhasOrigem = origens ?? (fila ? null : origensDemonstracao);
@@ -143,6 +144,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           (area ? (
             <AreaAdmin
               travaLigada={travaLigada()}
+              sugestoes={sugestoes ?? []}
               liberadas={area.liberadas}
               bloqueios={area.bloqueios.map((b) => ({
                 id: b.id,

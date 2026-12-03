@@ -25,3 +25,21 @@ grant all on bloqueios_area to service_role;
 grant usage on sequence bloqueios_area_id_seq to service_role;
 
 alter table usuarios add column if not exists liberado_fora_area boolean not null default false;
+
+-- 3. sugestoes_cidade: quem é de fora sugere a cidade para a próxima expansão.
+--    Contato opcional (só para avisar quando chegar). Apagadas depois de 1 ano pelo cron diário.
+create table if not exists sugestoes_cidade (
+  id          bigserial primary key,
+  cidade      text not null check (char_length(cidade) between 2 and 60),
+  uf          text not null check (uf ~ '^[A-Z]{2}$'),
+  nome        text check (char_length(nome) <= 60),
+  contato     text check (char_length(contato) <= 80),
+  recado      text check (char_length(recado) <= 400),
+  usuario_id  uuid references usuarios(id) on delete set null,
+  criado_em   timestamptz not null default now()
+);
+create index if not exists sugestoes_cidade_criado on sugestoes_cidade (criado_em desc);
+alter table sugestoes_cidade enable row level security;
+revoke all on sugestoes_cidade from anon, authenticated;
+grant all on sugestoes_cidade to service_role;
+grant usage on sequence sugestoes_cidade_id_seq to service_role;

@@ -4,7 +4,7 @@ import { rodarLembretes } from "@/lib/lembretes";
 import { limparAceitesAntigos } from "@/lib/aceites";
 import { limparIndicacoesAntigas } from "@/lib/indicarProfissional";
 import { limparFotosOrfas } from "@/lib/limpeza";
-import { limparBloqueiosAntigos } from "@/lib/area";
+import { limparBloqueiosAntigos, limparSugestoesAntigas } from "@/lib/area";
 import { enviarPerguntasFechou, whatsappAtivo } from "@/lib/whatsapp";
 
 export const dynamic = "force-dynamic";
@@ -39,6 +39,7 @@ export async function GET(req: NextRequest) {
   }
   try {
     resultado.bloqueios_area = await limparBloqueiosAntigos();
+    resultado.sugestoes_cidade = await limparSugestoesAntigas();
   } catch (e) {
     console.error("[cron bloqueios área]", e);
     resultado.bloqueios_area = "falhou";

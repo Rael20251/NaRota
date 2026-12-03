@@ -139,3 +139,48 @@ export async function limparBloqueiosAntigos() {
   if (error) throw new Error(`limpar bloqueios: ${error.message}`);
   return count ?? 0;
 }
+
+/* ---------- Sugira sua cidade ---------- */
+
+export const UFS_BRASIL = ["AC", "AL", "AM", "AP", "BA", "CE", "DF", "ES", "GO", "MA", "MG", "MS", "MT", "PA", "PB", "PE", "PI", "PR", "RJ", "RN", "RO", "RR", "RS", "SC", "SE", "SP", "TO"] as const;
+
+export type SugestaoCidade = { cidade: string; uf: string; nome?: string; contato?: string; recado?: string };
+export type SugestaoGuardada = SugestaoCidade & { id: number; em: string };
+
+export async function guardarSugestao(s: SugestaoCidade, usuarioId: string | null) {
+  const c = db();
+  if (!c) return;
+  const { error } = await c.from("sugestoes_cidade").insert({
+    cidade: s.cidade,
+    uf: s.uf,
+    nome: s.nome || null,
+    contato: s.contato || null,
+    recado: s.recado || null,
+    usuario_id: usuarioId,
+  });
+  if (error) throw new Error(`sugestão: ${error.message}`);
+}
+
+/** Id da conta logada, se houver (para ligar a sugestão à conta). */
+export async function idDaContaLogada() {
+  return (await contaLogada().catch(() => null))?.id ?? null;
+}
+
+/** Sugestões mais novas primeiro (até 300). */
+export async function sugestoesCidade(): Promise<SugestaoGuardada[] | null> {
+  const s = db();
+  if (!s) return null;
+  const { data, error } = await s.from("sugestoes_cidade").select("id, cidade, uf, nome, contato, recado, criado_em").order("criado_em", { ascending: false }).limit(300);
+  if (error) throw new Error(`sugestões: ${error.message}`);
+  return (data ?? []).map((x) => ({ id: x.id as number, cidade: x.cidade as string, uf: x.uf as string, nome: (x.nome as string) ?? undefined, contato: (x.contato as string) ?? undefined, recado: (x.recado as string) ?? undefined, em: x.criado_em as string }));
+}
+
+/** Cron diário: sugestões com mais de 1 ano saem. */
+export async function limparSugestoesAntigas() {
+  const s = db();
+  if (!s) return 0;
+  const antes = new Date(Date.now() - 365 * 24 * 60 * 60 * 1000).toISOString();
+  const { count, error } = await s.from("sugestoes_cidade").delete({ count: "exact" }).lt("criado_em", antes);
+  if (error) throw new Error(`limpar sugestões: ${error.message}`);
+  return count ?? 0;
+}

@@ -5,6 +5,7 @@ import { enviar } from "@/lib/enviar";
 import { Cartao } from "./ui";
 
 type Conta = { id: string; nome: string; email: string | null };
+export type SugestaoTela = { id: number; cidade: string; uf: string; nome?: string; contato?: string; recado?: string; em: string };
 export type BloqueioAreaTela = { id: number; acao: string; lugar: string; em: string; conta: (Conta & { liberado: boolean }) | null };
 
 const ACOES: Record<string, string> = {
@@ -16,7 +17,7 @@ const ACOES: Record<string, string> = {
 };
 
 /** Tentativas barradas por estar fora do DF e Entorno, e as contas liberadas por engano. */
-export function AreaAdmin({ bloqueios, liberadas, travaLigada }: { bloqueios: BloqueioAreaTela[]; liberadas: Conta[]; travaLigada: boolean }) {
+export function AreaAdmin({ bloqueios, liberadas, travaLigada, sugestoes }: { bloqueios: BloqueioAreaTela[]; liberadas: Conta[]; travaLigada: boolean; sugestoes: SugestaoTela[] }) {
   const [lib, setLib] = useState(liberadas);
   const [erro, setErro] = useState("");
   async function mudar(conta: Conta, liberado: boolean) {
@@ -26,6 +27,15 @@ export function AreaAdmin({ bloqueios, liberadas, travaLigada }: { bloqueios: Bl
     setLib((l) => (liberado ? [...l.filter((x) => x.id !== conta.id), conta] : l.filter((x) => x.id !== conta.id)));
   }
   const liberada = (id: string) => lib.some((x) => x.id === id);
+  // Ranking: cidades mais pedidas primeiro (mesmo nome e UF, sem diferenciar maiúsculas e acentos).
+  const chave = (s: SugestaoTela) => `${s.cidade.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim()}|${s.uf}`;
+  const ranking = Object.values(
+    sugestoes.reduce<Record<string, { nome: string; n: number }>>((acc, s) => {
+      const k = chave(s);
+      acc[k] = { nome: acc[k]?.nome ?? `${s.cidade} / ${s.uf}`, n: (acc[k]?.n ?? 0) + 1 };
+      return acc;
+    }, {}),
+  ).sort((a, b) => b.n - a.n);
   return (
     <div className="space-y-4">
       <Cartao>
@@ -67,6 +77,38 @@ export function AreaAdmin({ bloqueios, liberadas, travaLigada }: { bloqueios: Bl
               </li>
             ))}
           </ul>
+        )}
+      </Cartao>
+
+      <Cartao>
+        <h3 className="titulo-cartao">Cidades sugeridas para a expansão {sugestoes.length > 0 && <span className="ml-1 rounded-full bg-limao px-2 py-0.5 text-sm">{sugestoes.length}</span>}</h3>
+        {!sugestoes.length ? (
+          <p className="mt-2 text-sm text-grafite/60">Nenhuma sugestão ainda.</p>
+        ) : (
+          <>
+            <ol className="mt-3 flex flex-wrap gap-2">
+              {ranking.slice(0, 12).map((r) => (
+                <li key={r.nome} className="rounded-full bg-limao-claro px-3 py-1 text-sm font-bold text-verde">
+                  {r.nome} · {r.n}
+                </li>
+              ))}
+            </ol>
+            <ul className="mt-3 space-y-2">
+              {sugestoes.slice(0, 50).map((s) => (
+                <li key={s.id} className="rounded-2xl bg-nevoa p-3 text-sm">
+                  <p className="font-bold">
+                    {s.cidade} / {s.uf}
+                    {s.nome && <span className="font-normal"> · {s.nome}</span>}
+                  </p>
+                  <p className="text-grafite/60">
+                    {new Date(s.em).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}
+                    {s.contato && ` · ${s.contato}`}
+                  </p>
+                  {s.recado && <p className="mt-1">“{s.recado}”</p>}
+                </li>
+              ))}
+            </ul>
+          </>
         )}
       </Cartao>
 

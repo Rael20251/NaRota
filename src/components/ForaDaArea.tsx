@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { headers } from "next/headers";
+import { localDoAcesso } from "@/lib/area";
+import { SugerirCidade } from "./SugerirCidade";
 import { sessaoAtual } from "@/lib/auth";
 import { canaisSuporte } from "@/lib/suporte";
 import { Cartao, estiloBotao, estiloBotaoClaro } from "./ui";
@@ -9,6 +12,7 @@ import { Cartao, estiloBotao, estiloBotaoClaro } from "./ui";
  */
 export async function ForaDaArea({ oQue, voltar }: { oQue: string; voltar: string }) {
   const [sessao, { whatsapp, email }] = [await sessaoAtual().catch(() => null), canaisSuporte()];
+  const local = localDoAcesso(await headers());
   const recado = `Oi! Estou no DF/Entorno e o NaRota não me deixou ${oQue}. ${sessao?.email ? `Minha conta: ${sessao.email}` : ""}`.trim();
   return (
     <Cartao className="text-center">
@@ -37,6 +41,7 @@ export async function ForaDaArea({ oQue, voltar }: { oQue: string; voltar: strin
         )}
         <Link href="/buscar" className="text-sm font-semibold underline underline-offset-4">Continuar olhando os profissionais</Link>
       </div>
+      <SugerirCidade cidadeInicial={local.pais === "BR" ? (local.cidade ?? "") : ""} ufInicial={local.pais === "BR" ? (local.uf ?? "") : ""} />
     </Cartao>
   );
 }
