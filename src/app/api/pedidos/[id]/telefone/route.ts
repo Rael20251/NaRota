@@ -1,6 +1,7 @@
 import { after, NextResponse, type NextRequest } from "next/server";
 import { registrarAceite } from "@/lib/aceites";
 import { z } from "zod";
+import { barrarForaDaArea } from "@/lib/area";
 import { chaveIp, dentroDoLimite } from "@/lib/antispam";
 import { falhaInterna, lerCorpo } from "@/lib/api";
 import { guardarTelefoneDoClique, normalizarTelefone } from "@/lib/repo";
@@ -12,6 +13,8 @@ const Esquema = z.object({ telefone: z.string().max(30), aceite: z.literal(true)
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const c = await lerCorpo(req, Esquema);
   if (c.erro) return c.erro;
+  const fora = await barrarForaDaArea(req, "lembrete");
+  if (fora) return fora;
   if (!whatsappAtivo()) return NextResponse.json({ erro: "Os lembretes pelo WhatsApp ainda não estão ligados." }, { status: 503 });
   const telefone = normalizarTelefone(c.dados.telefone);
   if (!telefone) return NextResponse.json({ erro: "Confira o número do WhatsApp com DDD." }, { status: 400 });

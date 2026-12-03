@@ -16,6 +16,8 @@ import { dadosMetasPiloto, filaModeracao, resumoAdmin } from "@/lib/repo";
 import { garantirAdmin } from "@/lib/adminServidor";
 import { QuadroOrigens } from "@/components/QuadroOrigens";
 import { dadosOrigens, nomeOrigem, origensDemonstracao } from "@/lib/origens";
+import { AreaAdmin } from "@/components/AreaAdmin";
+import { dadosArea, sugestoesCidade, travaLigada } from "@/lib/area";
 
 export const metadata = { title: "Administração · NaRota", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -27,6 +29,7 @@ const ABAS = [
   { id: "indicados", nome: "Indicados" },
   { id: "numeros", nome: "Números" },
   { id: "origens", nome: "De onde vêm" },
+  { id: "area", nome: "Fora da área" },
 ] as const;
 type Aba = (typeof ABAS)[number]["id"];
 
@@ -34,7 +37,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   const pedida = (await searchParams).aba;
   const aba: Aba = ABAS.some((a) => a.id === pedida) ? (pedida as Aba) : "aprovar";
   await garantirAdmin();
-  const [fila, numeros, dadosMetas, painel, identidades, semProfissional, indicados, origens] = await Promise.all([
+  const [fila, numeros, dadosMetas, painel, identidades, semProfissional, indicados, origens, area, sugestoes] = await Promise.all([
     filaModeracao(),
     resumoAdmin(),
     dadosMetasPiloto().catch(() => false as const),
@@ -44,6 +47,9 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     pedidosSemProfissional().catch((e) => (console.error("[sem profissional]", e), null)),
     indicacoesAbertas().catch((e) => (console.error("[indicados]", e), null)),
     dadosOrigens().catch((e) => (console.error("[origens]", e), null)),
+    // Sem a migração 20261214 a aba mostra um aviso; o resto do painel segue normal.
+    dadosArea().catch((e) => (console.error("[área]", e), null)),
+    sugestoesCidade().catch((e) => (console.error("[sugestões]", e), null)),
   ]);
   // Sem banco (demonstração): números fictícios. Banco sem a migração 20261213: o quadro não aparece.
   const linhasOrigem = origens ?? (fila ? null : origensDemonstracao);
@@ -56,6 +62,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     aprovar: (fila ? fila.length : 5) + (identidades?.length ?? 0),
     pedidos: semProfissional?.length ?? 0,
     indicados: indicados?.length ?? 0,
+    // Tentativas de contas que ainda não foram liberadas (pede olhar).
+    area: new Set((area?.bloqueios ?? []).filter((b) => b.conta && !b.conta.liberado).map((b) => b.conta!.id)).size,
   };
   const resumo = [
     { aba: "aprovar" as Aba, n: pendentes.aprovar ?? 0, t: "para aprovar", acao: true },
@@ -131,6 +139,23 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
             <QuadroOrigens linhas={linhasOrigem} nomes={nomesOrigem} site={SITE_URL} demonstracao={!origens} />
           ) : (
             <p className="rounded-2xl bg-white p-4 text-sm text-grafite/70 ring-1 ring-linha">Os números de origem ainda não estão disponíveis.</p>
+          ))}
+        {aba === "area" &&
+          (area ? (
+            <AreaAdmin
+              travaLigada={travaLigada()}
+              sugestoes={sugestoes ?? []}
+              liberadas={area.liberadas}
+              bloqueios={area.bloqueios.map((b) => ({
+                id: b.id,
+                acao: b.acao,
+                em: b.em,
+                conta: b.conta,
+                lugar: b.pais && b.pais !== "BR" ? `Fora do Brasil (${b.pais})` : [b.cidade, b.uf].filter(Boolean).join(" / ") || "Lugar desconhecido",
+              }))}
+            />
+          ) : (
+            <p className="rounded-2xl bg-white p-4 text-sm text-grafite/70 ring-1 ring-linha">A lista de quem foi barrado aparece depois que a migração 20261214 for aplicada.</p>
           ))}
       </div>
     </Pagina>

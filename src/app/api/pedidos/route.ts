@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
+import { barrarForaDaArea } from "@/lib/area";
 import { COOKIE_ORIGEM } from "@/middleware";
 import { chaveIp, dentroDoLimite } from "@/lib/antispam";
 import { falhaInterna, lerCorpo } from "@/lib/api";
@@ -15,6 +16,8 @@ const Esquema = z
 export async function POST(req: NextRequest) {
   const c = await lerCorpo(req, Esquema);
   if (c.erro) return c.erro;
+  const fora = await barrarForaDaArea(req, "contato");
+  if (fora) return fora;
   // O número do profissional só é entregue aqui. Limites por aparelho para ninguém juntar números em massa.
   const ip = chaveIp(req);
   if (!(await dentroDoLimite(`pedidos:${ip}`, 15, 60)) || !(await dentroDoLimite(`pedidos-dia:${ip}`, 40, 60 * 24))) {
