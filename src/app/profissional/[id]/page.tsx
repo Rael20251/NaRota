@@ -90,7 +90,7 @@ export default async function PerfilPage({ params }: Props) {
                 <h1 data-revela-texto className="text-2xl font-extrabold tracking-tight sm:text-4xl">{p.nome}</h1>
                 {emDestaque(p) && <Etiqueta>Destaque</Etiqueta>}
                 {p.fundador && (
-                  <span title="Um dos primeiros profissionais da sua profissão no bairro, desde o lançamento do NaRota">
+                  <span title="Um dos primeiros profissionais da sua profissão na região, desde o lançamento do NaRota">
                     <Etiqueta escura>Fundador</Etiqueta>
                   </span>
                 )}

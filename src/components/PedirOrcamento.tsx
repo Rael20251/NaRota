@@ -77,7 +77,7 @@ export function PedirOrcamento({ categoriaInicial = "", regiaoInicial = "" }: { 
         <div>
           <label htmlFor="o-reg" className="font-semibold">Onde?</label>
           <select id="o-reg" required value={f.regiao} onChange={muda("regiao")} className={`${estiloCampo} mt-1`}>
-            <option value="">Escolha a cidade ou bairro</option>
+            <option value="">Escolha a sua região</option>
             <OpcoesRegiao />
           </select>
         </div>

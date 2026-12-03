@@ -140,7 +140,7 @@ export function IndicarColega({ link, indicados }: { link: string; indicados: nu
         Conhece alguém que trabalha bem? Mande o seu link. Mais profissionais na região trazem mais clientes para todo mundo.
       </p>
       <div className="mt-3">
-        <Compartilhar titulo="NaRota" texto="Anuncie seu trabalho de graça no NaRota, o site de serviços do bairro:" caminho={link} rotulo="Mandar meu convite" />
+        <Compartilhar titulo="NaRota" texto="Anuncie seu trabalho de graça no NaRota, o site de serviços da sua região:" caminho={link} rotulo="Mandar meu convite" />
       </div>
       {indicados > 0 && <p className="mt-2 text-sm font-semibold">{indicados} {indicados === 1 ? "colega entrou" : "colegas entraram"} pelo seu convite. Obrigado!</p>}
     </Cartao>

@@ -14,7 +14,7 @@ const Esquema = z.object({
   nome: z.string().trim().min(2).max(60),
   telefone: z.string().max(30),
   categoria: z.string().refine((c) => categorias.some((x) => x.slug === c), "Escolha o tipo de serviço."),
-  regiao: z.string().refine((r) => regioes.some((x) => x.slug === r), "Escolha a cidade ou bairro."),
+  regiao: z.string().refine((r) => regioes.some((x) => x.slug === r), "Escolha a sua região."),
   descricao: z.string().trim().min(10, "Conte um pouco mais do serviço.").max(800),
   quando: z.string().trim().max(80).optional(),
   aceite: z.literal(true),

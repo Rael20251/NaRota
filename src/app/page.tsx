@@ -289,7 +289,7 @@ export default async function Home() {
             <div>
               <IconeProfissao slug="diarista" tamanho="lg" />
               <h2 data-revela-texto className="mt-5 max-w-md text-3xl font-extrabold tracking-tight sm:text-5xl">Faz algum serviço?</h2>
-              <p data-revela className="mt-3 max-w-md text-white/70">Toque na sua profissão, marque o que faz e onde atende. Em 5 minutos seu anúncio fica pronto, de graça. Os 10 primeiros de cada bairro viram <b className="text-limao">Fundadores</b>.</p>
+              <p data-revela className="mt-3 max-w-md text-white/70">Toque na sua profissão, marque o que faz e onde atende. Em 5 minutos seu anúncio fica pronto, de graça. Os 10 primeiros de cada região viram <b className="text-limao">Fundadores</b>.</p>
               <Link href="/profissionais" className="mt-3 inline-block text-sm font-semibold text-white/80 underline underline-offset-4 hover:text-white">Como funciona para profissionais</Link>
             </div>
             <Link

@@ -6,7 +6,7 @@ export const metadata = { title: "Dicas para fechar mais · NaRota", description
 
 const passos = [
   ["Conte o que você faz do seu jeito", "Escreva ou fale como se estivesse explicando para um vizinho: há quanto tempo trabalha, o que faz e o que leva. A gente organiza o anúncio."],
-  ["Diga onde você atende", "Marque todos os bairros e cidades aonde você aceita ir. Quem mora lá vai te achar."],
+  ["Diga onde você atende", "Marque todas as regiões aonde você aceita ir. Quem mora lá vai te achar."],
   ["Coloque o preço", "Uma faixa (“de R$ 150 a R$ 180 a diária”) já ajuda muito. Anúncio sem preço recebe menos chamadas."],
   ["Marque os dias", "Diga em que dias você costuma estar livre."],
   ["Ponha fotos dos trabalhos", "Até 6 fotos de serviços que você fez. É o que mais passa confiança. Em Minha conta, “Adicionar fotos”."],

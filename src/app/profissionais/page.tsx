@@ -8,7 +8,7 @@ import { DIAS_DESTAQUE_FUNDADOR, FUNDADORES_POR_CIDADE, vagasFundador } from "@/
 
 export const metadata = {
   title: "Para profissionais · NaRota",
-  description: "Anuncie seu trabalho de graça no NaRota: clientes do seu bairro chamam você direto no WhatsApp, sem comissão. Os primeiros de cada bairro viram Fundadores.",
+  description: "Anuncie seu trabalho de graça no NaRota: clientes da sua região chamam você direto no WhatsApp, sem comissão. Os primeiros de cada região viram Fundadores.",
 };
 
 export const revalidate = 300;
@@ -29,15 +29,15 @@ const ganhos = [
 ];
 
 const passos = [
-  ["Monte seu anúncio", "Toque na sua profissão, marque os bairros e os dias. Leva uns 5 minutos pelo celular."],
+  ["Monte seu anúncio", "Toque na sua profissão, marque as regiões e os dias. Leva uns 5 minutos pelo celular."],
   ["A gente confere e publica", "Olhamos cada anúncio antes de ir ao ar, para o site ter só gente séria."],
-  ["Receba chamadas", "Clientes do seu bairro te acham e chamam no WhatsApp. Você combina tudo direto com eles."],
+  ["Receba chamadas", "Clientes da sua região te acham e chamam no WhatsApp. Você combina tudo direto com eles."],
 ];
 
 export default async function Profissionais() {
   const vagas = await vagasFundador(PROFISSOES_DESTAQUE, REGIOES_PILOTO).catch(() => []);
   return (
-    <Pagina titulo="Mais serviço no seu bairro, sem pagar comissão" sub="O NaRota é o site que liga você aos clientes do seu bairro. Anunciar é grátis.">
+    <Pagina titulo="Mais serviço na sua região, sem pagar comissão" sub="O NaRota é o site que liga você aos clientes da sua região. Anunciar é grátis.">
       <div className="grid gap-4 lg:grid-cols-[1fr_380px]">
         <div className="grid gap-4">
           <Cartao>
@@ -79,7 +79,7 @@ export default async function Profissionais() {
         <Cartao className="order-first relative overflow-hidden lg:order-none">
           <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-limao/40 blur-3xl" />
           <p className="relative inline-flex items-center gap-1.5 rounded-full bg-limao-claro px-2.5 py-1 text-xs font-bold text-verde">
-            <Sparkles aria-hidden="true" className="h-3.5 w-3.5" /> Fundadores do bairro
+            <Sparkles aria-hidden="true" className="h-3.5 w-3.5" /> Fundadores da região
           </p>
           <h2 className="relative mt-3 font-titulo text-xl font-extrabold">Seja um dos {FUNDADORES_POR_CIDADE} primeiros</h2>
           <p className="relative mt-1.5 text-sm text-grafite/70">
