@@ -1,6 +1,6 @@
 import { NextRequest, type NextFetchEvent } from "next/server";
 import { afterEach, describe, expect, it } from "vitest";
-import { COOKIE_ORIGEM, middleware } from "@/middleware";
+import { COOKIE_FONTE, COOKIE_ORIGEM, middleware } from "@/middleware";
 
 const evento = { waitUntil: () => {} } as unknown as NextFetchEvent;
 const pedir = (url: string, headers: Record<string, string> = {}) => middleware(new NextRequest(url, { headers }), evento);
@@ -57,5 +57,33 @@ describe("sessão do login", () => {
     const r = await pedir("https://narota.com.br/buscar");
     expect(r.status).toBe(200);
     expect(r.cookies.getAll()).toEqual([]);
+  });
+});
+
+describe("de onde a pessoa chegou", () => {
+  it("link com etiqueta: guarda a origem limpa e tira da URL", async () => {
+    const r = await pedir("https://narota.com.br/profissionais?o=Cartaz Loja Águas&x=1");
+    expect(r.status).toBe(307);
+    expect(r.headers.get("location")).toBe("https://narota.com.br/profissionais?x=1");
+    expect(r.cookies.get(COOKIE_FONTE)?.value).toBe("cartaz-loja-aguas");
+  });
+  it("etiqueta inválida: só tira da URL", async () => {
+    const r = await pedir("https://narota.com.br/?o=!!");
+    expect(r.headers.get("location")).toBe("https://narota.com.br/");
+    expect(r.cookies.get(COOKIE_FONTE)).toBeUndefined();
+  });
+  it("chegada vinda do Google guarda a origem", async () => {
+    const r = await pedir("https://narota.com.br/", { referer: "https://www.google.com.br/", "sec-fetch-dest": "document", host: "narota.com.br" });
+    expect(r.cookies.get(COOKIE_FONTE)?.value).toBe("google");
+  });
+  it("navegação dentro do site e prefetch não contam", async () => {
+    const r1 = await pedir("https://narota.com.br/buscar", { referer: "https://narota.com.br/", "sec-fetch-dest": "document", host: "narota.com.br" });
+    expect(r1.cookies.get(COOKIE_FONTE)).toBeUndefined();
+    const r2 = await pedir("https://narota.com.br/", { referer: "https://instagram.com/", "sec-fetch-dest": "empty", host: "narota.com.br" });
+    expect(r2.cookies.get(COOKIE_FONTE)).toBeUndefined();
+  });
+  it("quem já tem origem não é sobrescrito pelo site de referência", async () => {
+    const r = await pedir("https://narota.com.br/", { referer: "https://facebook.com/", "sec-fetch-dest": "document", host: "narota.com.br", cookie: "narota_fonte=instagram" });
+    expect(r.cookies.get(COOKIE_FONTE)).toBeUndefined();
   });
 });

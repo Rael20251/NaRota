@@ -14,13 +14,15 @@ import { dadosPainel, painelDemonstracao } from "@/lib/painel";
 import { calcularMetas, dadosDemonstracao } from "@/lib/metas";
 import { dadosMetasPiloto, filaModeracao, resumoAdmin } from "@/lib/repo";
 import { garantirAdmin } from "@/lib/adminServidor";
+import { QuadroOrigens } from "@/components/QuadroOrigens";
+import { dadosOrigens, nomeOrigem, origensDemonstracao } from "@/lib/origens";
 
 export const metadata = { title: "Administração · NaRota", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
 export default async function AdminPage() {
   await garantirAdmin();
-  const [fila, numeros, dadosMetas, painel, identidades, semProfissional, indicados] = await Promise.all([
+  const [fila, numeros, dadosMetas, painel, identidades, semProfissional, indicados, origens] = await Promise.all([
     filaModeracao(),
     resumoAdmin(),
     dadosMetasPiloto().catch(() => false as const),
@@ -29,7 +31,11 @@ export default async function AdminPage() {
     filaIdentidade().catch((e) => (console.error("[identidade]", e), null)),
     pedidosSemProfissional().catch((e) => (console.error("[sem profissional]", e), null)),
     indicacoesAbertas().catch((e) => (console.error("[indicados]", e), null)),
+    dadosOrigens().catch((e) => (console.error("[origens]", e), null)),
   ]);
+  // Sem banco (demonstração): números fictícios. Banco sem a migração 20261213: o quadro não aparece.
+  const linhasOrigem = origens ?? (fila ? null : origensDemonstracao);
+  const nomesOrigem = Object.fromEntries((linhasOrigem ?? []).map((l) => [l.origem, nomeOrigem(l.origem)]));
   return (
     <Pagina
       titulo="Administração"
@@ -48,6 +54,7 @@ export default async function AdminPage() {
         {indicados && <IndicacoesAdmin indicacoes={indicados} site={SITE_URL} />}
         {identidades && <IdentidadeAdmin fila={identidades} />}
         {/* Se a consulta das metas falhar, a fila de moderação continua funcionando. */}
+        {linhasOrigem && <QuadroOrigens linhas={linhasOrigem} nomes={nomesOrigem} site={SITE_URL} demonstracao={!origens} />}
         {painel !== false && <PainelMetricas p={painel ?? painelDemonstracao()} demonstracao={!painel} />}
         {dadosMetas !== false && <MetasPiloto metas={calcularMetas(dadosMetas ?? dadosDemonstracao)} demonstracao={!dadosMetas} />}
         <Admin fila={fila ?? undefined} numeros={numeros ?? undefined} />

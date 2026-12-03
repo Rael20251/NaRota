@@ -1,6 +1,7 @@
 import "server-only";
 import { cookies, headers } from "next/headers";
-import { COOKIE_CONVITE, COOKIE_ORIGEM } from "@/middleware";
+import { COOKIE_CONVITE, COOKIE_FONTE, COOKIE_ORIGEM } from "@/middleware";
+import { limparEtiqueta } from "./origem";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { db } from "./repo";
 import { ErroConta } from "./erros";
@@ -70,14 +71,21 @@ export async function contaDaSessao(sessao: Sessao, motorista?: string, convite?
       // Fora de uma requisição (tarefas agendadas): sem origem.
     }
   }
+  // De onde chegou (link com etiqueta, Google, Instagram...), para o quadro "De onde vêm" do /admin.
+  let fonte: string | null = null;
+  try {
+    fonte = limparEtiqueta((await cookies()).get(COOKIE_FONTE)?.value);
+  } catch {
+    // Fora de uma requisição: sem origem.
+  }
   const origem = motorista ? (await s.from("motoristas").select("id").eq("codigo", motorista).eq("status", "ativo").maybeSingle()).data : null;
   const indicou = convite && /^[0-9a-f]{8}$/.test(convite) ? (await s.from("usuarios").select("id").eq("codigo_convite", convite).maybeSingle()).data : null;
   const nome = (sessao.nome ?? sessao.email?.split("@")[0] ?? "Usuário").slice(0, 60).padEnd(2, ".");
-  const novo = await s
-    .from("usuarios")
-    .insert({ auth_id: sessao.authId, email: sessao.email, nome_publico: nome, origem_motorista: origem?.id ?? null, indicado_por: indicou?.id ?? null })
-    .select("id, nome_publico, email, telefone, contratante_nome, contratante_tipo, plano, avisos, codigo_convite")
-    .single();
+  const linha: Record<string, unknown> = { auth_id: sessao.authId, email: sessao.email, nome_publico: nome, origem_motorista: origem?.id ?? null, indicado_por: indicou?.id ?? null };
+  const campos = "id, nome_publico, email, telefone, contratante_nome, contratante_tipo, plano, avisos, codigo_convite";
+  let novo = await s.from("usuarios").insert(fonte ? { ...linha, origem: fonte } : linha).select(campos).single();
+  // Banco ainda sem a coluna "origem" (migração 20261213 não aplicada): cria a conta sem ela.
+  if (novo.error && fonte && /origem/.test(novo.error.message ?? "")) novo = await s.from("usuarios").insert(linha).select(campos).single();
   falhou("criar conta", novo.error);
   // Quem cria a conta aceita os Termos e a Privacidade (o aviso fica junto dos botões de entrar).
   const { registrarAceite } = await import("./aceites");
