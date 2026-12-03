@@ -34,7 +34,7 @@ export function Gaveta({ aberta, fechar, titulo, children }: { aberta: boolean; 
       >
         <span aria-hidden="true" className="mx-auto mb-3 block h-1 w-10 rounded-full bg-linha sm:hidden" />
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-bold">{titulo}</h2>
+          <h2 className="titulo-cartao">{titulo}</h2>
           <button type="button" onClick={fechar} aria-label="Fechar" className="toque grid h-9 w-9 place-items-center rounded-full bg-nevoa">
             <X aria-hidden="true" className="h-5 w-5" />
           </button>

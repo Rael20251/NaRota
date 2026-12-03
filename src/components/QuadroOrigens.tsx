@@ -16,7 +16,7 @@ export function QuadroOrigens({ linhas, nomes, site, demonstracao }: { linhas: L
   const link = limpa ? `${site}/?o=${limpa}` : "";
   return (
     <Cartao>
-      <h2 className="flex items-center gap-2 text-xl font-extrabold"><Signpost aria-hidden="true" className="h-5 w-5" /> De onde vêm</h2>
+      <h2 className="flex items-center gap-2 titulo-cartao"><Signpost aria-hidden="true" className="h-5 w-5" /> De onde vêm</h2>
       <p className="mt-1 text-sm text-grafite/60">
         Chegadas, pessoas novas e cadastros por origem. Sem identificar ninguém.{demonstracao && " Demonstração: números fictícios."}
       </p>
@@ -54,7 +54,7 @@ export function QuadroOrigens({ linhas, nomes, site, demonstracao }: { linhas: L
       )}
 
       <div className="mt-6 rounded-2xl bg-nevoa p-4">
-        <h3 className="flex items-center gap-2 font-bold"><Link2 aria-hidden="true" className="h-4 w-4" /> Criar link com etiqueta</h3>
+        <h3 className="flex items-center gap-2 titulo-cartao"><Link2 aria-hidden="true" className="h-4 w-4" /> Criar link com etiqueta</h3>
         <p className="mt-1 text-sm text-grafite/60">Um link para cada divulgação (post, grupo, cartaz). Use o mesmo nome sempre que repetir.</p>
         <label className="mt-3 block text-sm font-semibold">
           Nome da divulgação

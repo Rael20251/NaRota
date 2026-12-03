@@ -23,8 +23,8 @@ export default async function PagarDestaque({ searchParams }: { searchParams: Pr
   const alvo = id ? await alvoDoDestaque(plano.alvo, id) : null;
 
   return (
-    <Pagina titulo={plano.nome} sub={`${reais(plano.valorCentavos / 100)} · ${plano.detalhe}`}>
-      <Cartao className="mx-auto max-w-md">
+    <Pagina coluna="estreita" titulo={plano.nome} sub={`${reais(plano.valorCentavos / 100)} · ${plano.detalhe}`}>
+      <Cartao>
         <p className="text-sm font-semibold text-grafite/60">Valor</p>
         <p className="text-4xl font-extrabold">{(plano.valorCentavos / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</p>
         <p className="mt-1 text-sm text-grafite/60">Pagamento avulso por Pix. Não renova sozinho. Aparece marcado como Patrocinado.</p>

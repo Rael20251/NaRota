@@ -203,7 +203,7 @@ export function CadastroProfissional({
   const precoOk = aCombinar || perfil.precoMin != null;
 
   return (
-    <div className="relative mx-auto max-w-2xl">
+    <div className="relative ">
       <CampoIsca ref={isca} />
       {etapa !== "pronto" && (
         <ol className="mb-6 grid grid-cols-4 gap-2 text-center text-xs font-bold">
@@ -223,7 +223,7 @@ export function CadastroProfissional({
 
       {etapa === "tipo" && (
         <Cartao>
-          <h2 className="text-xl font-extrabold">O que você quer fazer?</h2>
+          <h2 className="titulo-cartao">O que você quer fazer?</h2>
           <div className="mt-4 grid gap-3">
             {([
               ["servicos", "Ofereço meus serviços", "Diarista, eletricista, cuidador… Clientes te chamam no WhatsApp."],
@@ -248,7 +248,7 @@ export function CadastroProfissional({
 
       {etapa === "servico" && (
         <Cartao>
-          <h2 className="text-xl font-extrabold">{tipo === "servicos" ? "Qual é o seu trabalho?" : "Em que você quer trabalhar?"}</h2>
+          <h2 className="titulo-cartao">{tipo === "servicos" ? "Qual é o seu trabalho?" : "Em que você quer trabalhar?"}</h2>
           <p className="mt-1 text-grafite/60">Escreva ou toque na sua profissão.</p>
           <input
             type="search"
@@ -338,7 +338,7 @@ export function CadastroProfissional({
 
       {etapa === "onde" && (
         <Cartao>
-          <h2 className="text-xl font-extrabold">Onde e quando você atende?</h2>
+          <h2 className="titulo-cartao">Onde e quando você atende?</h2>
           <div className="mt-4 grid gap-6">
             <fieldset>
               <legend className="text-sm font-semibold">Cidades <span className="font-normal text-grafite/50">(pelo menos uma)</span></legend>
@@ -421,7 +421,7 @@ export function CadastroProfissional({
 
       {etapa === "contato" && (
         <Cartao>
-          <h2 className="text-xl font-extrabold">Seu nome e WhatsApp</h2>
+          <h2 className="titulo-cartao">Seu nome e WhatsApp</h2>
           <label className="mt-4 block text-sm font-semibold">
             Nome que aparece no anúncio
             <input value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Ex.: Maria S." maxLength={60} className={`${estiloCampo} mt-1`} />
@@ -502,7 +502,7 @@ export function CadastroProfissional({
       {etapa === "pronto" && (
         <Cartao className="text-center">
           <Sucesso />
-          <h2 className="mt-2 text-2xl font-extrabold">{editar ? "Alterações enviadas" : "Perfil enviado"}, {nome.split(" ")[0]}!</h2>
+          <h2 className="mt-2 titulo-destaque">{editar ? "Alterações enviadas" : "Perfil enviado"}, {nome.split(" ")[0]}!</h2>
           <p className="mx-auto mt-2 max-w-md text-grafite/70">
             {salvoDeVerdade
               ? "Recebemos seu perfil. Ele entra na busca depois de uma revisão rápida da equipe, e avisamos você por e-mail. A equipe também pode te chamar no WhatsApp."

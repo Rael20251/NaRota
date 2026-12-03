@@ -44,28 +44,36 @@ export function Cabecalho({ logado, largura = "max-w-5xl", escuro = false }: { l
 }
 
 /** Moldura das telas internas: cabeçalho branco, título sobre um degradê limão bem claro, rodapé e barra do celular. */
+/**
+ * Só três larguras no site inteiro. O título e o conteúdo usam a MESMA coluna, então começam na mesma linha.
+ * larga: listas e painéis · media: formulários longos e textos · estreita: formulários curtos e telas de aviso.
+ */
+export const LARGURAS = { larga: "max-w-5xl", media: "max-w-3xl", estreita: "max-w-xl" } as const;
+export type Largura = keyof typeof LARGURAS;
+
 export async function Pagina({
   titulo,
   sub,
   children,
-  largura = "max-w-5xl",
+  coluna = "larga",
 }: {
   titulo?: string;
   sub?: string;
   children: React.ReactNode;
-  largura?: string;
+  coluna?: Largura;
 }) {
   const logado = await estaLogado();
+  const largura = LARGURAS[coluna];
   return (
     <>
-      <Cabecalho logado={logado} largura={largura} />
+      <Cabecalho logado={logado} />
       <AvisoDemo />
       {titulo && (
         <div className="relative overflow-hidden bg-gradient-to-b from-limao-claro to-white">
           <div className="aurora opacity-40 [mask-image:linear-gradient(#000_40%,transparent)]" aria-hidden="true"><i /><i /><i /></div>
           <div className={`relative mx-auto ${largura} px-4 pb-4 pt-8 sm:pb-6 sm:pt-12`}>
-            <h1 data-revela-texto className="text-3xl font-extrabold tracking-tight sm:text-5xl">{titulo}</h1>
-            {sub && <p data-revela data-atraso="0.15" className="mt-2 max-w-2xl text-grafite/60">{sub}</p>}
+            <h1 data-revela-texto className="titulo-pagina">{titulo}</h1>
+            {sub && <p data-revela data-atraso="0.15" className="mt-2 max-w-2xl text-base text-grafite/60 sm:text-lg">{sub}</p>}
           </div>
         </div>
       )}

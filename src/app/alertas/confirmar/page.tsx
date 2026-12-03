@@ -11,23 +11,23 @@ export default async function ConfirmarAlerta({ searchParams }: { searchParams: 
   const alerta = p.token && /^[A-Za-z0-9_-]{20,64}$/.test(p.token) ? await alertaPorToken(p.token) : null;
   const pendente = alerta && !alerta.ativo && !alerta.cancelado_em;
   return (
-    <Pagina titulo="Alerta de busca">
-      <Cartao className="mx-auto max-w-md text-center">
+    <Pagina coluna="estreita" titulo="Alerta de busca">
+      <Cartao className="text-center">
         {p.ok ? (
           <>
-            <h2 className="text-xl font-extrabold">Alerta confirmado</h2>
+            <h2 className="titulo-cartao">Alerta confirmado</h2>
             <p className="mt-2 text-sm text-grafite/60">Avisamos por e-mail quando aparecer algo. Cada e-mail traz um link para cancelar.</p>
           </>
         ) : pendente ? (
           <form action="/api/alertas/confirmar" method="post">
-            <h2 className="text-xl font-extrabold">Confirmar este alerta?</h2>
+            <h2 className="titulo-cartao">Confirmar este alerta?</h2>
             <p className="mt-2 text-sm text-grafite/60">{descreverAlerta({ ...alerta, tipo: alerta.tipo })}</p>
             <input type="hidden" name="token" value={p.token} />
             <button className={`${estiloBotaoEscuro} mt-5 w-full`}>Confirmar</button>
           </form>
         ) : (
           <>
-            <h2 className="text-xl font-extrabold">{alerta?.ativo ? "Este alerta já está confirmado" : alerta ? "Este alerta foi cancelado" : "Link inválido"}</h2>
+            <h2 className="titulo-cartao">{alerta?.ativo ? "Este alerta já está confirmado" : alerta ? "Este alerta foi cancelado" : "Link inválido"}</h2>
             <p className="mt-2 text-sm text-grafite/60">Use o link que veio no e-mail do NaRota.</p>
           </>
         )}

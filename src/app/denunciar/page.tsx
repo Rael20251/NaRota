@@ -11,7 +11,7 @@ export default async function DenunciarPage({ searchParams }: { searchParams: Pr
   const avaliacao = !perfil && !vaga && s.avaliacao && /^[0-9a-f-]{36}$/i.test(s.avaliacao) ? s.avaliacao : null;
   const alvo = perfil ? `o perfil de ${perfil.nome}` : vaga ? `a vaga “${vaga.titulo}”` : avaliacao ? "uma avaliação (contestação)" : "um problema";
   return (
-    <Pagina>
+    <Pagina coluna="estreita">
       <Denunciar alvo={alvo} alvoTipo={perfil ? "perfil" : vaga ? "oportunidade" : avaliacao ? "avaliacao" : "outro"} alvoId={perfil?.id ?? vaga?.id ?? avaliacao ?? undefined} />
     </Pagina>
   );

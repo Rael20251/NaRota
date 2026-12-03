@@ -61,7 +61,7 @@ export default function Ajuda() {
         <div className="space-y-4">
           {temas.map((t) => (
             <Cartao key={t.id}>
-              <h2 id={t.id} className="scroll-mt-4 text-lg font-extrabold">{t.titulo}</h2>
+              <h2 id={t.id} className="scroll-mt-4 titulo-cartao">{t.titulo}</h2>
               <div className="mt-3 divide-y divide-linha">
                 {t.itens.map(([p, r]) => (
                   <details key={p} className="group py-3">
@@ -82,7 +82,7 @@ export default function Ajuda() {
 
         <aside className="space-y-4">
           <Cartao>
-            <h2 className="text-lg font-extrabold">Fale com a equipe</h2>
+            <h2 className="titulo-cartao">Fale com a equipe</h2>
             {temCanal ? (
               <div className="mt-3 grid gap-2">
                 {canais.whatsapp && (
@@ -102,7 +102,7 @@ export default function Ajuda() {
             )}
           </Cartao>
           <Cartao>
-            <h2 className="font-bold">Seus dados</h2>
+            <h2 className="titulo-cartao">Seus dados</h2>
             <p className="mt-1 text-sm text-grafite/60">Para ver, corrigir ou apagar seus dados, veja a Política de Privacidade.</p>
             <Link href="/privacidade" className="mt-2 inline-block text-sm font-semibold underline underline-offset-4">Política de Privacidade</Link>
           </Cartao>

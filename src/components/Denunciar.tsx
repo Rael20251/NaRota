@@ -32,16 +32,16 @@ export function Denunciar({ alvo, alvoTipo, alvoId }: { alvo: string; alvoTipo: 
   }
   if (enviado)
     return (
-      <Cartao className="mx-auto max-w-lg text-center">
-        <h2 className="text-2xl font-extrabold">Denúncia recebida</h2>
+      <Cartao className="text-center">
+        <h2 className="titulo-destaque">Denúncia recebida</h2>
         <p className="mt-2 text-sm text-grafite/60">A equipe revisa em até 2 dias úteis. Em caso de risco imediato, procure a polícia (190).</p>
         <Link href="/" className={`${estiloBotaoClaro} mt-5`}>Voltar ao início</Link>
       </Cartao>
     );
   return (
-    <Cartao className="relative mx-auto max-w-lg">
+    <Cartao className="relative ">
       <CampoIsca ref={isca} />
-      <h2 className="text-xl font-extrabold">Denunciar {alvo}</h2>
+      <h2 className="titulo-cartao">Denunciar {alvo}</h2>
       <fieldset className="mt-4 grid gap-2">
         <legend className="sr-only">Motivo</legend>
         {motivos.map((m) => (

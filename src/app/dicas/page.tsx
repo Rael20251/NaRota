@@ -28,7 +28,7 @@ export default function Dicas() {
     <Pagina titulo="Dicas para fechar mais" sub="O que faz um anúncio receber mais chamadas no NaRota.">
       <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
         <Cartao>
-          <h2 className="text-lg font-extrabold">Como montar um bom anúncio</h2>
+          <h2 className="titulo-cartao">Como montar um bom anúncio</h2>
           <ol className="mt-4 space-y-4">
             {passos.map(([t, d], i) => (
               <li key={t} className="flex gap-3">
@@ -43,7 +43,7 @@ export default function Dicas() {
           <Link href="/ofereco" className={`${estiloBotao} mt-6`}>Criar ou editar meu anúncio</Link>
         </Cartao>
         <Cartao>
-          <h2 className="text-lg font-extrabold">Dicas que fazem diferença</h2>
+          <h2 className="titulo-cartao">Dicas que fazem diferença</h2>
           <ul className="mt-3 space-y-2 text-sm">
             {dicas.map((d) => (
               <li key={d} className="flex gap-2">

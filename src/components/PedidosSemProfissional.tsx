@@ -19,7 +19,7 @@ export function PedidosSemProfissional({ pedidos }: { pedidos: PedidoSemProfissi
   }
   return (
     <Cartao>
-      <h2 className="text-xl font-extrabold">Pedidos sem profissional {lista.length > 0 && <span className="ml-1 rounded-full bg-limao px-2 py-0.5 text-sm">{lista.length}</span>}</h2>
+      <h2 className="titulo-cartao">Pedidos sem profissional {lista.length > 0 && <span className="ml-1 rounded-full bg-limao px-2 py-0.5 text-sm">{lista.length}</span>}</h2>
       <p className="text-sm text-grafite/60">Gente que pediu orçamento onde ainda não há ninguém publicado. Ache um profissional e chame a pessoa no WhatsApp.</p>
       {erro && <p role="alert" className="mt-2 text-sm font-semibold text-red-700">{erro}</p>}
       {!lista.length ? (

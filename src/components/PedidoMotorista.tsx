@@ -19,7 +19,7 @@ export function PedidoMotorista() {
     return (
       <Cartao>
         <p className="text-4xl" aria-hidden="true">🚗</p>
-        <h2 className="mt-2 text-xl font-extrabold">{pronto.status === "ativo" ? "Você já é parceiro" : "Pedido recebido"}</h2>
+        <h2 className="mt-2 titulo-cartao">{pronto.status === "ativo" ? "Você já é parceiro" : "Pedido recebido"}</h2>
         <p className="mt-2 text-sm text-grafite/70">
           {pronto.status === "ativo"
             ? `Seu código é ${pronto.codigo}.`
@@ -37,7 +37,7 @@ export function PedidoMotorista() {
   return (
     <Cartao className="relative">
       <CampoIsca ref={isca} />
-      <h2 className="text-xl font-extrabold">Quero ser motorista parceiro</h2>
+      <h2 className="titulo-cartao">Quero ser motorista parceiro</h2>
       <p className="mt-1 text-sm text-grafite/60">
         Você coloca o adesivo com o QR no encosto do banco. A equipe aprova o pedido e você recebe um código só seu.
       </p>

@@ -88,7 +88,7 @@ export function Agenda({ itens: iniciais, demonstracao, lembrete }: { itens: Ite
     <Cartao>
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="flex items-center gap-2 text-lg font-extrabold">
+          <h2 className="flex items-center gap-2 titulo-cartao">
             <CalendarDays aria-hidden="true" className="h-5 w-5 text-verde" /> Minha agenda
           </h2>
           <p className="text-sm text-grafite/60">

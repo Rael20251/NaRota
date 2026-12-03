@@ -16,7 +16,7 @@ export function MetasPiloto({ metas, demonstracao }: { metas: Metas; demonstraca
   return (
     <Cartao className="space-y-5">
       <div>
-        <h2 className="text-lg font-extrabold">Metas do piloto</h2>
+        <h2 className="titulo-cartao">Metas do piloto</h2>
         <p className="text-sm text-grafite/60">
           Metas para a decisão de 14/02. {demonstracao ? "Demonstração: números de exemplo." : "Números desde o início do site."}
         </p>
@@ -32,7 +32,7 @@ export function MetasPiloto({ metas, demonstracao }: { metas: Metas; demonstraca
       </div>
 
       <div>
-        <h3 className="mb-2 text-sm font-bold uppercase tracking-wider text-grafite/50">
+        <h3 className="mb-2 sobretitulo">
           Perfis por categoria e região (mínimo {PERFIS_POR_CELULA})
         </h3>
         <ul className="grid gap-3 sm:grid-cols-2">
@@ -54,7 +54,7 @@ export function MetasPiloto({ metas, demonstracao }: { metas: Metas; demonstraca
       </div>
 
       <div>
-        <h3 className="mb-2 text-sm font-bold uppercase tracking-wider text-grafite/50">Números do piloto</h3>
+        <h3 className="mb-2 sobretitulo">Números do piloto</h3>
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {metas.indicadores.map((i) => (
             <li key={i.chave} className="space-y-1.5 rounded-xl p-3 ring-1 ring-linha">

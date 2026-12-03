@@ -40,7 +40,7 @@ function Numero({ v, t }: { v: number | string; t: string }) {
 export function MeuDesempenho({ d }: { d: Desempenho }) {
   return (
     <Cartao>
-      <h2 id="desempenho" className="scroll-mt-4 text-lg font-extrabold">Meu desempenho</h2>
+      <h2 id="desempenho" className="scroll-mt-4 titulo-cartao">Meu desempenho</h2>
       <p className="text-sm text-grafite/60">Como seu anúncio está indo.</p>
       <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
         <Numero v={d.visitas7} t="visitas em 7 dias" />
@@ -73,7 +73,7 @@ export function MeuDesempenho({ d }: { d: Desempenho }) {
 export function PedidosParaVoce({ pedidos }: { pedidos: PedidoRecebido[] }) {
   return (
     <Cartao>
-      <h2 id="pedidos" className="scroll-mt-4 text-lg font-extrabold">Pedidos para você</h2>
+      <h2 id="pedidos" className="scroll-mt-4 titulo-cartao">Pedidos para você</h2>
       <p className="text-sm text-grafite/60">Pedidos de orçamento da sua região. Cada um vai para até 3 profissionais: responda rápido.</p>
       {pedidos.length ? (
         <ul className="mt-4 divide-y divide-linha">
@@ -109,7 +109,7 @@ export function PedidosParaVoce({ pedidos }: { pedidos: PedidoRecebido[] }) {
 export function VagasParaVoce({ vagas, categoria }: { vagas: Oportunidade[]; categoria: string }) {
   return (
     <Cartao>
-      <h2 className="text-lg font-extrabold">Vagas para você</h2>
+      <h2 className="titulo-cartao">Vagas para você</h2>
       <p className="text-sm text-grafite/60">Diárias e vagas abertas na sua área. Quando aparecer uma nova, avisamos.</p>
       {vagas.length ? (
         <ul className="mt-4 divide-y divide-linha">
@@ -135,7 +135,7 @@ export function VagasParaVoce({ vagas, categoria }: { vagas: Oportunidade[]; cat
 export function IndicarColega({ link, indicados }: { link: string; indicados: number }) {
   return (
     <Cartao>
-      <h2 className="font-extrabold">Indique um colega</h2>
+      <h2 className="titulo-cartao">Indique um colega</h2>
       <p className="mt-1 text-sm text-grafite/60">
         Conhece alguém que trabalha bem? Mande o seu link. Mais profissionais na região trazem mais clientes para todo mundo.
       </p>
@@ -161,7 +161,7 @@ export function Avisos({ inicial, ligados }: { inicial: boolean; ligados: boolea
     <Cartao>
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="font-extrabold">Avisos</h2>
+          <h2 className="titulo-cartao">Avisos</h2>
           <p className="mt-1 text-sm text-grafite/60">
             Anúncio aprovado, pedido de orçamento, vaga nova, lembrete da véspera e resumo da semana, por e-mail e WhatsApp.
           </p>

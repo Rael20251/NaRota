@@ -23,11 +23,11 @@ export function Fechou({ id, nome, papel, token }: { id: string; nome: string; p
   }
 
   return (
-    <Cartao className="mx-auto max-w-md text-center">
+    <Cartao className="text-center">
       {!resposta && (
         <>
           <p className="text-sm font-semibold text-grafite/60">Pergunta rápida</p>
-          <h2 className="mt-1 text-2xl font-extrabold">Fechou o serviço com {outro}?</h2>
+          <h2 className="mt-1 titulo-destaque">Fechou o serviço com {outro}?</h2>
           <p className="mt-2 text-sm text-grafite/60">
             Sua resposta não aparece para ninguém. Quem confirma que fechou pode avaliar; a avaliação só aparece quando os dois avaliam ou depois de 14 dias.
           </p>
@@ -42,7 +42,7 @@ export function Fechou({ id, nome, papel, token }: { id: string; nome: string; p
       {resposta === "sim" && (
         <>
           <p className="text-4xl" aria-hidden="true">🤝</p>
-          <h2 className="mt-2 text-2xl font-extrabold">Que bom!</h2>
+          <h2 className="mt-2 titulo-destaque">Que bom!</h2>
           <p className="mt-2 text-sm text-grafite/60">Depois do serviço, conte como foi. Isso ajuda os vizinhos a escolher.</p>
           <div className="mt-5">
             <DiaServico id={id} token={token} />
@@ -57,13 +57,13 @@ export function Fechou({ id, nome, papel, token }: { id: string; nome: string; p
       )}
       {resposta === "ainda" && (
         <>
-          <h2 className="text-2xl font-extrabold">Combinado</h2>
+          <h2 className="titulo-destaque">Combinado</h2>
           <p className="mt-2 text-sm text-grafite/60">Quando fechar, volte por este mesmo link para contar e avaliar.</p>
         </>
       )}
       {resposta === "nao" && (
         <>
-          <h2 className="text-2xl font-extrabold">Obrigado por avisar</h2>
+          <h2 className="titulo-destaque">Obrigado por avisar</h2>
           <p className="mt-2 text-sm text-grafite/60">Quer ver outras opções perto de você?</p>
           <Link href="/buscar" className={`${estiloBotao} mt-5`}>Ver outros profissionais</Link>
         </>

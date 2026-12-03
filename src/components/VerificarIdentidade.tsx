@@ -35,7 +35,7 @@ export function VerificarIdentidade({ estado, aoEnviar }: { estado: EstadoIdenti
     <Cartao>
       <div id="identidade" className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="font-extrabold">Selo de identidade</h2>
+          <h2 className="titulo-cartao">Selo de identidade</h2>
           <p className="mt-1 text-sm text-grafite/60">Quem tem o selo passa mais confiança e aparece antes na busca.</p>
         </div>
         {estado.status === "aprovada" && <Selo nivel={2} />}

@@ -181,7 +181,7 @@ export default async function PerfilPage({ params }: Props) {
 
           <section className="mt-6 rounded-[28px] bg-white p-5 shadow-leve sm:p-6">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="text-xl font-bold">Avaliações</h2>
+              <h2 className="titulo-cartao">Avaliações</h2>
               {media && (
                 <span className="flex items-center gap-2">
                   <Estrelas nota={media} />

@@ -9,7 +9,7 @@ export default async function Pedir({ searchParams }: { searchParams: Promise<{ 
   const categoria = categorias.some((c) => c.slug === q.categoria) ? q.categoria : "";
   const regiao = regioes.some((r) => r.slug === q.regiao) ? q.regiao : "";
   return (
-    <Pagina titulo="Pedir orçamentos" sub="Conte o que precisa uma vez só. Até 3 profissionais da sua região recebem e te chamam no WhatsApp. Grátis para todo mundo.">
+    <Pagina coluna="estreita" titulo="Pedir orçamentos" sub="Conte o que precisa uma vez só. Até 3 profissionais da sua região recebem e te chamam no WhatsApp. Grátis para todo mundo.">
       <PedirOrcamento categoriaInicial={categoria} regiaoInicial={regiao} />
     </Pagina>
   );

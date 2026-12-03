@@ -10,7 +10,7 @@ export default async function LinkFechou({ params }: { params: Promise<{ token: 
   const pedido = await pedidoPorToken((await params).token);
   if (!pedido) notFound();
   return (
-    <Pagina>
+    <Pagina coluna="estreita">
       <Fechou id={pedido.id} token={pedido.token} nome={pedido.nomeProfissional ?? pedido.tituloVaga ?? "o profissional"} papel={pedido.papel} />
     </Pagina>
   );

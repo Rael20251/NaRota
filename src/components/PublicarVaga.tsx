@@ -128,9 +128,9 @@ export function PublicarVaga({
 
   if (enviado) {
     return (
-      <Cartao className="mx-auto max-w-2xl text-center">
+      <Cartao className="text-center">
         <p className="text-5xl" aria-hidden="true">📣</p>
-        <h2 className="mt-2 text-2xl font-extrabold">Oportunidade enviada!</h2>
+        <h2 className="mt-2 titulo-destaque">Oportunidade enviada!</h2>
         <p className="mx-auto mt-2 max-w-md text-grafite/70">
           {salvoDeVerdade
             ? "Ela aparece em “Procuro trabalho” depois de uma revisão rápida, e os interessados te chamam no WhatsApp."
@@ -161,7 +161,7 @@ export function PublicarVaga({
         }
         publicar();
       }}
-      className="relative mx-auto max-w-2xl"
+      className="relative"
     >
       <CampoIsca ref={isca} />
       <Cartao>

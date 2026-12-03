@@ -29,7 +29,7 @@ export default async function Destaque({ searchParams }: { searchParams: Promise
               <p className="text-sm font-semibold text-grafite/60">{p.para}</p>
               {p.melhor && <span className="rounded-full bg-limao px-2.5 py-1 text-xs font-bold">Mais escolhido</span>}
             </div>
-            <h2 className="mt-1 text-xl font-extrabold">{p.nome}</h2>
+            <h2 className="mt-1 titulo-cartao">{p.nome}</h2>
             <p className="mt-2 text-4xl font-extrabold tracking-tight">{p.preco}</p>
             <ul className="mt-4 space-y-2 text-sm">
               {p.itens.map((i) => (
@@ -45,7 +45,7 @@ export default async function Destaque({ searchParams }: { searchParams: Promise
         ))}
       </div>
       <Cartao className="mt-6">
-        <h2 className="font-bold">Regras do destaque</h2>
+        <h2 className="titulo-cartao">Regras do destaque</h2>
         <ul className="mt-2 space-y-1 text-sm text-grafite/70">
           <li>• Todo destaque aparece marcado como Patrocinado.</li>
           <li>• Destaque não muda avaliações nem esconde outros profissionais.</li>

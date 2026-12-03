@@ -34,11 +34,11 @@ export function PedirOrcamento({ categoriaInicial = "", regiaoInicial = "" }: { 
 
   if (escolhidos)
     return (
-      <Cartao className="mx-auto max-w-lg text-center">
+      <Cartao className="text-center">
         {escolhidos.length ? (
           <>
             <p className="text-4xl" aria-hidden="true">📨</p>
-            <h2 className="mt-2 text-2xl font-extrabold">Pedido enviado para {escolhidos.length} {escolhidos.length === 1 ? "profissional" : "profissionais"}</h2>
+            <h2 className="mt-2 titulo-destaque">Pedido enviado para {escolhidos.length} {escolhidos.length === 1 ? "profissional" : "profissionais"}</h2>
             <p className="mt-2 text-sm text-grafite/60">Eles vão te chamar no WhatsApp. Compare e escolha com calma.</p>
             <ul className="mt-4 space-y-2 text-left">
               {escolhidos.map((p) => (
@@ -53,7 +53,7 @@ export function PedirOrcamento({ categoriaInicial = "", regiaoInicial = "" }: { 
         ) : (
           <>
             <p className="text-4xl" aria-hidden="true">🤝</p>
-            <h2 className="mt-2 text-2xl font-extrabold">Recebemos seu pedido!</h2>
+            <h2 className="mt-2 titulo-destaque">Recebemos seu pedido!</h2>
             <p className="mt-2 text-sm text-grafite/60">
               Ainda não há {nomeCategoria(f.categoria).toLowerCase()} publicado nessa região. A equipe do NaRota vai procurar alguém de confiança perto de você e te chamar no WhatsApp {f.telefone && <b className="text-grafite">{f.telefone}</b>}.
             </p>
@@ -64,7 +64,7 @@ export function PedirOrcamento({ categoriaInicial = "", regiaoInicial = "" }: { 
     );
 
   return (
-    <Cartao className="mx-auto max-w-lg">
+    <Cartao>
       <form onSubmit={mandar} className="relative space-y-4">
         <CampoIsca ref={isca} />
         <div>
@@ -99,11 +99,13 @@ export function PedirOrcamento({ categoriaInicial = "", regiaoInicial = "" }: { 
             <input id="o-tel" required inputMode="tel" autoComplete="tel" placeholder="(61) 99999-0000" value={f.telefone} onChange={muda("telefone")} className={`${estiloCampo} mt-1`} />
           </div>
         </div>
-        <label className="flex items-start gap-2 text-sm text-grafite/70">
-          <input type="checkbox" checked={aceite} onChange={(e) => setAceite(e.target.checked)} className="mt-1" />
+        <label className="flex items-start gap-3 text-sm text-grafite/70">
+          <input type="checkbox" checked={aceite} onChange={(e) => setAceite(e.target.checked)} className="mt-1 h-4 w-4 shrink-0 accent-grafite" />
+          <span>
           Aceito que meu nome, meu WhatsApp e este pedido sejam enviados para até 3 profissionais da região (ou, se ainda não houver ninguém, para a equipe do NaRota procurar alguém), que vão me chamar. O NaRota não cobra nada. Li e aceito os{" "}
           <Link href="/termos" className="underline" target="_blank">Termos</Link> e a{" "}
           <Link href="/privacidade" className="underline" target="_blank">Política de Privacidade</Link>.
+          </span>
         </label>
         {erro && <p role="alert" className="font-semibold text-red-700">{erro}</p>}
         <button disabled={!aceite || enviando} className={`${estiloBotao} w-full disabled:opacity-50`}>{enviando ? "Enviando…" : "Pedir orçamentos"}</button>

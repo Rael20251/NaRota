@@ -98,12 +98,12 @@ export default async function ProcuroTrabalho({ searchParams }: { searchParams: 
         </div>
         <aside className="space-y-4">
           <div className="rounded-[28px] bg-limao-claro p-5">
-            <h2 className="text-lg font-extrabold">Quer ser encontrado?</h2>
+            <h2 className="titulo-cartao">Quer ser encontrado?</h2>
             <p className="mt-1 text-sm text-grafite/70">Crie seu perfil grátis dizendo o que você faz e quando está livre. Quem contrata também procura por você.</p>
             <Link href="/ofereco?tipo=trabalho" className={`${estiloBotaoEscuro} mt-4 w-full`}>Criar meu perfil</Link>
           </div>
           <div className="rounded-[28px] bg-white p-5 shadow-leve">
-            <h2 className="font-bold">Precisa de alguém?</h2>
+            <h2 className="titulo-cartao">Precisa de alguém?</h2>
             <p className="mt-1 text-sm text-grafite/60">Publique uma diária ou vaga de graça.</p>
             <Link href="/contratar" className="mt-3 inline-block font-semibold underline underline-offset-4">Publicar oportunidade</Link>
           </div>

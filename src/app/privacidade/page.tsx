@@ -14,7 +14,7 @@ export default function Privacidade() {
   const c = controlador();
   const contato = dpoEmail || canais.email || c.email;
   return (
-    <Pagina titulo="Política de Privacidade" sub="Como o NaRota trata seus dados pessoais, conforme a Lei Geral de Proteção de Dados (Lei 13.709/2018).">
+    <Pagina coluna="media" titulo="Política de Privacidade" sub="Como o NaRota trata seus dados pessoais, conforme a Lei Geral de Proteção de Dados (Lei 13.709/2018).">
       <Texto>
         <p className="!mt-0 rounded-xl bg-limao-claro p-3 text-sm font-semibold">
           Versão {VERSAO_TERMOS} · em vigor desde {VIGENCIA_TERMOS}

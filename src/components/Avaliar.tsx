@@ -30,9 +30,9 @@ export function Avaliar({ id, papel, nome, token }: { id: string; papel: "profis
 
   if (enviado) {
     return (
-      <Cartao className="mx-auto max-w-lg text-center">
+      <Cartao className="text-center">
         <p className="text-4xl" aria-hidden="true">⭐</p>
-        <h2 className="mt-2 text-2xl font-extrabold">Avaliação enviada</h2>
+        <h2 className="mt-2 titulo-destaque">Avaliação enviada</h2>
         <p className="mx-auto mt-2 max-w-sm text-sm text-grafite/60">
           Ela fica guardada até {papel === "profissional" ? nome : "o cliente"} também avaliar, ou até 14 dias. Assim ninguém avalia
           depois de ver a nota do outro.
@@ -43,10 +43,10 @@ export function Avaliar({ id, papel, nome, token }: { id: string; papel: "profis
   }
 
   return (
-    <Cartao className="relative mx-auto max-w-lg">
+    <Cartao className="relative ">
       <CampoIsca ref={isca} />
       <p className="text-sm font-semibold text-grafite/60">Serviço concluído</p>
-      <h2 className="mt-1 text-2xl font-extrabold">Como foi com {papel === "profissional" ? nome : "o cliente"}?</h2>
+      <h2 className="mt-1 titulo-destaque">Como foi com {papel === "profissional" ? nome : "o cliente"}?</h2>
       <div className="mt-4 flex gap-1" role="radiogroup" aria-label="Nota de 1 a 5">
         {[1, 2, 3, 4, 5].map((n) => (
           <button

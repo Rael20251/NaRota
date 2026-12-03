@@ -43,9 +43,9 @@ export function IndicarProfissional({ categoriaInicial = "" }: { categoriaInicia
 
   if (pronto)
     return (
-      <Cartao className="mx-auto max-w-lg text-center">
+      <Cartao className="text-center">
         <p className="text-4xl" aria-hidden="true">🙌</p>
-        <h2 className="mt-2 text-2xl font-extrabold">Obrigado pela indicação!</h2>
+        <h2 className="mt-2 titulo-destaque">Obrigado pela indicação!</h2>
         <p className="mt-2 text-sm text-grafite/60">
           {pronto.situacao === "repetida"
             ? `Você já tinha indicado ${f.nome.split(" ")[0]}. Obrigado de novo!`
@@ -77,7 +77,7 @@ export function IndicarProfissional({ categoriaInicial = "" }: { categoriaInicia
     );
 
   return (
-    <Cartao className="mx-auto max-w-lg">
+    <Cartao>
       <form onSubmit={mandar} className="relative space-y-4">
         <CampoIsca ref={isca} />
         <div>
@@ -113,9 +113,9 @@ export function IndicarProfissional({ categoriaInicial = "" }: { categoriaInicia
           <input id="i-quem" required minLength={2} maxLength={60} autoComplete="given-name" value={f.quemIndicou} onChange={muda("quemIndicou")} className={`${estiloCampo} mt-1`} />
           <p className="mt-1 text-xs text-grafite/50">Contamos ao profissional quem indicou. Usamos o WhatsApp dele só para mandar o convite.</p>
         </div>
-        <label className="flex items-start gap-2 text-sm text-grafite/70">
-          <input type="checkbox" checked={publicar} onChange={(e) => setPublicar(e.target.checked)} className="mt-1" />
-          Pode mostrar no perfil do profissional o meu primeiro nome e o motivo da indicação.
+        <label className="flex items-start gap-3 text-sm text-grafite/70">
+          <input type="checkbox" checked={publicar} onChange={(e) => setPublicar(e.target.checked)} className="mt-1 h-4 w-4 shrink-0 accent-grafite" />
+          <span>Pode mostrar no perfil do profissional o meu primeiro nome e o motivo da indicação.</span>
         </label>
         <p className="text-xs text-grafite/50">
           Ao indicar, você declara que conhece o profissional e aceita os <Link href="/termos" className="underline" target="_blank">Termos</Link> e a{" "}
