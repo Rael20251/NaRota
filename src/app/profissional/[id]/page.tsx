@@ -72,7 +72,7 @@ export default async function PerfilPage({ params }: Props) {
         <ChevronLeft aria-hidden="true" className="h-4 w-4" />
         Voltar para a busca
       </Link>
-      <div className="mt-4 grid items-start gap-6 lg:grid-cols-[1fr_340px]">
+      <div className="mt-4 grid items-start gap-4 lg:grid-cols-[1fr_340px]">
         <div className="min-w-0">
           <section className="overflow-hidden rounded-[28px] bg-white shadow-leve">
             <div className="relative h-28 overflow-hidden sm:h-44" style={{ background: `linear-gradient(135deg, ${tom}, #F6F8F1 65%, #E3F0F7)` }}>
@@ -121,7 +121,7 @@ export default async function PerfilPage({ params }: Props) {
                   <div key={f.r} className="px-2 py-3 text-center">
                     <dt className="sr-only">{f.r}</dt>
                     <dd className="font-titulo text-base font-bold sm:text-lg">{f.v}</dd>
-                    <dd className="text-[11px] leading-tight text-grafite/50">{f.r}</dd>
+                    <dd className="text-xs leading-tight text-grafite/50">{f.r}</dd>
                   </div>
                 ))}
               </dl>
@@ -265,7 +265,7 @@ export default async function PerfilPage({ params }: Props) {
       <div className="fixed inset-x-0 bottom-[calc(60px+env(safe-area-inset-bottom))] z-30 border-t border-linha bg-white/95 px-4 py-3 backdrop-blur sm:bottom-0 sm:pb-[calc(.75rem+env(safe-area-inset-bottom))] lg:hidden">
         <div className="mx-auto flex max-w-5xl items-center gap-3">
           <div className="min-w-0">
-            <p className="text-[11px] text-grafite/50">{p.unidadePreco}</p>
+            <p className="text-xs text-grafite/50">{p.unidadePreco}</p>
             <p className="truncate font-titulo text-sm font-bold">{faixaPreco(p).replace(/ por .*$/, "")}</p>
           </div>
           <div className="ml-auto shrink-0">{botao(true)}</div>

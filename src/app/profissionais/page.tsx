@@ -38,7 +38,7 @@ export default async function Profissionais() {
   const vagas = await vagasFundador(PROFISSOES_DESTAQUE, REGIOES_PILOTO).catch(() => []);
   return (
     <Pagina titulo="Mais serviço na sua região, sem pagar comissão" sub="O NaRota é o site que liga você aos clientes da sua região. Anunciar é grátis.">
-      <div className="grid gap-4 lg:grid-cols-[1fr_380px]">
+      <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
         <div className="grid gap-4">
           <Cartao>
             <h2 className="titulo-cartao">O que você ganha</h2>

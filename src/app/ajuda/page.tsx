@@ -57,7 +57,7 @@ export default function Ajuda() {
         ))}
       </nav>
 
-      <div className="mt-6 grid gap-4 lg:grid-cols-[1fr_320px]">
+      <div className="mt-6 grid gap-4 lg:grid-cols-[1fr_340px]">
         <div className="space-y-4">
           {temas.map((t) => (
             <Cartao key={t.id}>

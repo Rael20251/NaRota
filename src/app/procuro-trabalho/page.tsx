@@ -24,9 +24,9 @@ export default async function ProcuroTrabalho({ searchParams }: { searchParams: 
   const temFiltro = !!(f.categoria || f.regiao || f.tipo || f.periodo || (f.ordem && f.ordem !== "recentes"));
   return (
     <Pagina titulo="Diárias, freelas e vagas" sub="Oportunidades publicadas por famílias, condomínios e empresas do DF e do Entorno.">
-      <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
+      <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
         <div>
-          <form method="get" className="grid grid-cols-2 gap-3 rounded-2xl bg-white p-4 ring-1 ring-linha sm:grid-cols-3">
+          <form method="get" className="grid grid-cols-2 gap-3 rounded-3xl bg-white p-5 shadow-leve sm:grid-cols-3">
             <label className="text-sm font-semibold">
               Área
               <select name="categoria" defaultValue={f.categoria ?? ""} className={`${estiloCampo} mt-1`}>

@@ -218,9 +218,9 @@ function Resumo({
           style={{ animationDelay: `${n * 60}ms` }}
         >
           <ValorResumo v={i.valor} />
-          <span className="mt-0.5 flex items-center justify-between text-sm text-grafite/60">
-            {i.rotulo}
-            <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">→</span>
+          <span className="mt-0.5 flex items-end justify-between gap-2 text-sm leading-snug text-grafite/60">
+            <span>{i.rotulo}</span>
+            <span aria-hidden="true" className="shrink-0 transition-transform group-hover:translate-x-0.5">→</span>
           </span>
         </a>
       ))}

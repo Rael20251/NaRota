@@ -99,7 +99,7 @@ export default async function Indicacoes({ searchParams }: { searchParams: Promi
                       className={`w-full rounded-t-md ${d.dia === hoje ? "bg-grafite" : "bg-limao"}`}
                       style={{ height: `${Math.max(d.pessoas ? 6 : 2, (d.pessoas / maior) * 100)}%` }}
                     />
-                    <span className="text-[10px] leading-tight text-grafite/50">{r.semana}</span>
+                    <span className="text-[11px] leading-tight text-grafite/50">{r.semana}</span>
                   </div>
                 );
               })}
