@@ -134,7 +134,7 @@ function Lembrete({ pedido }: { pedido: string }) {
         </button>
       </div>
       <label className="mt-2 flex items-start gap-2 text-xs text-grafite/70">
-        <input type="checkbox" checked={aceite} onChange={(e) => setAceite(e.target.checked)} className="mt-0.5" />
+        <input type="checkbox" checked={aceite} onChange={(e) => setAceite(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-grafite" />
         Aceito receber do NaRota mensagens sobre este contato (se fechou, lembrete do dia). O número não aparece para ninguém.
       </label>
       {erro && <p role="alert" className="mt-2 font-semibold text-red-700">{erro}</p>}

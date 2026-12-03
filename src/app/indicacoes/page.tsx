@@ -87,7 +87,7 @@ export default async function Indicacoes({ searchParams }: { searchParams: Promi
           <Funil t={t} />
 
           <Cartao>
-            <h2 className="font-bold">Pessoas novas por dia</h2>
+            <h2 className="titulo-cartao">Pessoas novas por dia</h2>
             <p className="text-sm text-grafite/60">Últimos 14 dias</p>
             <div className="mt-5 flex h-40 items-end gap-1 sm:gap-2" role="img" aria-label={`Pessoas novas nos últimos 14 dias: ${grafico.map((d) => d.pessoas).join(", ")}`}>
               {grafico.map((d) => {
@@ -99,7 +99,7 @@ export default async function Indicacoes({ searchParams }: { searchParams: Promi
                       className={`w-full rounded-t-md ${d.dia === hoje ? "bg-grafite" : "bg-limao"}`}
                       style={{ height: `${Math.max(d.pessoas ? 6 : 2, (d.pessoas / maior) * 100)}%` }}
                     />
-                    <span className="text-[10px] leading-tight text-grafite/50">{r.semana}</span>
+                    <span className="text-[11px] leading-tight text-grafite/50">{r.semana}</span>
                   </div>
                 );
               })}
@@ -108,7 +108,7 @@ export default async function Indicacoes({ searchParams }: { searchParams: Promi
 
           <div className="grid gap-4 md:grid-cols-2">
             <Cartao>
-              <h2 className="font-bold">Como contamos</h2>
+              <h2 className="titulo-cartao">Como contamos</h2>
               <ul className="mt-2 space-y-2 text-sm text-grafite/70">
                 <li><b className="text-grafite">Leituras:</b> cada vez que alguém abre o NaRota pelo seu QR.</li>
                 <li><b className="text-grafite">Pessoas novas:</b> celulares que abriram seu QR pela primeira vez.</li>
@@ -120,7 +120,7 @@ export default async function Indicacoes({ searchParams }: { searchParams: Promi
               </p>
             </Cartao>
             <Cartao>
-              <h2 className="font-bold">Seu QR</h2>
+              <h2 className="titulo-cartao">Seu QR</h2>
               <p className="mt-1 break-all text-sm text-grafite/60">{linkMotorista(codigo)}</p>
               <p className="mt-2 text-sm text-grafite/70">Quem lê o QR cai numa tela simples de boas-vindas, feita para o celular.</p>
               <div className="mt-4 flex flex-wrap gap-2">
@@ -132,7 +132,7 @@ export default async function Indicacoes({ searchParams }: { searchParams: Promi
         </div>
       ) : (
         <Cartao className="mx-auto max-w-xl">
-          <h2 className="text-xl font-extrabold">Você ainda não tem um QR</h2>
+          <h2 className="titulo-cartao">Você ainda não tem um QR</h2>
           <p className="mt-1 text-sm text-grafite/70">
             Motoristas de aplicativo podem colar um QR no encosto do banco. A cada passageiro que chega ao NaRota pelo seu carro, o número aparece aqui.
           </p>
@@ -143,7 +143,7 @@ export default async function Indicacoes({ searchParams }: { searchParams: Promi
       <Cartao className="mt-4">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <h2 className="font-bold">Indique um colega</h2>
+            <h2 className="titulo-cartao">Indique um colega</h2>
             <p className="mt-1 text-sm text-grafite/70">
               Conhece alguém que trabalha com diária, reparos ou outro serviço? Mande seu link.
             </p>
@@ -194,7 +194,7 @@ function Funil({ t }: { t: Totais }) {
   ];
   return (
     <Cartao>
-      <h2 className="font-bold">Do QR até a conta</h2>
+      <h2 className="titulo-cartao">Do QR até a conta</h2>
       <ul className="mt-4 space-y-3">
         {etapas.map((e) => (
           <li key={e.r} className="grid grid-cols-[minmax(0,9rem)_1fr_3.5rem] items-center gap-3 text-sm">

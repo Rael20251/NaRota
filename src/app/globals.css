@@ -7,6 +7,19 @@ body { @apply bg-fundo text-grafite antialiased; }
 h1, h2, h3 { @apply font-titulo; text-wrap: balance; }
 
 @layer components {
+  /* ───── Escala de texto: use SEMPRE estas classes nos títulos, para todas as telas terem o mesmo tamanho. ───── */
+  /* Título da página (um por tela, no topo). */
+  .titulo-pagina { @apply font-titulo text-3xl font-extrabold leading-[1.1] tracking-tight sm:text-5xl; }
+  /* Título de uma seção grande da tela inicial. */
+  .titulo-secao { @apply font-titulo text-3xl font-extrabold leading-[1.1] tracking-tight sm:text-5xl; }
+  /* Título de uma tela de resultado ou aviso ("Pedido enviado!", "Obrigado!"). */
+  .titulo-destaque { @apply font-titulo text-2xl font-extrabold leading-tight tracking-tight; }
+  /* Título de um cartão ou bloco dentro da página. */
+  .titulo-cartao { @apply font-titulo text-lg font-extrabold leading-snug; }
+  /* Rótulo pequeno em maiúsculas acima de um grupo ("ÁGUAS CLARAS", "PROFISSIONAIS"). */
+  .sobretitulo { @apply text-xs font-bold uppercase tracking-wider text-grafite/50; }
+  /* Texto de apoio logo abaixo de um título. */
+  .texto-apoio { @apply text-sm leading-relaxed text-grafite/60; }
   /* Toque com "mola": o elemento afunda um pouco e volta. */
   .toque { @apply transition-transform duration-200 ease-mola active:scale-95; }
   /* Forma cinza que brilha enquanto o conteúdo carrega. */

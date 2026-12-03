@@ -6,7 +6,7 @@ export const metadata = { title: "Dicas para fechar mais · NaRota", description
 
 const passos = [
   ["Conte o que você faz do seu jeito", "Escreva ou fale como se estivesse explicando para um vizinho: há quanto tempo trabalha, o que faz e o que leva. A gente organiza o anúncio."],
-  ["Diga onde você atende", "Marque todos os bairros e cidades aonde você aceita ir. Quem mora lá vai te achar."],
+  ["Diga onde você atende", "Marque todas as regiões aonde você aceita ir. Quem mora lá vai te achar."],
   ["Coloque o preço", "Uma faixa (“de R$ 150 a R$ 180 a diária”) já ajuda muito. Anúncio sem preço recebe menos chamadas."],
   ["Marque os dias", "Diga em que dias você costuma estar livre."],
   ["Ponha fotos dos trabalhos", "Até 6 fotos de serviços que você fez. É o que mais passa confiança. Em Minha conta, “Adicionar fotos”."],
@@ -28,7 +28,7 @@ export default function Dicas() {
     <Pagina titulo="Dicas para fechar mais" sub="O que faz um anúncio receber mais chamadas no NaRota.">
       <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
         <Cartao>
-          <h2 className="text-lg font-extrabold">Como montar um bom anúncio</h2>
+          <h2 className="titulo-cartao">Como montar um bom anúncio</h2>
           <ol className="mt-4 space-y-4">
             {passos.map(([t, d], i) => (
               <li key={t} className="flex gap-3">
@@ -43,7 +43,7 @@ export default function Dicas() {
           <Link href="/ofereco" className={`${estiloBotao} mt-6`}>Criar ou editar meu anúncio</Link>
         </Cartao>
         <Cartao>
-          <h2 className="text-lg font-extrabold">Dicas que fazem diferença</h2>
+          <h2 className="titulo-cartao">Dicas que fazem diferença</h2>
           <ul className="mt-3 space-y-2 text-sm">
             {dicas.map((d) => (
               <li key={d} className="flex gap-2">

@@ -17,7 +17,7 @@ export default function Termos() {
   const canais = canaisSuporte();
   const email = canais.email ?? c.email;
   return (
-    <Pagina titulo="Termos de Uso" sub="As regras para usar o NaRota. Leia com calma: ao usar o site, você concorda com elas.">
+    <Pagina coluna="media" titulo="Termos de Uso" sub="As regras para usar o NaRota. Leia com calma: ao usar o site, você concorda com elas.">
       <Texto>
         <p className="!mt-0 rounded-xl bg-limao-claro p-3 text-sm font-semibold">
           Versão {VERSAO_TERMOS} · em vigor desde {VIGENCIA_TERMOS}

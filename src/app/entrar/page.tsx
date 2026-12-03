@@ -11,7 +11,7 @@ export default async function EntrarPage({ searchParams }: { searchParams: Promi
   if (await sessaoAtual()) redirect(proximo);
   const provedores = await provedoresAtivos();
   return (
-    <Pagina titulo="Entrar" sub="Para anunciar, publicar vagas, ser motorista parceiro e acompanhar tudo num lugar só.">
+    <Pagina coluna="estreita" titulo="Entrar" sub="Para anunciar, publicar vagas, ser motorista parceiro e acompanhar tudo num lugar só.">
       <Entrar ativo={authAtiva()} google={provedores.google} email={provedores.email} proximo={proximo} erro={p.erro} />
     </Pagina>
   );

@@ -23,7 +23,7 @@ export function IdentidadeAdmin({ fila }: { fila: PedidoIdentidade[] }) {
 
   return (
     <Cartao>
-      <h2 className="font-extrabold">Identidade para conferir (nível 2)</h2>
+      <h2 className="titulo-cartao">Identidade para conferir (nível 2)</h2>
       <p className="mt-1 text-sm text-grafite/60">
         Confira se o rosto da selfie é o do documento e se o nome bate com o cadastro. Depois da decisão, as fotos são apagadas.
       </p>

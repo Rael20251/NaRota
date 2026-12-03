@@ -20,8 +20,8 @@ export default async function PedidoDestaque({ params }: { params: Promise<{ id:
   const plano = planos[d.produto];
   const link = d.alvo ? `/${d.alvo.tipo === "perfil" ? "profissional" : "oportunidade"}/${d.alvo.id}` : "/";
   return (
-    <Pagina titulo={plano.nome} sub={(d.valorCentavos / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}>
-      <Cartao className="mx-auto max-w-md">
+    <Pagina coluna="estreita" titulo={plano.nome} sub={(d.valorCentavos / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}>
+      <Cartao>
         <StatusPix
           id={d.id}
           inicial={{ pagamento: d.pagamento, inicio: d.inicio, fim: d.fim }}

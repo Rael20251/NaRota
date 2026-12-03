@@ -30,7 +30,7 @@ export default async function OportunidadePage({ params }: Props) {
             <span className="text-sm font-semibold text-grafite/60">{nomeTipo(o.tipo)} · {nomeCategoria(o.categoria)}</span>
             {o.destaque && <Etiqueta>Patrocinado</Etiqueta>}
           </div>
-          <h1 className="mt-1 text-2xl font-extrabold tracking-tight">{o.titulo}</h1>
+          <h1 className="mt-1 text-2xl font-extrabold tracking-tight sm:text-4xl">{o.titulo}</h1>
           <p className="text-grafite/70">{o.contratante} · {nomeRegiao(o.regiao)}</p>
           <dl className="mt-5 grid gap-4 sm:grid-cols-2">
             <div>

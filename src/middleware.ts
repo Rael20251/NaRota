@@ -1,17 +1,23 @@
 import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { pedidoAdminDeFora, situacaoAdmin } from "@/lib/adminAuth";
+import { limparEtiqueta, origemDoReferer } from "@/lib/origem";
 
 /**
  * 1. Guarda a origem do acesso (código do motorista no QR, ex.: /?m=ABC123)
  *    num cookie por 30 dias e conta o acesso no banco, para atribuir visitas,
  *    cadastros e contatos ao motorista. O código não muda o que a pessoa vê.
  * 2. Protege /admin e /api/admin com a senha ADMIN_SENHA (login do navegador).
+ * 1b. Guarda de onde a pessoa chegou (link com etiqueta /?o=instagram, ou o site que mandou a visita,
+ *    como Google e Instagram) num cookie por 30 dias e conta a chegada, para saber qual divulgação funciona.
  * 3. Renova a sessão de quem fez login (cookies do Supabase Auth), quando o login está ligado.
  */
 export const COOKIE_ORIGEM = "narota_origem";
 /** Código do colega que indicou (link "indique um colega"). */
 export const COOKIE_CONVITE = "narota_convite";
+/** De onde a pessoa chegou (etiqueta do link ou site que mandou a visita). */
+export const COOKIE_FONTE = "narota_fonte";
+const TRINTA_DIAS = 60 * 60 * 24 * 30;
 const CODIGO_VALIDO = /^[A-Za-z0-9_-]{2,32}$/;
 
 export async function middleware(req: NextRequest, evento: NextFetchEvent) {
@@ -29,8 +35,33 @@ export async function middleware(req: NextRequest, evento: NextFetchEvent) {
     return res;
   }
 
+  // Link com etiqueta (/?o=instagram): guarda a origem, conta a chegada e tira a etiqueta da URL.
+  if (req.nextUrl.searchParams.has("o")) {
+    const etiqueta = limparEtiqueta(req.nextUrl.searchParams.get("o"));
+    const url = req.nextUrl.clone();
+    url.searchParams.delete("o");
+    const res = NextResponse.redirect(url);
+    if (etiqueta) {
+      const novo = req.cookies.get(COOKIE_FONTE)?.value !== etiqueta;
+      evento.waitUntil(resumoIp(req, "origem").then((chave) => registrarOrigem(etiqueta, novo, chave)));
+      res.cookies.set(COOKIE_FONTE, etiqueta, opcoesCookie());
+    }
+    return res;
+  }
+
   const codigo = req.nextUrl.searchParams.get("m");
-  if (!codigo || !CODIGO_VALIDO.test(codigo)) return renovarSessao(req);
+  if (!codigo || !CODIGO_VALIDO.test(codigo)) {
+    const res = await renovarSessao(req);
+    // Primeira chegada vinda de outro site (Google, Instagram...): guarda e conta. Só abertura de página, nunca prefetch.
+    if (!req.cookies.get(COOKIE_FONTE) && !req.cookies.get(COOKIE_ORIGEM) && req.method === "GET" && req.headers.get("sec-fetch-dest") === "document") {
+      const fonte = origemDoReferer(req.headers.get("referer"), req.headers.get("host"));
+      if (fonte) {
+        evento.waitUntil(resumoIp(req, "origem").then((chave) => registrarOrigem(fonte, true, chave)));
+        res.cookies.set(COOKIE_FONTE, fonte, opcoesCookie());
+      }
+    }
+    return res;
+  }
 
   // Pessoa nova = este navegador ainda não tinha vindo por este QR (não guardamos nada que identifique o passageiro).
   const novo = req.cookies.get(COOKIE_ORIGEM)?.value !== codigo.toUpperCase();
@@ -40,14 +71,25 @@ export async function middleware(req: NextRequest, evento: NextFetchEvent) {
   // Quem lê o QR no banco do carro cai numa tela de boas-vindas simples e leve, feita para o celular.
   if (url.pathname === "/") url.pathname = "/bem-vindo";
   const res = NextResponse.redirect(url);
-  res.cookies.set(COOKIE_ORIGEM, codigo.toUpperCase(), {
-    maxAge: 60 * 60 * 24 * 30,
-    sameSite: "lax",
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-  });
+  res.cookies.set(COOKIE_ORIGEM, codigo.toUpperCase(), opcoesCookie());
   return res;
+}
+
+function opcoesCookie() {
+  return { maxAge: TRINTA_DIAS, sameSite: "lax" as const, httpOnly: true, secure: process.env.NODE_ENV === "production", path: "/" };
+}
+
+/** Conta a chegada por origem (mesmo esquema do QR: sem identificar ninguém, repetições do mesmo lugar não inflam). */
+async function registrarOrigem(origem: string, novo: boolean, chaveLugar: string) {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const chave = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !chave) return;
+  const headers = { apikey: chave, ...(chave.startsWith("eyJ") ? { Authorization: `Bearer ${chave}` } : {}), "Content-Type": "application/json" };
+  try {
+    await fetch(`${url}/rest/v1/rpc/registrar_acesso_origem`, { method: "POST", headers, body: JSON.stringify({ p_origem: origem, p_novo: novo, p_chave: chaveLugar }) });
+  } catch {
+    // Banco fora do ar ou sem a migração: a visita segue normalmente.
+  }
 }
 
 /** Mantém o login válido: troca o token vencido por um novo e grava nos cookies da resposta. */

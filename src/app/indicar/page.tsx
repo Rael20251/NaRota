@@ -11,7 +11,7 @@ export default async function Indicar({ searchParams }: { searchParams: Promise<
   const q = await searchParams;
   const categoria = categorias.some((c) => c.slug === q.categoria) ? q.categoria : "";
   return (
-    <Pagina titulo="Indique um profissional de confiança" sub="Quem faz um bom trabalho merece ser achado. Você indica, a gente convida, e anunciar é grátis para ele.">
+    <Pagina coluna="estreita" titulo="Indique um profissional de confiança" sub="Quem faz um bom trabalho merece ser achado. Você indica, a gente convida, e anunciar é grátis para ele.">
       <IndicarProfissional categoriaInicial={categoria} />
     </Pagina>
   );

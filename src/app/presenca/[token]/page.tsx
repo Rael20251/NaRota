@@ -15,7 +15,7 @@ export default async function PresencaPage({ params }: { params: Promise<{ token
   const e = await estadoServico(pedido.id);
   const nome = pedido.papel === "contratante" ? (pedido.nomeProfissional?.split(" ")[0] ?? "O profissional") : "o cliente";
   return (
-    <Pagina>
+    <Pagina coluna="estreita">
       <Presenca
         id={pedido.id}
         token={pedido.token}

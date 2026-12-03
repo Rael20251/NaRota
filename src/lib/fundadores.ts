@@ -2,7 +2,7 @@ import "server-only";
 import { db } from "./repo";
 
 /**
- * "Fundadores do bairro": os primeiros anúncios aprovados de cada profissão em cada cidade
+ * "Fundadores da região": os primeiros anúncios aprovados de cada profissão em cada cidade
  * ganham o selo "Fundador" (para sempre) e 30 dias de destaque grátis.
  */
 export const FUNDADORES_POR_CIDADE = 10;

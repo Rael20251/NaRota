@@ -29,7 +29,7 @@ export default async function BemVindo() {
   const lista = atalhos.map((s) => categorias.find((c) => c.slug === s)).filter((c) => !!c);
   return (
     <>
-      <Cabecalho logado={logado} largura="max-w-xl" />
+      <Cabecalho logado={logado} />
       <main className="mx-auto max-w-xl px-4 pb-16 pt-6">
         <section className="rounded-[28px] bg-grafite p-6 text-white">
           <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-white/80">
@@ -43,7 +43,7 @@ export default async function BemVindo() {
           </p>
         </section>
 
-        <h2 className="mt-8 text-lg font-extrabold">O que você quer fazer?</h2>
+        <h2 className="mt-8 titulo-cartao">O que você quer fazer?</h2>
         <div className="mt-3 grid gap-3">
           <Escolha href="/buscar" icone={<Search className="h-6 w-6" />} titulo="Preciso de um profissional" texto="Veja quem atende perto de você" destaque />
           <Escolha href="/profissionais" icone={<Wallet className="h-6 w-6" />} titulo="Quero divulgar meu trabalho" texto="Anúncio grátis e sem comissão. Os primeiros viram Fundadores" />
@@ -51,7 +51,7 @@ export default async function BemVindo() {
           <Escolha href="/indicar" icone={<HeartHandshake className="h-6 w-6" />} titulo="Quero indicar um profissional" texto="Conhece alguém bom? A gente convida, de graça" />
         </div>
 
-        <h2 className="mt-8 text-lg font-extrabold">Ou toque numa profissão</h2>
+        <h2 className="mt-8 titulo-cartao">Ou toque numa profissão</h2>
         <div className="mt-3 grid grid-cols-4 gap-2">
           {lista.map((c) => {
             const { Icone, tom } = visualProfissao[c.slug] ?? visualProfissao.outros;
@@ -75,7 +75,7 @@ export default async function BemVindo() {
             <div className="flex items-start gap-3">
               <UserRound aria-hidden="true" className="mt-0.5 h-6 w-6 shrink-0" />
               <div>
-                <h2 className="font-extrabold">Crie sua conta grátis</h2>
+                <h2 className="titulo-cartao">Crie sua conta grátis</h2>
                 <p className="mt-1 text-sm text-grafite/70">Salve profissionais, receba avisos de vagas e publique seu anúncio. Entre com Google ou e-mail.</p>
               </div>
             </div>

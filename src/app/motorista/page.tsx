@@ -51,10 +51,10 @@ export default async function Motorista({ searchParams }: { searchParams: Promis
   return (
     <Pagina titulo="Motorista parceiro" sub="Seu QR no encosto do banco leva passageiros ao NaRota. Aqui você acompanha quantos vieram pelo seu carro.">
       {!codigo || !aprovado ? (
-        <div className="mx-auto grid max-w-4xl items-start gap-4 md:grid-cols-2">
+        <div className="grid items-start gap-4 md:grid-cols-2">
           <Cartao>
             <form method="get">
-              <h2 className="text-xl font-extrabold">Já sou parceiro</h2>
+              <h2 className="titulo-cartao">Já sou parceiro</h2>
               <p className="mt-1 text-sm text-grafite/60">Use o código que você recebeu quando seu pedido foi aprovado.</p>
               {codigo && (
                 <p role="alert" className="mt-3 rounded-xl bg-limao-claro p-3 text-sm font-semibold">
@@ -71,7 +71,7 @@ export default async function Motorista({ searchParams }: { searchParams: Promis
           </Cartao>
           {authAtiva() ? (
             <Cartao>
-              <h2 className="text-xl font-extrabold">Quero ser motorista parceiro</h2>
+              <h2 className="titulo-cartao">Quero ser motorista parceiro</h2>
               <p className="mt-1 text-sm text-grafite/60">Faça o pedido pela sua conta. A equipe aprova e você recebe um código e um QR só seus.</p>
               <Link href="/conta" className={`${estiloBotaoEscuro} mt-4 w-full`}>Pedir pela minha conta</Link>
             </Cartao>
@@ -94,7 +94,7 @@ export default async function Motorista({ searchParams }: { searchParams: Promis
           </Cartao>
           {!podeVerNumeros ? (
             <Cartao>
-              <h2 className="font-bold">Os números deste código são do motorista dono dele</h2>
+              <h2 className="titulo-cartao">Os números deste código são do motorista dono dele</h2>
               <p className="mt-1 text-sm text-grafite/70">
                 Para ver quantas pessoas vieram pelo QR, entre com a conta que pediu este código.
               </p>
@@ -118,7 +118,7 @@ export default async function Motorista({ searchParams }: { searchParams: Promis
               Ver minhas indicações em detalhe <span aria-hidden="true" className="text-limao">→</span>
             </Link>
             <Cartao>
-              <h2 className="font-bold">Acessos por semana</h2>
+              <h2 className="titulo-cartao">Acessos por semana</h2>
               <ul className="mt-4 space-y-3">
                 {semanas.map((s) => (
                   <li key={s.semana} className="grid grid-cols-[120px_1fr_40px] items-center gap-3 text-sm">
@@ -136,7 +136,7 @@ export default async function Motorista({ searchParams }: { searchParams: Promis
               </p>
             </Cartao>
             <Cartao>
-              <h2 className="font-bold">Seus ganhos (em teste)</h2>
+              <h2 className="titulo-cartao">Seus ganhos (em teste)</h2>
               <p className="mt-1 text-sm text-grafite/70">
                 Quando alguém que chegou pelo seu QR comprar um destaque, você recebe uma parte. O valor e a forma de pagamento estão em teste
                 no piloto.

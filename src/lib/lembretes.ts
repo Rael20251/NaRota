@@ -76,7 +76,7 @@ export async function avisarAnuncioAprovado(perfilId: string, fundador = false) 
     chave: `aprovado:${perfilId}`,
     assunto: "seu anúncio está no ar",
     texto: fundador
-      ? `Seu anúncio "${data.titulo}" foi aprovado! Você é um dos Fundadores do bairro: ganhou o selo Fundador e 30 dias de destaque grátis. Em Minha conta, baixe seu cartão com QR (Kit do profissional) e poste no status do WhatsApp.`
+      ? `Seu anúncio "${data.titulo}" foi aprovado! Você é um dos Fundadores da região: ganhou o selo Fundador e 30 dias de destaque grátis. Em Minha conta, baixe seu cartão com QR (Kit do profissional) e poste no status do WhatsApp.`
       : `Seu anúncio "${data.titulo}" foi aprovado e já aparece na busca do NaRota. Em Minha conta, baixe seu cartão com QR (Kit do profissional) e poste no status do WhatsApp.`,
     caminho: `/profissional/${perfilId}`,
   });
@@ -290,7 +290,7 @@ async function atualizarAnuncio(mes: string) {
     const ok = await avisarUsuario(p.usuario_id as string, {
       chave: `atualizar:${p.id}:${mes}`,
       assunto: "seu anúncio está atualizado?",
-      texto: `Faz um mês que o anúncio "${p.titulo}" não muda. Confira preço, dias e bairros, e ponha fotos novas: anúncio atualizado recebe mais chamadas.`,
+      texto: `Faz um mês que o anúncio "${p.titulo}" não muda. Confira preço, dias e regiões, e ponha fotos novas: anúncio atualizado recebe mais chamadas.`,
       caminho: "/ofereco?editar=1",
     });
     if (ok) n++;

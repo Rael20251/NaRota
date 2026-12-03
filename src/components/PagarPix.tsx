@@ -69,7 +69,7 @@ export function StatusPix({ id, inicial, copiaCola, qrBase64, expiraEm }: { id: 
     return (
       <div className="text-center">
         <p className="text-5xl" aria-hidden="true">✨</p>
-        <h2 className="mt-2 text-2xl font-extrabold">Pagamento confirmado</h2>
+        <h2 className="mt-2 titulo-destaque">Pagamento confirmado</h2>
         <p className="mt-2 text-grafite/70">
           Destaque {s.inicio && new Date(s.inicio) > new Date() ? `começa em ${dataHora(s.inicio)} e ` : "ativo, "}
           vale até <b>{s.fim ? dataHora(s.fim) : "—"}</b>. Ele aparece marcado como Patrocinado.
@@ -80,14 +80,14 @@ export function StatusPix({ id, inicial, copiaCola, qrBase64, expiraEm }: { id: 
   if (s.pagamento === "cancelado" || s.pagamento === "reembolsado") {
     return (
       <div className="text-center">
-        <h2 className="text-2xl font-extrabold">{s.pagamento === "cancelado" ? "Pix vencido ou cancelado" : "Pagamento devolvido"}</h2>
+        <h2 className="titulo-destaque">{s.pagamento === "cancelado" ? "Pix vencido ou cancelado" : "Pagamento devolvido"}</h2>
         <p className="mt-2 text-grafite/70">{s.pagamento === "cancelado" ? "Nada foi cobrado. Gere um Pix novo para tentar de novo." : "O destaque foi encerrado."}</p>
       </div>
     );
   }
   return (
     <div className="text-center">
-      <h2 className="text-xl font-extrabold">Pague com Pix</h2>
+      <h2 className="titulo-cartao">Pague com Pix</h2>
       <p className="mt-1 text-sm text-grafite/60">Abra o app do seu banco, escolha Pix e leia o QR ou cole o código.</p>
       {qrBase64 && (
         // eslint-disable-next-line @next/next/no-img-element

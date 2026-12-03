@@ -30,8 +30,8 @@ export function Entrar({ ativo, google, email: comEmail, proximo, erro: erroInic
 
   if (!ativo) {
     return (
-      <Cartao className="mx-auto max-w-md text-center">
-        <h2 className="text-xl font-extrabold">Login em breve</h2>
+      <Cartao className="text-center">
+        <h2 className="titulo-cartao">Login em breve</h2>
         <p className="mt-2 text-sm text-grafite/60">
           Por enquanto dá para anunciar e publicar vagas sem conta. Tudo passa por uma revisão rápida antes de aparecer.
         </p>
@@ -65,13 +65,13 @@ export function Entrar({ ativo, google, email: comEmail, proximo, erro: erroInic
   }
 
   return (
-    <Cartao className="mx-auto max-w-md">
+    <Cartao>
       {etapa === "email" && (
         <>
           <span className="mb-4 grid h-14 w-14 place-items-center rounded-[20px] bg-limao-claro">
             <KeyRound aria-hidden="true" className="h-7 w-7 text-verde" />
           </span>
-          <h2 className="text-xl font-extrabold">Entre ou crie sua conta</h2>
+          <h2 className="titulo-cartao">Entre ou crie sua conta</h2>
           <p className="mt-1 text-sm text-grafite/60">É grátis e sem senha. A conta serve para anunciar, publicar vagas e ser motorista parceiro.</p>
           {google && (
             <a href={`/auth/google?proximo=${encodeURIComponent(proximo)}`} className={`${estiloBotaoClaro} mt-5 w-full bg-white ring-1 ring-linha hover:bg-nevoa`}>
@@ -124,7 +124,7 @@ export function Entrar({ ativo, google, email: comEmail, proximo, erro: erroInic
           <span className="mb-4 grid h-14 w-14 animate-entra place-items-center rounded-[20px] bg-limao-claro">
             <MailCheck aria-hidden="true" className="h-7 w-7 text-verde" />
           </span>
-          <h2 className="text-xl font-extrabold">Digite o código</h2>
+          <h2 className="titulo-cartao">Digite o código</h2>
           <p className="mt-1 text-sm text-grafite/60">
             Mandamos um código para <b>{email.trim()}</b>. Se não chegar em 1 minuto, olhe o spam. Tocar no link do e-mail também funciona.
           </p>

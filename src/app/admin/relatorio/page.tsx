@@ -68,7 +68,7 @@ export default async function RelatorioPage({ searchParams }: { searchParams: Pr
         </div>
 
         <Cartao>
-          <h2 className="font-extrabold">Metas do piloto (desde o começo)</h2>
+          <h2 className="titulo-cartao">Metas do piloto (desde o começo)</h2>
           <p className="mt-1 text-sm text-grafite/60">Para a decisão de 14/02. São metas para aprender, não previsões.</p>
           <table className="mt-3 w-full text-sm">
             <tbody className="divide-y divide-linha">
@@ -84,7 +84,7 @@ export default async function RelatorioPage({ searchParams }: { searchParams: Pr
         </Cartao>
 
         <Cartao>
-          <h2 className="font-extrabold">Do QR ao serviço, no período</h2>
+          <h2 className="titulo-cartao">Do QR ao serviço, no período</h2>
           <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
             <Numero v={num(t.acessosQr)} t="Acessos pelo QR" />
             <Numero v={num(t.contasPeloQr)} t="Contas vindas do QR" ajuda={`${num(t.contasNovas)} contas novas no total`} />
@@ -98,7 +98,7 @@ export default async function RelatorioPage({ searchParams }: { searchParams: Pr
         </Cartao>
 
         <Cartao>
-          <h2 className="font-extrabold">Comparecimento</h2>
+          <h2 className="titulo-cartao">Comparecimento</h2>
           <p className="mt-1 text-sm text-grafite/60">Serviços com dia marcado dentro do período: confirmação na véspera e resposta do cliente no dia seguinte.</p>
           <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
             <Numero v={num(c.servicos)} t="Serviços com dia marcado" />
@@ -109,7 +109,7 @@ export default async function RelatorioPage({ searchParams }: { searchParams: Pr
         </Cartao>
 
         <Cartao>
-          <h2 className="font-extrabold">Por motorista parceiro</h2>
+          <h2 className="titulo-cartao">Por motorista parceiro</h2>
           <p className="mt-1 text-sm text-grafite/60">Base do repasse. As buscas não são separadas por motorista; os contatos contam quando a pessoa chegou pelo QR dele.</p>
           {r.motoristas.length ? (
             <div className="mt-3 overflow-x-auto">
@@ -137,7 +137,7 @@ export default async function RelatorioPage({ searchParams }: { searchParams: Pr
         </Cartao>
 
         <Cartao>
-          <h2 className="font-extrabold">Oferta, confiança e dinheiro</h2>
+          <h2 className="titulo-cartao">Oferta, confiança e dinheiro</h2>
           <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
             <Numero v={num(t.perfisNovos)} t="Perfis novos" ajuda={`${num(t.perfisPublicados)} publicados hoje`} />
             <Numero v={num(t.avaliacoes)} t="Avaliações" ajuda={t.notaMedia === null ? undefined : `nota média ${String(t.notaMedia).replace(".", ",")}`} />

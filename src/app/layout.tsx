@@ -37,6 +37,14 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <div id="cursor-anel" aria-hidden="true"><span id="cursor-rotulo" /></div>
         <div id="cursor-ponto" aria-hidden="true" />
         <MovimentoGlobal />
+        {/* Vercel Web Analytics: visitas por página e de qual site vieram, sem cookies e sem identificar ninguém.
+            Só no site da Vercel; precisa estar ligado no painel (Analytics → Enable), senão o script só dá 404. */}
+        {process.env.VERCEL === "1" && (
+          <>
+            <script dangerouslySetInnerHTML={{ __html: "window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}" }} />
+            <script defer src="/_vercel/insights/script.js" />
+          </>
+        )}
       </body>
     </html>
   );

@@ -17,7 +17,7 @@ export default async function AvaliarPage({
   const pedido = await obterPedido(id, t);
   if (!pedido) notFound();
   return (
-    <Pagina>
+    <Pagina coluna="estreita">
       <Avaliar papel={papelAvaliado(pedido)} id={id} token={pedido.token} nome={pedido.nomeProfissional ?? pedido.tituloVaga ?? "o profissional"} />
     </Pagina>
   );

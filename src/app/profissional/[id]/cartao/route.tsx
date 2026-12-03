@@ -120,7 +120,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
           {p.fundador && (
             <span style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 10, background: T.seloFundo, color: T.seloTexto, borderRadius: 999, padding: "12px 26px", fontSize: 28, fontFamily: "Jakarta" }}>
               <svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" fill={T.seloTexto} /></svg>
-              Fundador do bairro
+              Fundador da região
             </span>
           )}
         </div>

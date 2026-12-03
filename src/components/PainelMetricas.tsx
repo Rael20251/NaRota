@@ -71,7 +71,7 @@ function Titulo({ Icone, t, sub }: { Icone: typeof Car; t: string; sub: string }
         <Icone aria-hidden="true" className="h-5 w-5" />
       </span>
       <div>
-        <h2 className="text-lg font-extrabold">{t}</h2>
+        <h2 className="titulo-cartao">{t}</h2>
         <p className="text-sm text-grafite/60">{sub}</p>
       </div>
     </div>
@@ -85,7 +85,7 @@ export function PainelMetricas({ p, demonstracao }: { p: Painel; demonstracao: b
   return (
     <section aria-labelledby="t-metricas" className="space-y-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="t-metricas" className="text-2xl font-extrabold tracking-tight">Painel de métricas</h2>
+        <h2 id="t-metricas" className="titulo-destaque">Painel de métricas</h2>
         {demonstracao && <span className="rounded-full bg-limao-claro px-3 py-1 text-xs font-bold text-verde">Números de exemplo (demonstração)</span>}
       </div>
 
@@ -142,7 +142,7 @@ export function PainelMetricas({ p, demonstracao }: { p: Painel; demonstracao: b
       </div>
 
       <Cartao>
-        <h3 className="text-lg font-extrabold">Por motorista</h3>
+        <h3 className="titulo-cartao">Por motorista</h3>
         <p className="text-sm text-grafite/60">
           Tudo que veio pelo QR de cada um. A receita conta os destaques pagos por quem chegou pelo QR dele: é a base para calcular a comissão.
         </p>

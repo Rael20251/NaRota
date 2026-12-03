@@ -42,9 +42,9 @@ export default async function Contratar({ searchParams }: { searchParams: Promis
       );
   }
   return (
-    <Pagina titulo="Publique uma diária ou vaga" sub="Grátis. Os interessados te chamam direto no WhatsApp.">
+    <Pagina coluna="media" titulo="Publique uma diária ou vaga" sub="Grátis. Os interessados te chamam direto no WhatsApp.">
       {sugestao && (
-        <p className="mx-auto mb-4 max-w-2xl rounded-xl bg-limao-claro p-3 text-sm font-semibold">
+        <p className="mb-4 rounded-xl bg-limao-claro p-3 text-sm font-semibold">
           Trouxemos o que você buscou. Confira e mude o que quiser antes de publicar.
         </p>
       )}

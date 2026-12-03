@@ -115,7 +115,7 @@ function ConviteAssistido({ link }: { link: string }) {
   const params = new URLSearchParams(Object.entries(f).filter(([, v]) => v.trim()) as [string, string][]);
   const pronto = `${link}${params.size ? `&${params}` : ""}`;
   const primeiro = f.nome.trim().split(" ")[0];
-  const texto = `Oi${primeiro ? `, ${primeiro}` : ""}! Separei para você o anúncio no NaRota, o site que liga o cliente do bairro direto ao seu WhatsApp. É grátis e já está meio preenchido, leva 5 minutos:`;
+  const texto = `Oi${primeiro ? `, ${primeiro}` : ""}! Separei para você o anúncio no NaRota, o site que liga o cliente da sua região direto ao seu WhatsApp. É grátis e já está meio preenchido, leva 5 minutos:`;
   const campo = "w-full rounded-xl bg-white/10 px-3 py-2 text-sm text-white ring-1 ring-white/15 [&>option]:text-grafite [&>optgroup]:text-grafite";
   return (
     <details className="rounded-2xl bg-white/5 p-3 ring-1 ring-white/10">
@@ -156,7 +156,7 @@ export function Divulgar({ dados, motoristaPendente }: { dados: DadosDivulgar; m
   const texto =
     aba === "qr"
       ? "Precisa de diarista ou alguém de reparos perto de casa? No NaRota você fala direto com o profissional, sem taxa:"
-      : "Anuncie seu trabalho de graça no NaRota, o site de serviços do bairro:";
+      : "Anuncie seu trabalho de graça no NaRota, o site de serviços da sua região:";
 
   return (
     <section id="divulgar" className="scroll-mt-28 overflow-hidden rounded-3xl bg-grafite text-white shadow-leve">

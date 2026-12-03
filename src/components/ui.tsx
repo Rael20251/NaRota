@@ -65,7 +65,7 @@ export function CartaoPerfil({ p }: { p: Perfil }) {
           <span className="font-titulo text-base font-bold">{p.nome}</span>
           {emDestaque(p) && <Etiqueta>Destaque</Etiqueta>}
           {p.fundador && <Etiqueta escura>Fundador</Etiqueta>}
-          {p.pausado && <span className="text-[11px] font-semibold text-grafite/50">Em pausa</span>}
+          {p.pausado && <span className="text-xs font-semibold text-grafite/50">Em pausa</span>}
         </div>
         <p className="truncate text-sm text-grafite/60">{p.titulo}</p>
         <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
@@ -149,7 +149,7 @@ export function Cartao({ children, className = "" }: { children: React.ReactNode
 }
 
 export const estiloCampo =
-  "w-full rounded-2xl border border-linha bg-white px-4 py-3 text-base outline-none transition placeholder:text-grafite/40 focus:border-grafite focus:ring-4 focus:ring-limao/40";
+  "w-full rounded-2xl border border-linha bg-white px-4 py-3 text-base font-normal outline-none transition placeholder:text-grafite/40 focus:border-grafite focus:ring-4 focus:ring-limao/40";
 
 export const estiloBotao =
   "toque inline-flex items-center justify-center gap-2 rounded-2xl bg-limao px-5 py-3 font-bold text-grafite shadow-leve transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100";

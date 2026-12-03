@@ -168,7 +168,7 @@ export default async function Home() {
       <main className="mx-auto max-w-5xl px-4 pb-16 pt-10">
         <section aria-labelledby="t-profissoes">
           <div className="flex items-end justify-between gap-4">
-            <h2 id="t-profissoes" data-revela-texto className="text-3xl font-extrabold tracking-tight sm:text-5xl">O que você precisa?</h2>
+            <h2 id="t-profissoes" data-revela-texto className="titulo-secao">O que você precisa?</h2>
             <span data-revela className="hidden font-titulo text-sm font-bold text-grafite/40 sm:block">01 — Profissões</span>
           </div>
           <div data-revela-grupo className="mt-6 grid auto-rows-[96px] grid-cols-2 gap-3 sm:auto-rows-[120px] sm:grid-cols-4">
@@ -216,7 +216,7 @@ export default async function Home() {
         {bemAvaliados.length > 0 && (
           <section aria-labelledby="t-avaliados" className="mt-20">
             <div className="flex items-end justify-between gap-4">
-              <h2 id="t-avaliados" data-revela-texto className="text-3xl font-extrabold tracking-tight sm:text-5xl">Bem avaliados</h2>
+              <h2 id="t-avaliados" data-revela-texto className="titulo-secao">Bem avaliados</h2>
               <Link href="/buscar" data-magnetico className="group inline-flex items-center gap-1 text-sm font-bold text-verde">
                 Ver todos <ArrowUpRight aria-hidden="true" className="h-4 w-4 transition-transform group-hover:rotate-45" />
               </Link>
@@ -233,7 +233,7 @@ export default async function Home() {
           {/* O título fica parado enquanto os passos passam (no computador). */}
           <div className="md:sticky md:top-28 md:self-start">
             <span data-revela className="font-titulo text-sm font-bold text-grafite/40">02 — Como funciona</span>
-            <h2 id="t-como" data-revela-texto className="mt-2 text-3xl font-extrabold tracking-tight sm:text-5xl">Três toques e você está falando com quem resolve.</h2>
+            <h2 id="t-como" data-revela-texto className="mt-2 titulo-secao">Três toques e você está falando com quem resolve.</h2>
           </div>
           <ol className="relative grid gap-10 pl-10 sm:gap-16">
             <span className="absolute bottom-2 left-[15px] top-2 w-[2px] rounded bg-linha" aria-hidden="true" />
@@ -256,7 +256,7 @@ export default async function Home() {
 
         <section aria-labelledby="t-fazer" className="mt-24">
           <span data-revela className="font-titulo text-sm font-bold text-grafite/40">03 — Atalhos</span>
-          <h2 id="t-fazer" data-revela-texto className="mt-2 text-3xl font-extrabold tracking-tight sm:text-5xl">O que você quer fazer?</h2>
+          <h2 id="t-fazer" data-revela-texto className="mt-2 titulo-secao">O que você quer fazer?</h2>
           <nav data-revela-grupo className="mt-6 border-t border-grafite/10">
             {atalhos.map((e, i) => (
               <Link
@@ -288,8 +288,8 @@ export default async function Home() {
           <div className="relative flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <IconeProfissao slug="diarista" tamanho="lg" />
-              <h2 data-revela-texto className="mt-5 max-w-md text-3xl font-extrabold tracking-tight sm:text-5xl">Faz algum serviço?</h2>
-              <p data-revela className="mt-3 max-w-md text-white/70">Toque na sua profissão, marque o que faz e onde atende. Em 5 minutos seu anúncio fica pronto, de graça. Os 10 primeiros de cada bairro viram <b className="text-limao">Fundadores</b>.</p>
+              <h2 data-revela-texto className="mt-5 max-w-md titulo-secao">Faz algum serviço?</h2>
+              <p data-revela className="mt-3 max-w-md text-white/70">Toque na sua profissão, marque o que faz e onde atende. Em 5 minutos seu anúncio fica pronto, de graça. Os 10 primeiros de cada região viram <b className="text-limao">Fundadores</b>.</p>
               <Link href="/profissionais" className="mt-3 inline-block text-sm font-semibold text-white/80 underline underline-offset-4 hover:text-white">Como funciona para profissionais</Link>
             </div>
             <Link

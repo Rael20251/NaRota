@@ -40,8 +40,8 @@ export function Presenca({ id, token, papel, nome, dataServico, presenca: p0, co
 
   if (!dataServico)
     return (
-      <Cartao className="mx-auto max-w-md text-center">
-        <h2 className="text-2xl font-extrabold">Qual o dia do serviço?</h2>
+      <Cartao className="text-center">
+        <h2 className="titulo-destaque">Qual o dia do serviço?</h2>
         <p className="mt-2 text-sm text-grafite/60">Com o dia marcado, a gente lembra os dois na véspera.</p>
         <div className="mt-4">
           <DiaServico id={id} token={token} />
@@ -50,12 +50,12 @@ export function Presenca({ id, token, papel, nome, dataServico, presenca: p0, co
     );
 
   return (
-    <Cartao className="mx-auto max-w-md text-center">
+    <Cartao className="text-center">
       <p className="text-sm font-semibold text-grafite/60">Serviço em {dataBr(dataServico)}</p>
       {papel === "profissional" ? (
         presenca ? (
           <>
-            <h2 className="mt-1 text-2xl font-extrabold">{presenca === "vou" ? "Presença confirmada ✓" : "Avisamos o cliente"}</h2>
+            <h2 className="mt-1 titulo-destaque">{presenca === "vou" ? "Presença confirmada ✓" : "Avisamos o cliente"}</h2>
             <p className="mt-2 text-sm text-grafite/60">
               {presenca === "vou" ? "Obrigado! Quem cumpre o combinado ganha o selo de comparecimento no perfil." : "Obrigado por avisar com antecedência. Isso conta a seu favor."}
             </p>
@@ -65,7 +65,7 @@ export function Presenca({ id, token, papel, nome, dataServico, presenca: p0, co
           </>
         ) : (
           <>
-            <h2 className="mt-1 text-2xl font-extrabold">Você vai ao serviço com {nome}?</h2>
+            <h2 className="mt-1 titulo-destaque">Você vai ao serviço com {nome}?</h2>
             <p className="mt-2 text-sm text-grafite/60">O cliente vê a sua confirmação.</p>
             <div className="mt-6 grid gap-2">
               <button disabled={enviando} onClick={() => mandar({ acao: "presenca", presenca: "vou" }, () => setPresenca("vou"))} className={estiloBotao}>Sim, eu vou</button>
@@ -75,7 +75,7 @@ export function Presenca({ id, token, papel, nome, dataServico, presenca: p0, co
         )
       ) : (
         <>
-          <h2 className="mt-1 text-2xl font-extrabold">
+          <h2 className="mt-1 titulo-destaque">
             {presenca === "vou" ? `${nome} confirmou presença ✓` : presenca === "nao_vou" ? `${nome} avisou que não vai poder ir` : `${nome} ainda não confirmou`}
           </h2>
           {presenca === "nao_vou" && <Link href="/buscar" className={`${estiloBotao} mt-4`}>Ver outros profissionais</Link>}

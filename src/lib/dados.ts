@@ -33,7 +33,7 @@ export type Perfil = {
   dias: Dia[];
   /** Turnos em que atende (manhã, tarde, noite). Vazio = não informou. */
   turnos?: Turno[];
-  /** Um dos 10 primeiros da profissão na cidade ("Fundadores do bairro"). */
+  /** Um dos 10 primeiros da profissão na cidade ("Fundadores da região"). */
   fundador?: boolean;
   precoMin?: number;
   precoMax?: number;

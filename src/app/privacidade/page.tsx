@@ -14,7 +14,7 @@ export default function Privacidade() {
   const c = controlador();
   const contato = dpoEmail || canais.email || c.email;
   return (
-    <Pagina titulo="Política de Privacidade" sub="Como o NaRota trata seus dados pessoais, conforme a Lei Geral de Proteção de Dados (Lei 13.709/2018).">
+    <Pagina coluna="media" titulo="Política de Privacidade" sub="Como o NaRota trata seus dados pessoais, conforme a Lei Geral de Proteção de Dados (Lei 13.709/2018).">
       <Texto>
         <p className="!mt-0 rounded-xl bg-limao-claro p-3 text-sm font-semibold">
           Versão {VERSAO_TERMOS} · em vigor desde {VIGENCIA_TERMOS}
@@ -52,6 +52,15 @@ export default function Privacidade() {
             QR do motorista parceiro: quando você lê o QR no carro, o código do motorista fica guardado num cookie por 30 dias e contamos
             a leitura (e se foi a primeira vez neste aparelho). Se você criar conta ou anunciar nesse período, isso conta para o motorista.
             O motorista vê só números (leituras, pessoas novas, contas, anúncios e contatos), nunca seu nome, telefone ou e-mail.
+          </li>
+          <li>
+            De onde você chegou: se você abriu o site por um link de divulgação (ex.: do Instagram ou de um cartaz) ou veio de outro site
+            (ex.: Google), guardamos só esse nome num cookie por 30 dias, contamos a chegada e, se você criar conta, anotamos a origem nela.
+            Serve para saber qual divulgação funciona; nos relatórios aparecem só números.
+          </li>
+          <li>
+            Estatísticas de visitas (Vercel Web Analytics): páginas vistas, tipo de aparelho, país e site de origem, sem cookies e sem
+            identificar quem visitou.
           </li>
           <li>Indicação de profissional: o nome, o WhatsApp e a profissão de quem foi indicado, e o nome de quem indicou. Usamos o WhatsApp só para um convite. Se o profissional não anunciar, apagamos a indicação depois de 60 dias; se anunciar, ela passa a contar no perfil dele (o primeiro nome e o motivo de quem indicou só aparecem com a permissão dessa pessoa).</li>
           <li>Buscas: quantas buscas houve por profissão e cidade em cada dia, sem identificar quem buscou.</li>
@@ -91,7 +100,7 @@ export default function Privacidade() {
         <h2>Cookies e dados guardados no seu aparelho</h2>
         <ul>
           <li>Login: cookies do Supabase Auth que mantêm você conectado. Saem quando você clica em “Sair”.</li>
-          <li>Origem: o código do motorista do QR (narota_origem) e o do colega que indicou (narota_convite), por 30 dias.</li>
+          <li>Origem: o código do motorista do QR (narota_origem), o do colega que indicou (narota_convite) e o nome da divulgação ou do site por onde você chegou (narota_fonte), por 30 dias.</li>
           <li>Rascunhos: o anúncio ou a vaga que você começou a preencher fica no próprio navegador (até 2 dias) para não se perder ao entrar na conta.</li>
           <li>Favoritos e “Meus profissionais”: no próprio navegador.</li>
           <li>Não usamos cookies de propaganda nem de rastreamento de outras empresas.</li>
@@ -138,7 +147,7 @@ export default function Privacidade() {
           <li>IP da prova de aceite: 6 meses. Data e versão do aceite: 5 anos.</li>
           <li>Indicação de profissional que não anunciou: 60 dias.</li>
           <li>Pagamentos do destaque: pelo prazo que a lei fiscal exigir (em geral, 5 anos).</li>
-          <li>Números do QR e das buscas: só como contagem, sem identificar ninguém.</li>
+          <li>Números do QR, das origens e das buscas: só como contagem, sem identificar ninguém.</li>
         </ul>
         <p>Podemos guardar por mais tempo o que uma autoridade ou a Justiça mandar guardar.</p>
         <h2>Ordem da busca</h2>

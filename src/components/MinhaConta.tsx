@@ -157,7 +157,7 @@ export function MinhaConta({ conta, anuncios, vagas, motorista, extras, divulgar
         </Cartao>
 
         <Cartao>
-          <h2 className="font-extrabold">Meus profissionais</h2>
+          <h2 className="titulo-cartao">Meus profissionais</h2>
           <p className="mt-1 text-sm text-grafite/60">Quem você salvou e quem você já chamou, com o botão Chamar de novo.</p>
           <Link href="/meus" className={`${estiloBotaoClaro} mt-3 w-full`}>Abrir</Link>
         </Cartao>
@@ -218,9 +218,9 @@ function Resumo({
           style={{ animationDelay: `${n * 60}ms` }}
         >
           <ValorResumo v={i.valor} />
-          <span className="mt-0.5 flex items-center justify-between text-sm text-grafite/60">
-            {i.rotulo}
-            <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">→</span>
+          <span className="mt-0.5 flex items-end justify-between gap-2 text-sm leading-snug text-grafite/60">
+            <span>{i.rotulo}</span>
+            <span aria-hidden="true" className="shrink-0 transition-transform group-hover:translate-x-0.5">→</span>
           </span>
         </a>
       ))}
@@ -258,7 +258,7 @@ function NavConta({ temAnuncio }: { temAnuncio: boolean }) {
 function Cabecalho({ titulo, sub }: { titulo: string; sub: string }) {
   return (
     <>
-      <h2 className="text-lg font-extrabold">{titulo}</h2>
+      <h2 className="titulo-cartao">{titulo}</h2>
       <p className="text-sm text-grafite/60">{sub}</p>
     </>
   );
@@ -465,7 +465,7 @@ function Motorista({ motorista, temTelefone, aoPedir }: { motorista: MotoristaDa
   }
   return (
     <Cartao>
-      <h2 className="text-lg font-extrabold">Seja motorista parceiro</h2>
+      <h2 className="titulo-cartao">Seja motorista parceiro</h2>
       <p className="text-sm text-grafite/60">Coloque o QR do NaRota no seu carro e acompanhe quantos passageiros chegaram por você.</p>
       <form
         onSubmit={async (e) => {
@@ -516,7 +516,7 @@ function SeusDados() {
   const [apagando, setApagando] = useState(false);
   return (
     <Cartao>
-      <h2 className="font-bold">Seus dados</h2>
+      <h2 className="titulo-cartao">Seus dados</h2>
       <a href="/api/conta/dados" className="mt-2 inline-block text-sm font-semibold underline underline-offset-4">Baixar meus dados</a>
       {!aberto ? (
         <button type="button" onClick={() => setAberto(true)} className="mt-2 block text-sm text-red-700 underline underline-offset-4">
