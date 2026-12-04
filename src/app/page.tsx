@@ -11,6 +11,7 @@ import { LetreiroAnimado } from "@/components/LetreiroAnimado";
 import { MovimentoPagina } from "@/components/movimento/MovimentoGlobal";
 import { mediaNotas } from "@/lib/dados";
 import { listarPerfis } from "@/lib/repo";
+import { DadosEstruturados, dadosDoSite } from "@/components/DadosEstruturados";
 
 // Os outros caminhos, em atalhos discretos. A busca fica no topo.
 const atalhos = [
@@ -64,9 +65,10 @@ export default async function Home() {
   return (
     <>
       <Abertura />
+      <DadosEstruturados dados={dadosDoSite} />
       <Cabecalho logado={logado} escuro />
       <AvisoDemo />
-      <section className="relative isolate overflow-hidden bg-grafite text-white" data-flutua-area>
+      <section id="conteudo" tabIndex={-1} className="relative isolate overflow-hidden bg-grafite text-white outline-none" data-flutua-area>
         <div className="aurora" aria-hidden="true"><i /><i /><i /></div>
         <div className="grade-fina" aria-hidden="true" />
         {flutuantes.map(([slug, pos, forca, paralaxe], i) => {

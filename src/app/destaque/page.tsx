@@ -3,7 +3,7 @@ import { Pagina } from "@/components/Pagina";
 import { Cartao, estiloBotao, estiloBotaoEscuro } from "@/components/ui";
 import { pixAtivo } from "@/lib/pagamentos";
 
-export const metadata = { title: "Destaque · NaRota" };
+export const metadata = { title: "Destaque · NaRota", description: "Apareça no topo da busca da sua região por alguns dias, pagando por Pix. Sem taxa por contato." };
 
 const planos = [
   { id: "perfil_7d", nome: "Destaque 7 dias", preco: "R$ 4,90", para: "Profissionais", itens: ["Seu perfil no topo da sua categoria e cidades", "Marcado como Patrocinado", "Ideal para testar"] },

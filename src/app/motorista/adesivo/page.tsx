@@ -4,7 +4,7 @@ import { BotaoImprimir } from "@/components/BotaoImprimir";
 import { statusMotorista } from "@/lib/contas";
 import { linkMotorista, normalizarCodigo, qrSvg } from "@/lib/site";
 
-export const metadata = { title: "Adesivo do motorista · NaRota" };
+export const metadata = { title: "Adesivo do motorista · NaRota", robots: { index: false } };
 
 export default async function Adesivo({ searchParams }: { searchParams: Promise<{ codigo?: string }> }) {
   const codigo = normalizarCodigo((await searchParams).codigo);

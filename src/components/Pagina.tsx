@@ -77,7 +77,7 @@ export async function Pagina({
           </div>
         </div>
       )}
-      <main className={`mx-auto ${largura} px-4 pb-24 pt-6 sm:pb-12`}>{children}</main>
+      <main id="conteudo" tabIndex={-1} className={`mx-auto ${largura} px-4 pb-24 pt-6 outline-none sm:pb-12`}>{children}</main>
       <Rodape />
       <BarraInferior logado={logado} />
       <MovimentoPagina />

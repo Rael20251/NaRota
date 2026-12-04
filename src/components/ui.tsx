@@ -134,7 +134,7 @@ export function Avatar({ nome, grande, foto }: { nome: string; grande?: boolean;
   const tamanho = grande ? "h-24 w-24 rounded-[28px] text-3xl" : "h-16 w-16 rounded-2xl text-xl";
   if (foto) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={foto} alt="" className={`${tamanho} shrink-0 object-cover`} loading="lazy" />;
+    return <img src={foto} alt="" width={grande ? 96 : 64} height={grande ? 96 : 64} decoding="async" className={`${tamanho} shrink-0 object-cover`} loading="lazy" />;
   }
   return (
     <span aria-hidden="true" className={`grid shrink-0 place-items-center font-titulo font-extrabold text-grafite/70 ${tamanho}`} style={{ background: tom }}>

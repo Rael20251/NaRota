@@ -3,7 +3,7 @@ import { Entrar } from "@/components/Entrar";
 import { Pagina } from "@/components/Pagina";
 import { authAtiva, caminhoSeguro, provedoresAtivos, sessaoAtual } from "@/lib/auth";
 
-export const metadata = { title: "Entrar · NaRota" };
+export const metadata = { title: "Entrar · NaRota", robots: { index: false } };
 
 export default async function EntrarPage({ searchParams }: { searchParams: Promise<{ proximo?: string; erro?: string }> }) {
   const p = await searchParams;

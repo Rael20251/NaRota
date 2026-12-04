@@ -3,7 +3,7 @@ import { Pagina } from "@/components/Pagina";
 import { notFound } from "next/navigation";
 import { obterPedido } from "@/lib/repo";
 
-export const metadata = { title: "Fechou o serviço? · NaRota" };
+export const metadata = { title: "Fechou o serviço? · NaRota", robots: { index: false } };
 
 export default async function FechouPage({
   params,

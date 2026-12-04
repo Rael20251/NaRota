@@ -7,7 +7,7 @@ import { situacaoParaPublicar } from "@/lib/publicar";
 import { formatarTelefone } from "@/lib/telefone";
 import { whatsappAtivo } from "@/lib/whatsapp";
 
-export const metadata = { title: "Publicar diária ou vaga · NaRota" };
+export const metadata = { title: "Publicar diária ou vaga · NaRota", description: "Publique de graça uma diária, freela ou vaga no DF e no Entorno e receba contato de quem faz." };
 
 type Busca = { categoria?: string; regiao?: string; dia?: string; q?: string };
 

@@ -3,7 +3,7 @@ import { Pagina } from "@/components/Pagina";
 import { notFound } from "next/navigation";
 import { obterPedido, papelAvaliado } from "@/lib/repo";
 
-export const metadata = { title: "Avaliar · NaRota" };
+export const metadata = { title: "Avaliar · NaRota", robots: { index: false } };
 
 export default async function AvaliarPage({
   params,

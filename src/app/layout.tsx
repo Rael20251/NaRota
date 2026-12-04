@@ -17,7 +17,9 @@ export const metadata: Metadata = {
   title: "NaRota · Quem faz, perto de você",
   description: descricao,
   applicationName: "NaRota",
-  openGraph: { type: "website", locale: "pt_BR", siteName: "NaRota", title: "NaRota · Quem faz, perto de você", description: descricao },
+  // "./" vira o endereço de cada página (sem os filtros da busca): evita o Google ver a mesma tela como várias.
+  alternates: { canonical: "./" },
+  openGraph: { type: "website", locale: "pt_BR", siteName: "NaRota", title: "NaRota · Quem faz, perto de você", description: descricao, url: "./" },
   twitter: { card: "summary_large_image" },
 };
 
@@ -31,6 +33,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <script dangerouslySetInnerHTML={{ __html: `if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("anima")` }} />
       </head>
       <body className="min-h-screen font-sans">
+        {/* Primeiro item do Tab: pula o cabeçalho e vai direto ao conteúdo. Só aparece ao receber foco. */}
+        <a href="#conteudo" className="pular-para-conteudo">Ir para o conteúdo</a>
         {children}
         <div id="progresso-rolagem" aria-hidden="true" />
         <div className="granulado" aria-hidden="true" />
