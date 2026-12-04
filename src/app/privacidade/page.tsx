@@ -4,7 +4,7 @@ import { Texto } from "@/components/Texto";
 import { canaisSuporte } from "@/lib/suporte";
 import { controlador, VERSAO_TERMOS, VIGENCIA_TERMOS } from "@/lib/termos";
 
-export const metadata = { title: "Política de Privacidade · NaRota" };
+export const metadata = { title: "Política de Privacidade · NaRota", description: "Quais dados o NaRota guarda, por quanto tempo e como você pede para apagar." };
 
 export default function Privacidade() {
   const canais = canaisSuporte();

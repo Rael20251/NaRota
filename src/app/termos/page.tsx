@@ -4,7 +4,7 @@ import { Texto } from "@/components/Texto";
 import { canaisSuporte } from "@/lib/suporte";
 import { controlador, VERSAO_TERMOS, VIGENCIA_TERMOS } from "@/lib/termos";
 
-export const metadata = { title: "Termos de Uso · NaRota" };
+export const metadata = { title: "Termos de Uso · NaRota", description: "As regras de uso do NaRota, a plataforma de anúncios de profissionais do DF e do Entorno." };
 
 /*
  * Base legal considerada: Código Civil, Código de Defesa do Consumidor (Lei 8.078/1990), Marco Civil da Internet

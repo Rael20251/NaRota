@@ -9,7 +9,7 @@ import { Cartao, estiloBotao, estiloBotaoEscuro, estiloCampo } from "@/component
 import { metricasMotorista } from "@/lib/repo";
 import { linkMotorista, normalizarCodigo, qrSvg } from "@/lib/site";
 
-export const metadata = { title: "Motorista parceiro · NaRota" };
+export const metadata = { title: "Motorista parceiro · NaRota", description: "Motorista de aplicativo: cole o adesivo do NaRota no carro e acompanhe quem chegou pelo seu QR." };
 
 // Números de demonstração, usados quando o banco não está configurado.
 const semanasDemo = [

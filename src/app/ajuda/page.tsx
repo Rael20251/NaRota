@@ -3,7 +3,7 @@ import { Pagina } from "@/components/Pagina";
 import { Cartao, estiloBotao, estiloBotaoClaro } from "@/components/ui";
 import { canaisSuporte } from "@/lib/suporte";
 
-export const metadata = { title: "Ajuda e contato · NaRota" };
+export const metadata = { title: "Ajuda e contato · NaRota", description: "Dúvidas sobre como buscar, anunciar e contratar pelo NaRota, e como falar com a gente." };
 
 const temas = [
   {
