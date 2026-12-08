@@ -198,7 +198,7 @@ export function PublicarVaga({
                   aria-pressed={f.tipo === t.slug}
                   onClick={() => setF({ ...f, tipo: t.slug })}
                   className={`rounded-xl px-3 py-2 text-left ring-1 transition ${
-                    f.tipo === t.slug ? "bg-grafite text-white ring-grafite" : "bg-white ring-linha hover:ring-grafite"
+                    f.tipo === t.slug ? "bg-limao-claro text-grafite ring-2 ring-limao-escuro" : "bg-white ring-linha hover:ring-grafite"
                   }`}
                 >
                   <span className="block text-sm font-bold">{t.nome}</span>

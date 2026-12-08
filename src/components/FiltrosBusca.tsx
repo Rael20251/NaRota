@@ -134,7 +134,7 @@ export function FiltrosBusca({
         <div data-holofote className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <button type="button" onClick={() => ir({ categoria: undefined })} className={`${estiloPilula(!f.categoria)} justify-start`}>Todas as profissões</button>
           {categorias.map((c) => (
-            <button key={c.slug} type="button" onClick={() => ir({ categoria: c.slug })} className={`cartao-profissao toque relative flex items-center gap-3 rounded-2xl p-2 text-left text-sm font-semibold ring-1 transition-[box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:shadow-flutua ${f.categoria === c.slug ? "bg-grafite text-white ring-grafite" : "bg-white ring-linha"}`}>
+            <button key={c.slug} type="button" onClick={() => ir({ categoria: c.slug })} className={`cartao-profissao toque relative flex items-center gap-3 rounded-2xl p-2 text-left text-sm font-semibold ring-1 transition-[box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:shadow-flutua ${f.categoria === c.slug ? "bg-limao-claro text-grafite ring-2 ring-limao-escuro" : "bg-white ring-linha"}`}>
               <IconeProfissao slug={c.slug} tamanho="sm" />
               {c.nome}
             </button>

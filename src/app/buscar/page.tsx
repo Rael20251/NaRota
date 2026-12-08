@@ -51,7 +51,7 @@ export default async function Buscar({ searchParams }: { searchParams: Promise<B
       </div>
 
       {resultado.length ? (
-        <div data-holofote className="cascata mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
+        <div data-holofote className="cascata mt-3 grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
           {resultado.map((p, i) => (
             <div key={p.id} className="min-w-0" style={{ "--i": i } as React.CSSProperties}>
               <CartaoPerfil p={p} />

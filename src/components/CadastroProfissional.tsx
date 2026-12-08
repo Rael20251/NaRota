@@ -299,7 +299,7 @@ export function CadastroProfissional({
                 aria-pressed={perfil.categoria === c.slug}
                 onClick={() => atualizar({ categoria: c.slug, servicos: perfil.categoria === c.slug ? perfil.servicos : [] })}
                 className={`cartao-profissao toque relative flex items-center gap-3 rounded-2xl p-2 pr-4 text-left text-sm font-bold ring-1 transition-[background-color,box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:shadow-flutua ${
-                  perfil.categoria === c.slug ? "bg-grafite text-white ring-grafite" : "bg-white ring-linha"
+                  perfil.categoria === c.slug ? "bg-limao-claro text-grafite ring-2 ring-limao-escuro" : "bg-white ring-linha"
                 }`}
               >
                 <IconeProfissao slug={c.slug} tamanho="sm" />
@@ -653,7 +653,7 @@ function Chip({ ativo, onClick, children }: { ativo: boolean; onClick: () => voi
       onClick={onClick}
       aria-pressed={ativo}
       className={`toque rounded-full px-3.5 py-2 text-sm font-semibold ring-1 transition-colors ${
-        ativo ? "bg-grafite text-white ring-grafite" : "bg-white text-grafite ring-linha hover:ring-grafite/40"
+        ativo ? "bg-limao-claro text-grafite ring-2 ring-limao-escuro" : "bg-white text-grafite ring-linha hover:ring-grafite/40"
       }`}
     >
       {children}
