@@ -77,7 +77,7 @@ describe("agenda e turnos", () => {
   });
 
   it("tem as novas profissões, com outros no fim", () => {
-    for (const s of ["advogado", "contador", "despachante", "fotografo", "personal"]) expect(categorias.some((c) => c.slug === s)).toBe(true);
+    for (const s of ["contador", "despachante", "fotografo", "personal"]) expect(categorias.some((c) => c.slug === s)).toBe(true);
     expect(categorias.at(-1)?.slug).toBe("outros");
   });
 });

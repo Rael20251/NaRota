@@ -10,7 +10,9 @@ import { avisarEquipe } from "@/lib/avisar";
 import { salvarConta } from "@/lib/contas";
 import { categorias, dias, nomeCategoria, regioes, turnos } from "@/lib/dados";
 import { documentoEmOutraConta, gravarIdentificacao, prepararIdentificacao } from "@/lib/identificacao";
+import { gravarHabilitacao } from "@/lib/habilitacoes";
 import { normalizarTelefone, publicarPerfil } from "@/lib/repo";
+import { CODIGO_CERTIDAO, conferirTexto, conselhosExigidos, mensagemProibida, REGISTRO_VALIDO, servicosForaDoAssistente, type Conselho } from "@/lib/regras";
 import { telefoneConfirmado, whatsappAtivo } from "@/lib/whatsapp";
 
 const preco = z.number().int().min(0).max(100000).nullable();
@@ -35,6 +37,19 @@ const Esquema = z.object({
   site: z.string().optional(),
   /** Opcional: MEI (CNPJ, aparece no perfil) ou CPF (só a equipe vê). Sem o campo, não muda nada. */
   identificacao: z.object({ tipo: z.enum(["mei", "cpf", "nenhum"]), numero: z.string().max(20).optional() }).optional(),
+  /** Declaração de ter 18 anos ou mais (obrigatória desde 08/12/2026). */
+  maiorIdade: z.literal(true, { error: "Para anunciar é preciso ter 18 anos ou mais." }),
+  /** Registro no conselho e certidões (regras em src/lib/regras.ts). */
+  habilitacao: z
+    .object({
+      conselho: z.enum(["CRC", "CREF", "CRN", "CREFITO", "COREN"]).optional(),
+      registro: z.string().trim().max(20).optional(),
+      uf: z.string().trim().toUpperCase().regex(/^[A-Z]{2}$/).optional(),
+      assistenteMei: z.boolean().optional(),
+      certidaoPf: z.string().trim().max(60).optional(),
+      certidaoEstadual: z.string().trim().max(60).optional(),
+    })
+    .default({}),
 });
 
 /**
@@ -52,7 +67,22 @@ export async function POST(req: NextRequest) {
   if (whatsappAtivo() && !(await telefoneConfirmado(telefone))) {
     return NextResponse.json({ erro: "Confirme seu WhatsApp com o código antes de publicar." }, { status: 403 });
   }
-  const { aceite: _aceite, site: _site, identificacao, ...resto } = c.dados;
+  const { aceite: _aceite, site: _site, maiorIdade: _maior, identificacao, habilitacao: h, ...resto } = c.dados;
+  // Regras por profissão: palavras proibidas, registro no conselho e quem só ajuda com MEI.
+  const texto = conferirTexto(resto.titulo, resto.descricao, resto.servicos);
+  if (texto.proibidas.length) return NextResponse.json({ erro: mensagemProibida(texto.proibidas) }, { status: 400 });
+  const assistenteMei = resto.categoria === "contador" && h.assistenteMei === true;
+  if (assistenteMei) {
+    const fora = servicosForaDoAssistente(resto.servicos);
+    if (fora.length) return NextResponse.json({ erro: `Sem registro no CRC, tire: ${fora.join(", ")}.` }, { status: 400 });
+    resto.titulo = resto.titulo.replace(/^Contador/i, "Ajuda com MEI");
+  }
+  const exigidos = conselhosExigidos({ categoria: resto.categoria, servicos: resto.servicos, texto: `${resto.titulo} ${resto.descricao}`, assistenteMei });
+  const registro = h.conselho && h.registro && REGISTRO_VALIDO.test(h.registro) && h.uf ? { conselho: h.conselho as Conselho, numero: h.registro, uf: h.uf } : undefined;
+  if (exigidos && (!registro || !exigidos.includes(registro.conselho))) {
+    return NextResponse.json({ erro: `Informe seu registro no ${exigidos.join(" ou ")} (número e estado).` }, { status: 400 });
+  }
+  const certidao = (v?: string) => (v && CODIGO_CERTIDAO.test(v) ? v : undefined);
   try {
     // Confere o MEI/CPF antes de salvar o anúncio, para não salvar pela metade.
     const ident = await prepararIdentificacao(identificacao);
@@ -73,9 +103,21 @@ export async function POST(req: NextRequest) {
     if (r && r.id !== "demo") after(() => registrarAceite(req.headers, { contexto: "perfil", usuarioId, telefone }));
     if (!r) return NextResponse.json({ erro: "Esse anúncio não pode ser editado." }, { status: 404 });
     if (r.usuarioId && ident !== undefined) await gravarIdentificacao(r.usuarioId, ident);
+    if (r.id !== "demo")
+      await gravarHabilitacao(r.id, {
+        registro: exigidos ? registro : undefined,
+        assistenteMei,
+        certidaoPf: certidao(h.certidaoPf),
+        certidaoEstadual: certidao(h.certidaoEstadual),
+        atencao: texto.atencao,
+      });
     if (r.id !== "demo") {
       after(() =>
-        avisarEquipe(resto.editarId ? "anúncio editado" : "novo anúncio", [`${resto.nome} · ${nomeCategoria(resto.categoria)}`, resto.titulo]),
+        avisarEquipe(resto.editarId ? "anúncio editado" : "novo anúncio", [
+          `${resto.nome} · ${nomeCategoria(resto.categoria)}`,
+          resto.titulo,
+          ...(texto.atencao.length ? [`Atenção: ${texto.atencao.join(", ")}`] : []),
+        ]),
       );
     }
     return NextResponse.json({ id: r.id }, { status: resto.editarId ? 200 : 201 });

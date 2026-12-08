@@ -85,9 +85,15 @@ export default function Termos() {
         <h2>7. Responsabilidades de quem anuncia</h2>
         <ul>
           <li>Anunciar só o que sabe e pode fazer, com fotos e descrições verdadeiras e suas.</li>
+          <li>Ter 18 anos ou mais.</li>
           <li>
-            Ter as licenças, registros e autorizações exigidos. Profissões regulamentadas (por exemplo, eletricista em alguns serviços,
-            advogado, contador, profissionais de saúde) só podem anunciar com registro válido e seguindo as regras do seu conselho.
+            Ter as licenças, registros e autorizações exigidos. Contador (CRC), personal trainer (CREF), nutricionista (CRN), fisioterapeuta
+            (CREFITO) e técnico de enfermagem (COREN) só publicam com o número do registro, conferido pela equipe. Projeto elétrico, laudo e
+            ART só com CREA ou CFT; serviços veterinários só com CRMV.
+          </li>
+          <li>
+            Cuidador de idosos e babá só vão ao ar com a identidade conferida (verificação nível 2) e a certidão de antecedentes criminais.
+            Os códigos das certidões são apagados depois da conferência; guardamos só a data.
           </li>
           <li>Cumprir o que combinar, emitir recibo ou nota quando a lei exigir e pagar seus próprios impostos.</li>
           <li>Ao publicar uma vaga: informar o valor real, pagar o combinado e nunca cobrar nada de quem se candidata.</li>
@@ -121,6 +127,11 @@ export default function Termos() {
           <li>Golpes, cobrança de quem procura trabalho, pedir dinheiro adiantado de forma enganosa.</li>
           <li>Discriminação (de raça, cor, gênero, orientação sexual, religião, idade, deficiência ou origem), assédio, ameaça ou ofensa.</li>
           <li>Trabalho infantil, trabalho em condições degradantes ou ilegais, e serviços proibidos por lei.</li>
+          <li>
+            Serviços de advocacia (a OAB não permite esse tipo de anúncio), segurança privada e vigilância (só empresas autorizadas pela
+            Polícia Federal), procedimentos estéticos invasivos (como toxina botulínica e preenchimento), promessas de resultado em órgão
+            público (como CNH sem exame ou cancelamento de multas), empréstimos, rifas e investimentos.
+          </li>
           <li>Conteúdo sexual, violento ou que viole direitos de outras pessoas.</li>
           <li>Coletar dados de usuários, usar robôs, tentar invadir ou sobrecarregar o site.</li>
           <li>Indicar alguém sem conhecer a pessoa, ou usar a indicação para mandar propaganda.</li>

@@ -11,6 +11,7 @@ import { salvarConta } from "@/lib/contas";
 import { categorias, nomeRegiao, regioes } from "@/lib/dados";
 import { descreverQuando, hojeEmBrasilia, somarDias } from "@/lib/quando";
 import { normalizarTelefone, publicarVaga } from "@/lib/repo";
+import { conferirTexto, mensagemProibida } from "@/lib/regras";
 import { telefoneConfirmado, whatsappAtivo } from "@/lib/whatsapp";
 
 const data = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().default(null);
@@ -59,6 +60,9 @@ export async function POST(req: NextRequest) {
   const fora = await barrarForaDaArea(req, "vaga");
   if (fora) return fora;
   if (caiuNaIsca(c.dados)) return NextResponse.json({ id: "demo" }, { status: 201 });
+  // Mesmas palavras proibidas dos anúncios (ex.: vigilante, botox).
+  const proibidas = conferirTexto(c.dados.titulo, c.dados.descricao, c.dados.requisitos).proibidas;
+  if (proibidas.length) return NextResponse.json({ erro: mensagemProibida(proibidas).replace("Seu anúncio", "Sua vaga") }, { status: 400 });
   const telefone = normalizarTelefone(c.dados.telefone);
   if (!telefone) return NextResponse.json({ erro: "Confira o número do WhatsApp com DDD." }, { status: 400 });
   if (whatsappAtivo() && !(await telefoneConfirmado(telefone))) {

@@ -7,6 +7,7 @@ import { z } from "zod";
 import { falhaInterna, lerCorpo } from "@/lib/api";
 import { ErroCodigo, moderar } from "@/lib/repo";
 import { bloqueioAdmin } from "@/lib/adminServidor";
+import { faltaParaAprovar } from "@/lib/habilitacoes";
 
 // Protegida pela senha do /admin no middleware e conferida de novo aqui.
 const Esquema = z.object({
@@ -22,6 +23,11 @@ export async function POST(req: NextRequest) {
   const c = await lerCorpo(req, Esquema);
   if (c.erro) return c.erro;
   try {
+    // Registro no conselho, antecedentes e identidade (cuidador e babá) antes de aprovar um anúncio.
+    if (c.dados.tipo === "perfil" && c.dados.aprovar) {
+      const falta = await faltaParaAprovar(c.dados.id);
+      if (falta) return NextResponse.json({ erro: falta }, { status: 400 });
+    }
     await moderar(c.dados.tipo, c.dados.id, c.dados.aprovar, c.dados.tipo === "motorista" ? c.dados.codigo || undefined : undefined);
     // Aprovado: avisa quem tinha alerta compatível (depois de responder ao painel).
     const { tipo, id, aprovar } = c.dados;

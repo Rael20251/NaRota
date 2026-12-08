@@ -34,9 +34,9 @@ export const categorias: Categoria[] = [
   { slug: "tecnico", nome: "Técnico de eletrônicos e informática", palavras: ["computador", "notebook", "celular", "informatica", "eletronico", "tv", "maquina de lavar", "eletrodomestic"] },
   { slug: "aulas", nome: "Aulas e reforço escolar", palavras: ["aula", "reforco", "professor", "professora", "ingles", "matematica", "musica"] },
   { slug: "pets", nome: "Pets", palavras: ["cachorro", "pet", "passeador", "banho e tosa", "gato", "adestra"] },
-  { slug: "seguranca", nome: "Portaria e segurança", palavras: ["porteiro", "portaria", "vigia", "seguranca", "vigilante", "zelador"] },
-  // Serviços profissionais (29/11/2026): quem roda de carro também precisa de advogado, contador e despachante.
-  { slug: "advogado", nome: "Advogado(a)", palavras: ["advog", "juridic", "oab", "processo", "trabalhista", "divorcio", "inventario", "pensao"] },
+  // 08/12/2026: segurança privada só por empresa autorizada pela PF (Lei 14.967/2024); aqui só portaria e zeladoria.
+  { slug: "seguranca", nome: "Portaria e zeladoria", palavras: ["porteiro", "portaria", "zelador", "zeladoria", "controle de acesso"] },
+  // Serviços profissionais (29/11/2026). Advogado saiu em 08/12/2026: a OAB não permite anúncio em plataforma que indica advogados.
   { slug: "contador", nome: "Contador e MEI", palavras: ["contad", "contabil", "mei", "imposto de renda", "declaracao", "nota fiscal"] },
   { slug: "despachante", nome: "Despachante e documentos", palavras: ["despachant", "cnh", "detran", "licenciamento", "transferencia de veiculo", "documentacao"] },
   { slug: "fotografo", nome: "Fotografia e vídeo", palavras: ["fotograf", "filmag", "ensaio", "video", "drone"] },

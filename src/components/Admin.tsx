@@ -3,10 +3,12 @@
 import { useState } from "react";
 import { enviar } from "@/lib/enviar";
 import { Cartao } from "./ui";
+import type { HabilitacaoFila } from "@/lib/repo";
+import { LINK_VALIDAR_PF } from "@/lib/regras";
 
 type Estado = "pendente" | "aprovado" | "oculto";
-type Item = { id: string; tipo: string; titulo: string; detalhe: string; estado: Estado; imagem?: string; codigo?: string };
-export type ItemFila = { id: string; tipo: "perfil" | "vaga" | "avaliacao" | "denuncia" | "motorista" | "foto"; titulo: string; detalhe: string; imagem?: string; codigo?: string };
+type Item = { id: string; tipo: string; titulo: string; detalhe: string; estado: Estado; imagem?: string; codigo?: string; habilitacao?: HabilitacaoFila };
+export type ItemFila = { id: string; tipo: "perfil" | "vaga" | "avaliacao" | "denuncia" | "motorista" | "foto"; titulo: string; detalhe: string; imagem?: string; codigo?: string; habilitacao?: HabilitacaoFila };
 export type Numeros = { perfis: number; vagas: number; contatosSemana: number };
 
 const nomeTipo = { perfil: "Perfil novo", vaga: "Vaga nova", avaliacao: "Avaliação", denuncia: "Denúncia", motorista: "Motorista parceiro", foto: "Foto nova" } as const;
@@ -79,6 +81,29 @@ export function Admin({ fila, numeros }: { fila?: ItemFila[]; numeros?: Numeros 
                   <p className="text-xs font-bold uppercase tracking-wider text-grafite/50">{i.tipo}</p>
                   <p className="font-bold">{i.titulo}</p>
                   <p className="text-sm text-grafite/60">{i.detalhe}</p>
+                  {i.habilitacao && i.estado === "pendente" && (
+                    <Habilitacao
+                      h={i.habilitacao}
+                      conferir={async (oQue) => {
+                        setErro("");
+                        const r = real ? await enviar("/api/admin/habilitacao", { perfilId: i.id, oQue }) : { ok: true as const };
+                        if (!r.ok) return setErro(r.erro);
+                        setItens((atual) =>
+                          atual.map((x) =>
+                            x.id === i.id && x.habilitacao
+                              ? {
+                                  ...x,
+                                  habilitacao:
+                                    oQue === "registro"
+                                      ? { ...x.habilitacao, registroConferido: true }
+                                      : { ...x.habilitacao, antecedentesConferidos: true, certidaoPf: null, certidaoEstadual: null },
+                                }
+                              : x,
+                          ),
+                        );
+                      }}
+                    />
+                  )}
                   {i.codigo && i.estado === "pendente" && (
                     <label className="mt-2 flex items-center gap-2 text-sm">
                       <span className="font-semibold">Código no adesivo:</span>
@@ -110,6 +135,59 @@ export function Admin({ fila, numeros }: { fila?: ItemFila[]; numeros?: Numeros 
             </li>
           ))}
       </ul>
+    </div>
+  );
+}
+
+/** Registro no conselho, certidões e palavras de atenção de um anúncio, com os botões de conferência. */
+function Habilitacao({ h, conferir }: { h: HabilitacaoFila; conferir: (oQue: "registro" | "antecedentes") => void }) {
+  const botao = "rounded-full bg-grafite px-3 py-1 text-xs font-bold text-limao";
+  if (!h.conselhos && !h.antecedentes && !h.atencao.length && !h.outros && !h.assistenteMei) return null;
+  return (
+    <div className="mt-2 space-y-1.5 rounded-xl bg-amber-50 p-3 text-sm ring-1 ring-amber-200">
+      {h.atencao.length > 0 && <p><b>Atenção:</b> fala em {h.atencao.join(", ")}. Leia o anúncio com cuidado.</p>}
+      {h.outros && <p><b>“Outros serviços”:</b> confira se não é profissão com registro ou proibida.</p>}
+      {h.assistenteMei && <p><b>Ajuda com MEI</b> (disse que não é contador): confira se o texto não diz que é.</p>}
+      {h.conselhos && (
+        <div className="flex flex-wrap items-center gap-2">
+          <span>
+            <b>Registro ({h.conselhos.join(" ou ")}):</b> {h.registro ?? "não informado"}
+          </span>
+          {h.registroConferido ? (
+            <span className="font-semibold text-verde">conferido ✓</span>
+          ) : (
+            h.registro && (
+              <>
+                {h.consultar && (
+                  <a href={h.consultar} target="_blank" rel="noopener noreferrer" className="underline">consultar no conselho</a>
+                )}
+                <button type="button" onClick={() => conferir("registro")} className={botao}>Registro conferido</button>
+              </>
+            )
+          )}
+        </div>
+      )}
+      {h.antecedentes && (
+        <div className="flex flex-wrap items-center gap-2">
+          <span>
+            <b>Antecedentes:</b>{" "}
+            {h.antecedentesConferidos
+              ? ""
+              : h.certidaoPf || h.certidaoEstadual
+                ? `PF ${h.certidaoPf ?? "—"} · Justiça estadual ${h.certidaoEstadual ?? "—"}`
+                : "não mandou (peça pelo WhatsApp)"}
+          </span>
+          {h.antecedentesConferidos ? (
+            <span className="font-semibold text-verde">conferidos ✓</span>
+          ) : (
+            <>
+              <a href={LINK_VALIDAR_PF} target="_blank" rel="noopener noreferrer" className="underline">validar certidão da PF</a>
+              <button type="button" onClick={() => conferir("antecedentes")} className={botao}>Antecedentes conferidos</button>
+            </>
+          )}
+          <span className="w-full text-xs text-grafite/60">Também precisa da identidade conferida (nível 2). Os códigos são apagados ao conferir.</span>
+        </div>
+      )}
     </div>
   );
 }

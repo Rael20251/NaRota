@@ -292,7 +292,8 @@ begin
   assert (select sum(total) from buscas_dia) = 3, 'total de buscas errado';
   assert (select acessos from painel_motoristas() where codigo = 'DEMO') >= 1, 'painel do motorista sem o acesso do QR';
   assert (select contatos from painel_motoristas() where codigo = 'DEMO') >= 1, 'painel do motorista sem o contato';
-  assert exists (select 1 from categorias where slug = 'advogado'), 'faltou a profissão advogado';
+  assert not exists (select 1 from categorias where slug = 'advogado'), 'advogado saiu em 08/12/2026';
+  assert (select nome from categorias where slug = 'seguranca') = 'Portaria e zeladoria', 'portaria sem o nome novo';
 
   update perfis set turnos = array['manha', 'tarde'] where titulo like 'Diarista%';
   assert (select turnos from vw_perfis where titulo like 'Diarista%' limit 1) = array['manha', 'tarde'], 'turnos não chegaram na visão';
