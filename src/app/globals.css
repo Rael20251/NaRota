@@ -3,6 +3,10 @@
 @tailwind utilities;
 
 html { -webkit-text-size-adjust: 100%; }
+/* Nada de rolagem para o lado no celular (360px). */
+html, body { overflow-x: clip; }
+/* Ao pular para uma âncora (#algo), o título não fica escondido atrás do cabeçalho fixo. */
+[id] { scroll-margin-top: 5.5rem; }
 body { @apply bg-fundo text-grafite antialiased; }
 h1, h2, h3 { @apply font-titulo; text-wrap: balance; }
 
@@ -21,7 +25,7 @@ h1, h2, h3 { @apply font-titulo; text-wrap: balance; }
   /* Texto de apoio logo abaixo de um título. */
   .texto-apoio { @apply text-sm leading-relaxed text-grafite/60; }
   /* Toque com "mola": o elemento afunda um pouco e volta. */
-  .toque { @apply transition-transform duration-200 ease-mola active:scale-95; }
+  .toque { @apply transition-transform duration-200 ease-mola active:scale-[.98]; }
   /* Forma cinza que brilha enquanto o conteúdo carrega. */
   .esqueleto {
     @apply animate-brilho rounded-lg;
@@ -80,27 +84,52 @@ h1, h2, h3 { @apply font-titulo; text-wrap: balance; }
 /* Barra fininha de progresso da rolagem, no topo. */
 #progresso-rolagem { position: fixed; inset: 0 0 auto 0; height: 3px; z-index: 70; transform-origin: left; transform: scaleX(0); background: linear-gradient(90deg,#C6F432,#7FA300); pointer-events: none; }
 
-/* Cursor próprio (só com mouse). */
-#cursor-anel, #cursor-ponto { position: fixed; left: 0; top: 0; z-index: 80; pointer-events: none; opacity: 0; visibility: hidden; }
-.cursor-proprio #cursor-anel, .cursor-proprio #cursor-ponto { visibility: visible; opacity: 1; }
-#cursor-ponto { width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 99px; background: #0E0F12; mix-blend-mode: difference; filter: invert(1); }
-#cursor-anel {
-  width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 99px; border: 1.5px solid rgba(14,15,18,.35);
-  display: grid; place-items: center; transition: width .35s cubic-bezier(.2,.9,.3,1), height .35s, margin .35s, background-color .3s, border-color .3s;
+/* ───── Cabeçalho de vidro fosco que "encolhe" ao rolar ───── */
+.cabecalho { transition: box-shadow .3s ease, background-color .3s ease; }
+.cabecalho-logo { display: inline-block; transform-origin: left center; transition: transform .3s cubic-bezier(.2,.9,.3,1); }
+html.rolou .cabecalho-claro { background-color: rgb(255 255 255 / .72); box-shadow: 0 10px 30px -20px rgba(14,15,18,.45); }
+html.rolou .cabecalho-logo { transform: scale(.9); }
+/* Sem suporte a vidro fosco: fundo quase opaco, para o texto continuar legível. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .cabecalho-claro, html.rolou .cabecalho-claro { background-color: rgb(255 255 255 / .97); }
 }
-#cursor-anel[data-estado="sobre"] { width: 64px; height: 64px; margin: -32px 0 0 -32px; background: rgba(198,244,50,.25); border-color: transparent; }
-#cursor-anel[data-estado="rotulo"] { width: 88px; height: 88px; margin: -44px 0 0 -44px; background: #C6F432; border-color: transparent; }
-#cursor-rotulo { font: 700 13px/1 var(--fonte-titulo); color: #0E0F12; opacity: 0; transition: opacity .2s; }
-#cursor-anel[data-estado="rotulo"] #cursor-rotulo { opacity: 1; }
 
-/* Brilho que segue o mouse nos cartões com data-inclina. */
-[data-inclina] { position: relative; isolation: isolate; transform-style: preserve-3d; will-change: transform; }
-[data-inclina]::after {
-  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 1; opacity: 0; transition: opacity .35s;
-  background: radial-gradient(420px circle at var(--mx,50%) var(--my,50%), rgba(255,255,255,.55), transparent 42%);
-  mix-blend-mode: soft-light;
+/* ───── Cartões de profissão ───── */
+/* No toque: só um degradê limão bem leve e parado. */
+.cartao-profissao { background-image: linear-gradient(160deg, #FFFFFF 55%, #F7FBEA 100%); }
+/* Com mouse: a borda acende em limão perto do ponteiro (posição em --hx/--hy, vinda do MovimentoPagina). */
+@media (hover: hover) and (pointer: fine) {
+  .cartao-profissao { background-image: none; }
+  .cartao-profissao::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none; opacity: 0;
+    background: radial-gradient(220px circle at var(--hx, 50%) var(--hy, 50%), #C6F432, rgba(127,163,0,.45) 40%, transparent 70%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    transition: opacity .3s ease;
+  }
+  .holofote-ativo .cartao-profissao::before { opacity: 1; }
 }
-[data-inclina]:hover::after { opacity: 1; }
+
+/* Cartão de destaque que inclina: prepara a camada (o movimento vem do GSAP). */
+[data-inclina] { transform-style: preserve-3d; will-change: transform; }
+
+/* ───── Voltar ao topo: discreto, aparece só depois de uma rolagem longa ───── */
+.voltar-topo {
+  position: fixed; right: 16px; bottom: 24px; z-index: 35; width: 44px; height: 44px; border-radius: 999px;
+  display: grid; place-items: center; color: #0E0F12; background: rgb(255 255 255 / .85);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  box-shadow: 0 0 0 1px #ECEFE6, 0 10px 24px -14px rgba(14,15,18,.45);
+  opacity: 0; visibility: hidden; transform: translateY(8px) scale(.96);
+  transition: opacity .25s ease, transform .25s cubic-bezier(.2,.9,.3,1), visibility 0s .25s, background-color .2s;
+}
+html.rolou-longe .voltar-topo { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.voltar-topo:active { transform: scale(.94); }
+@media (hover: hover) and (pointer: fine) { .voltar-topo:hover { background: #C6F432; } }
+/* No celular fica acima da barra inferior (60px)… */
+@media (max-width: 639px) { .voltar-topo { right: 12px; bottom: calc(72px + env(safe-area-inset-bottom)); } }
+/* …e some nas telas com barra fixa de "Chamar no WhatsApp", para nunca cobri-la. */
+@media (max-width: 1023px) { body:has([data-barra-fixa]) .voltar-topo { display: none; } }
+@media print { .voltar-topo { display: none; } }
 
 /* Aurora: manchas de cor que derivam devagar atrás do topo. */
 .aurora { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }

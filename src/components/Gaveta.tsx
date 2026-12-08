@@ -117,7 +117,6 @@ export function Gaveta({ aberta, fechar, titulo, children }: { aberta: boolean; 
       <div
         ref={painel}
         role="dialog"
-        data-lenis-prevent
         aria-modal="true"
         aria-label={titulo}
         tabIndex={-1}

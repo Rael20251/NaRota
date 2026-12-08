@@ -55,8 +55,6 @@ export function CartaoPerfil({ p }: { p: Perfil }) {
   return (
     <Link
       href={`/profissional/${p.id}`}
-      data-inclina
-      data-cursor="Ver"
       className="toque group flex w-full min-w-0 gap-4 rounded-3xl bg-white p-4 shadow-leve transition-[box-shadow,transform] hover:-translate-y-0.5 hover:shadow-flutua active:scale-[.98]"
     >
       <Avatar nome={p.nome} foto={p.fotos?.[0]} />
@@ -92,8 +90,6 @@ export function CartaoOportunidade({ o }: { o: Oportunidade }) {
   return (
     <Link
       href={`/oportunidade/${o.id}`}
-      data-inclina
-      data-cursor="Ver"
       className="toque flex items-start gap-4 rounded-3xl bg-white p-4 shadow-leve transition-[box-shadow,transform] hover:-translate-y-0.5 hover:shadow-flutua active:scale-[.98]"
     >
       <IconeProfissao slug={o.categoria} />

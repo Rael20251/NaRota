@@ -3,7 +3,7 @@ import localFont from "next/font/local";
 import "./globals.css";
 
 import { SITE_URL } from "@/lib/site";
-import { MovimentoGlobal } from "@/components/movimento/MovimentoGlobal";
+import { MovimentoGlobal, VoltarTopo } from "@/components/movimento/MovimentoGlobal";
 
 // Fontes guardadas no próprio repositório: o build não depende mais do Google Fonts (que fazia o CI falhar às vezes).
 const texto = localFont({ src: "./fontes/inter.woff2", weight: "100 900", variable: "--fonte-texto", display: "swap" });
@@ -38,8 +38,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         {children}
         <div id="progresso-rolagem" aria-hidden="true" />
         <div className="granulado" aria-hidden="true" />
-        <div id="cursor-anel" aria-hidden="true"><span id="cursor-rotulo" /></div>
-        <div id="cursor-ponto" aria-hidden="true" />
+        <VoltarTopo />
         <MovimentoGlobal />
         {/* Vercel Web Analytics: visitas por página e de qual site vieram, sem cookies e sem identificar ninguém.
             Só no site da Vercel; precisa estar ligado no painel (Analytics → Enable), senão o script só dá 404. */}

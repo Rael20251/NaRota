@@ -1,6 +1,8 @@
 import type { Config } from "tailwindcss";
 
 export default {
+  // hover: só vale em aparelhos com mouse; no toque não fica "preso" depois de tocar.
+  future: { hoverOnlyWhenSupported: true },
   content: ["./src/**/*.{js,ts,jsx,tsx,mdx}"],
   theme: {
     extend: {
