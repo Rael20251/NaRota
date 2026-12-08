@@ -20,7 +20,7 @@ export async function estaLogado() {
 export function Cabecalho({ logado, largura = "max-w-5xl", escuro = false }: { logado: boolean; largura?: string; escuro?: boolean }) {
   const passa = escuro ? "hover:bg-white/10 hover:text-white" : "hover:bg-nevoa hover:text-grafite";
   return (
-    <header className={`sticky top-0 print:hidden z-30 border-b backdrop-blur-xl ${escuro ? "border-white/10 bg-grafite/75 text-white" : "border-linha bg-white/80"}`}>
+    <header className={`sticky top-0 print:hidden z-30 border-b backdrop-blur-xl ${escuro ? "border-white/10 bg-grafite/75 text-white" : "border-linha bg-white shadow-[0_8px_24px_-18px_rgba(14,15,18,.35)]"}`}>
       <div className={`mx-auto flex ${largura} items-center justify-between gap-4 px-4 py-3`}>
         <Link href="/" aria-label="NaRota, início" className="toque" data-magnetico="0.25">
           <Logo claro={escuro} />
@@ -124,10 +124,10 @@ export function Rodape() {
         </nav>
       </div>
       <p className="mx-auto max-w-5xl px-4 pt-8 text-xs text-white/40">O NaRota não intermedeia pagamentos e não cobra por contato.</p>
-      {/* Nome gigante, vazado, que desliza com a rolagem. */}
-      <div className="pointer-events-none select-none overflow-hidden pt-4" aria-hidden="true">
-        <p data-deslize="-18" className="whitespace-nowrap font-titulo text-[28vw] font-extrabold leading-[.8] tracking-tighter sm:text-[22vw]">
-          <span className="vazado text-white/25">Na</span><span className="vazado-limao">Rota</span><span className="vazado text-white/25">·Na</span>
+      {/* Nome gigante, vazado e inteiro, de ponta a ponta da coluna (sem corte nas bordas). */}
+      <div className="pointer-events-none mx-auto max-w-5xl select-none px-4 pb-6 pt-8 sm:pb-10" aria-hidden="true">
+        <p data-revela className="text-center font-titulo text-[24vw] font-extrabold leading-[.9] tracking-tighter sm:text-[13.5rem]">
+          <span style={{ color: "transparent", WebkitTextStroke: "1.5px rgba(255,255,255,.75)" }}>Na</span><span className="vazado-limao">Rota</span>
         </p>
       </div>
     </footer>
