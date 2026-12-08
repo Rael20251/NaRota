@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "NaRota · Quem faz, perto de você",
+    name: "NaRota · Quem resolve aí na sua região",
     short_name: "NaRota",
     description: "Profissionais e oportunidades de trabalho perto de você, no DF e no Entorno.",
     lang: "pt-BR",

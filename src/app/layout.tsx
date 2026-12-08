@@ -14,10 +14,10 @@ const descricao =
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "NaRota · Quem faz, perto de você",
+  title: "NaRota · Quem resolve aí na sua região",
   description: descricao,
   applicationName: "NaRota",
-  openGraph: { type: "website", locale: "pt_BR", siteName: "NaRota", title: "NaRota · Quem faz, perto de você", description: descricao },
+  openGraph: { type: "website", locale: "pt_BR", siteName: "NaRota", title: "NaRota · Quem resolve aí na sua região", description: descricao },
   twitter: { card: "summary_large_image" },
 };
 

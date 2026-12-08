@@ -223,19 +223,21 @@ export default async function Home() {
           </nav>
         </section>
 
-        <section className="relative mt-24 overflow-hidden rounded-[36px] bg-grafite p-7 text-white sm:p-12">
-          <div className="aurora opacity-70" aria-hidden="true"><i /><i /><i /></div>
+        <section
+          className="relative mt-24 overflow-hidden rounded-[36px] p-7 ring-1 ring-linha sm:p-12"
+          style={{ background: "radial-gradient(80% 120% at 100% 0%, #E6FB9E 0%, #F6F8F1 55%, #FFFFFF 100%)" }}
+        >
           <div className="relative flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <IconeProfissao slug="diarista" tamanho="lg" />
               <h2 data-revela-texto className="mt-5 max-w-md titulo-secao">Faz algum serviço?</h2>
-              <p data-revela className="mt-3 max-w-md text-white/70">Toque na sua profissão, marque o que faz e onde atende. Em 5 minutos seu anúncio fica pronto, de graça. Os 10 primeiros de cada região viram <b className="text-limao">Fundadores</b>.</p>
-              <Link href="/profissionais" className="mt-3 inline-block text-sm font-semibold text-white/80 underline underline-offset-4 hover:text-white">Como funciona para profissionais</Link>
+              <p data-revela className="mt-3 max-w-md text-grafite/65">Toque na sua profissão, marque o que faz e onde atende. Em 5 minutos seu anúncio fica pronto, de graça. Os 10 primeiros de cada região viram <b className="text-verde">Fundadores</b>.</p>
+              <Link href="/profissionais" className="mt-3 inline-block text-sm font-semibold text-grafite/70 underline underline-offset-4 hover:text-grafite">Como funciona para profissionais</Link>
             </div>
             <Link
               href="/ofereco"
               data-magnetico="0.5"
-              className="toque group inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-limao px-7 py-4 font-bold text-grafite transition-colors hover:bg-white"
+              className="toque group inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-grafite px-7 py-4 font-bold text-limao transition-colors hover:bg-limao hover:text-grafite"
             >
               Divulgar meu trabalho
               <ArrowUpRight aria-hidden="true" className="h-5 w-5 transition-transform duration-500 ease-mola group-hover:rotate-45" />
