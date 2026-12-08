@@ -152,13 +152,13 @@ export const estiloCampo =
   "w-full rounded-2xl border border-linha bg-white px-4 py-3 text-base font-normal outline-none transition placeholder:text-grafite/40 focus:border-grafite focus:ring-4 focus:ring-limao/40";
 
 export const estiloBotao =
-  "toque inline-flex items-center justify-center gap-2 rounded-2xl bg-limao px-5 py-3 font-bold text-grafite shadow-leve transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100";
+  "toque inline-flex items-center justify-center gap-2 rounded-full bg-limao px-6 py-3 font-bold text-grafite shadow-leve transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100";
 
 export const estiloBotaoEscuro =
-  "toque inline-flex items-center justify-center gap-2 rounded-2xl bg-grafite px-5 py-3 font-bold text-white transition hover:bg-grafite-800 disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100";
+  "toque inline-flex items-center justify-center gap-2 rounded-full bg-grafite px-6 py-3 font-bold text-white transition hover:bg-grafite-800 disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100";
 
 export const estiloBotaoClaro =
-  "toque inline-flex items-center justify-center gap-2 rounded-2xl bg-nevoa px-5 py-3 font-bold text-grafite transition hover:bg-linha";
+  "toque inline-flex items-center justify-center gap-2 rounded-full bg-nevoa px-6 py-3 font-bold text-grafite transition hover:bg-linha";
 
 /** Pílula de filtro ou opção (cidade, dia, serviço). */
 export const estiloPilula = (ativa: boolean) =>

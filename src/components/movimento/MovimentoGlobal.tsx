@@ -196,10 +196,12 @@ export function MovimentoPagina() {
         // Letreiros infinitos que aceleram (e invertem) com a velocidade da rolagem.
         todos("[data-letreiro]").forEach((faixa) => {
           const dir = faixa.dataset.letreiro === "volta" ? 1 : -1;
-          const tl = gsap.fromTo(faixa, { xPercent: dir < 0 ? 0 : -50 }, { xPercent: dir < 0 ? -50 : 0, duration: 28, ease: "none", repeat: -1 });
+          // Velocidade fixa em pixels por segundo (devagar o bastante para ler cada nome), seja qual for o tamanho da lista.
+          const duracao = Math.max(20, faixa.scrollWidth / 2 / 60);
+          const tl = gsap.fromTo(faixa, { xPercent: dir < 0 ? 0 : -50 }, { xPercent: dir < 0 ? -50 : 0, duration: duracao, ease: "none", repeat: -1 });
           const st = ScrollTrigger.create({
             onUpdate: (self) => {
-              const v = gsap.utils.clamp(-6, 6, self.getVelocity() / 250);
+              const v = gsap.utils.clamp(-1.5, 1.5, self.getVelocity() / 600);
               gsap.to(tl, { timeScale: (self.direction || 1) * (1 + Math.abs(v)), duration: 0.3, overwrite: true });
               gsap.to(tl, { timeScale: self.direction || 1, duration: 1.2, delay: 0.3, ease: "power2.out" });
             },

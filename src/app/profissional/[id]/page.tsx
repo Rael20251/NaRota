@@ -76,7 +76,6 @@ export default async function PerfilPage({ params }: Props) {
         <div className="min-w-0">
           <section className="overflow-hidden rounded-[28px] bg-white shadow-leve">
             <div className="relative h-28 overflow-hidden sm:h-44" style={{ background: `linear-gradient(135deg, ${tom}, #F6F8F1 65%, #E3F0F7)` }}>
-              <div className="aurora opacity-50" aria-hidden="true"><i /><i /><i /></div>
               <div data-paralaxe="-0.3" aria-hidden="true" className="absolute -right-4 top-2 text-grafite/[.12]"><IconeCapa className="h-36 w-36 -rotate-12 sm:h-48 sm:w-48" strokeWidth={1.2} /></div>
             </div>
             <div className="relative z-10 -mt-12 px-5 pb-5 sm:px-6">

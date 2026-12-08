@@ -31,14 +31,14 @@ export default async function BemVindo() {
     <>
       <Cabecalho logado={logado} />
       <main className="mx-auto max-w-xl px-4 pb-16 pt-6">
-        <section className="rounded-[28px] bg-grafite p-6 text-white">
-          <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-white/80">
+        <section className="rounded-[28px] px-2 py-6 text-center" style={{ background: "radial-gradient(70% 80% at 50% 0%, #F1FBD3 0%, #FFFFFF 70%)" }}>
+          <p className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-xs font-semibold text-grafite/60 ring-1 ring-linha">
             <Sparkles aria-hidden="true" className="h-3.5 w-3.5 text-limao" /> {indicado ? "Indicado pelo seu motorista" : "Bem-vindo ao NaRota"}
           </p>
-          <h1 className="mt-4 text-[2rem] font-extrabold leading-[1.1] tracking-tight">
-            Oi! Que bom que você <span className="text-limao">{indicado ? "leu o QR." : "chegou."}</span>
+          <h1 className="mt-4 titulo-pagina">
+            Oi! Que bom que você <span className="text-limao-escuro">{indicado ? "leu o QR." : "chegou."}</span>
           </h1>
-          <p className="mt-3 text-base text-white/75">
+          <p className="mx-auto mt-3 max-w-md text-base text-grafite/65">
             O NaRota liga você a diaristas, eletricistas e outros profissionais do DF e do Entorno. Você fala direto com eles no WhatsApp, sem pagar taxa.
           </p>
         </section>
