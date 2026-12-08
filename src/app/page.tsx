@@ -61,15 +61,15 @@ export default async function Home() {
           <span className="h-2 w-2 rounded-full bg-limao" aria-hidden="true" />
           DF e Entorno · grátis
         </p>
-        <h1 data-revela-texto className="mx-auto mt-4 max-w-6xl font-titulo text-[2.7rem] font-extrabold leading-[.95] tracking-[-.05em] sm:text-7xl lg:text-[6.5rem]">
+        <h1 data-revela-texto className="mx-auto mt-4 max-w-6xl font-titulo text-[2.7rem] font-extrabold leading-[1.06] tracking-[-.045em] sm:text-7xl sm:leading-[1.04] lg:text-[6.5rem]">
           Quem resolve aí <br />
           na sua <span className="text-limao-escuro">região.</span>
         </h1>
         <LetreiroTresD profissoes={letreiro} className="-mx-4 min-h-[240px] flex-1 sm:min-h-[250px]" />
-        <div className="mx-auto w-full max-w-5xl sm:flex sm:items-end sm:justify-between sm:gap-8 sm:text-left">
-          <div className="sm:w-[30rem]">
-            <p className="mb-3 text-[15px] font-medium text-grafite/65 sm:hidden">E atende direto no WhatsApp. Sem taxa.</p>
-            <form action="/buscar" method="get" role="search" className="flex items-center gap-1 rounded-full bg-white p-1.5 pl-4 text-left shadow-[0_20px_50px_-20px_rgba(14,15,18,.35)] ring-1 ring-linha">
+        {/* Embaixo, tudo numa coluna central: frase, busca e o atalho para profissionais. */}
+        <div className="mx-auto w-full max-w-xl">
+          <p className="mb-3 text-[15px] font-medium text-grafite/65 sm:text-base">E atende direto no WhatsApp. Sem taxa.</p>
+          <form action="/buscar" method="get" role="search" className="flex items-center gap-1 rounded-full bg-white p-1.5 pl-4 text-left shadow-[0_20px_50px_-20px_rgba(14,15,18,.35)] ring-1 ring-linha">
               <label className="sr-only" htmlFor="busca-q">Profissão ou serviço</label>
               <input
                 id="busca-q"
@@ -84,29 +84,25 @@ export default async function Home() {
               </select>
               <button data-magnetico="0.4" className="toque shrink-0 rounded-full bg-grafite px-4 py-3 text-[15px] font-bold text-limao transition-colors hover:bg-limao hover:text-grafite sm:px-5">Buscar</button>
             </form>
-          </div>
-          <div className="mt-4 flex flex-col items-center gap-3 sm:mt-0 sm:items-end">
-            <p className="hidden max-w-[15rem] text-right font-medium text-grafite/65 sm:block">E atende direto no WhatsApp. Sem taxa.</p>
-            <Link href="/ofereco" className="group inline-flex items-center gap-2 text-sm font-semibold">
-              <span className="grid h-7 w-7 place-items-center rounded-full ring-[1.5px] ring-grafite transition-colors group-hover:bg-grafite group-hover:text-limao">
-                <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
-              </span>
-              Sou profissional · anunciar grátis
-            </Link>
-          </div>
+          <Link href="/ofereco" className="group mt-4 inline-flex items-center gap-2 text-sm font-semibold">
+            <span className="grid h-7 w-7 place-items-center rounded-full ring-[1.5px] ring-grafite transition-colors group-hover:bg-grafite group-hover:text-limao">
+              <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
+            </span>
+            Sou profissional · anunciar grátis
+          </Link>
         </div>
       </section>
 
-      {/* Duas faixas inclinadas que correm em sentidos opostos e aceleram com a rolagem. */}
-      <div className="relative z-10 -mt-3 overflow-hidden py-4" aria-hidden="true">
-        <div className="-rotate-2 bg-limao py-3 shadow-flutua">
+      {/* Duas faixas paralelas, levemente inclinadas, que correm em sentidos opostos (não se cruzam nem se cobrem). */}
+      <div className="relative z-10 overflow-hidden py-6" aria-hidden="true">
+        <div className="-mx-4 -rotate-[1.5deg] bg-limao py-3 shadow-flutua">
           <div data-letreiro className="flex w-max gap-8 whitespace-nowrap font-titulo text-xl font-extrabold text-grafite sm:text-2xl">
             {[...cidades, ...cidades].map((c, i) => (
               <span key={i} className="flex items-center gap-8">{c}<span className="text-grafite/30">✦</span></span>
             ))}
           </div>
         </div>
-        <div className="-mt-1 rotate-1 bg-grafite py-3">
+        <div className="-mx-4 -rotate-[1.5deg] bg-grafite py-3">
           <div data-letreiro="volta" className="flex w-max gap-8 whitespace-nowrap font-titulo text-lg font-bold text-white/80 sm:text-xl">
             {[...profissoes, ...profissoes].map((c, i) => (
               <span key={i} className="flex items-center gap-8">{c}<span className="text-limao">●</span></span>
@@ -185,7 +181,7 @@ export default async function Home() {
             {passos.map(({ Icone, t, d }, i) => (
               <li key={t} data-revela className="relative">
                 <span className="absolute -left-10 top-0 grid h-8 w-8 place-items-center rounded-full bg-limao font-titulo text-xs font-extrabold ring-4 ring-white">{i + 1}</span>
-                <span className="font-titulo text-6xl font-extrabold leading-none text-grafite/[.07] sm:text-8xl" aria-hidden="true">0{i + 1}</span>
+                <span className="font-titulo text-6xl font-extrabold leading-none text-grafite/[.035] sm:text-7xl" aria-hidden="true">0{i + 1}</span>
                 <span className="-mt-6 flex items-center gap-3 sm:-mt-10">
                   <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-grafite text-limao shadow-flutua">
                     <Icone aria-hidden="true" className="h-6 w-6" />

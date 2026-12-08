@@ -134,7 +134,7 @@ h1, h2, h3 { @apply font-titulo; text-wrap: balance; }
 .linha-dividida { padding-bottom: .08em; margin-bottom: -.08em; }
 
 /* Antes do JS medir as linhas, o título fica escondido (com garantia: aparece sozinho em 2,5s). */
-html.anima [data-revela-texto] { visibility: hidden; animation: aparece-tarde 0s 2.5s forwards; }
+html.anima [data-revela-texto] { visibility: hidden; animation: aparece-tarde 0s 1.2s forwards; }
 @keyframes aparece-tarde { to { visibility: visible; } }
 
 /* Lista com preenchimento que "varre" da esquerda ao passar o mouse. */
@@ -144,13 +144,13 @@ html.anima [data-revela-texto] { visibility: hidden; animation: aparece-tarde 0s
 
 /* Cortina limão entre uma tela e outra. */
 .cortina { position: fixed; inset: 0; z-index: 75; pointer-events: none; background: #C6F432; transform-origin: top; animation: cortina .75s cubic-bezier(.7,0,.2,1) forwards; }
-.cortina::after { content: ""; position: absolute; inset: 0; background: #0E0F12; transform-origin: top; animation: cortina .75s .08s cubic-bezier(.7,0,.2,1) both reverse; }
+.cortina::after { content: ""; position: absolute; inset: 0; background: #F6F8F1; transform-origin: top; animation: cortina .75s .08s cubic-bezier(.7,0,.2,1) both reverse; }
 @keyframes cortina { from { transform: scaleY(1); } to { transform: scaleY(0); } }
 
 /* Abertura da primeira visita (some sozinha mesmo sem JS). */
-.abertura { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: #0E0F12; color: #fff; animation: abertura-sai .9s 1.7s cubic-bezier(.7,0,.2,1) forwards; }
+.abertura { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: #FFFFFF; color: #0E0F12; animation: abertura-sai .6s .9s cubic-bezier(.7,0,.2,1) forwards; }
 @keyframes abertura-sai { to { clip-path: inset(0 0 100% 0); visibility: hidden; } }
-.abertura .aceso { opacity: 0; animation: acende .18s steps(2) forwards; animation-delay: calc(.25s + var(--c) * 32ms); }
+.abertura .aceso { opacity: 0; animation: acende .18s steps(2) forwards; animation-delay: calc(.1s + var(--c) * 16ms); }
 @keyframes acende { to { opacity: 1; } }
 
 @media (prefers-reduced-motion: reduce) {
