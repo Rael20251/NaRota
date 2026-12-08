@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { after } from "next/server";
 import { AvisoSeguranca } from "@/components/AvisoSeguranca";
+import { habilitacaoPublica } from "@/lib/habilitacoes";
 import { BotaoWhatsApp } from "@/components/BotaoWhatsApp";
 import { Compartilhar } from "@/components/Compartilhar";
 import { Favoritar } from "@/components/Favoritar";
@@ -44,9 +45,10 @@ export default async function PerfilPage({ params }: Props) {
   if (!p) notFound();
   const media = mediaNotas(p);
   // Se a consulta falhar (ex.: migração ainda não aplicada), o perfil abre sem as indicações.
-  const [indicacoes, ident] = await Promise.all([
+  const [indicacoes, ident, hab] = await Promise.all([
     indicacoesDoPerfil(p.id).catch(() => ({ total: 0, recados: [] })),
     identificacaoDoPerfil(p.id).catch(() => null),
+    habilitacaoPublica(p.id).catch(() => ({ registro: null, antecedentes: false })),
   ]);
   // Conta a visita para o "Meu desempenho" do profissional, depois de responder.
   after(() => registrarVisitaPerfil(p.id));
@@ -107,6 +109,18 @@ export default async function PerfilPage({ params }: Props) {
               </p>
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <Selo nivel={p.verificacao} />
+                {hab.registro && (
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-limao-claro px-3 py-1 text-xs font-bold text-verde" title="Registro no conselho conferido pela equipe do NaRota">
+                    <BadgeCheck aria-hidden="true" className="h-3.5 w-3.5" />
+                    Registro conferido · {hab.registro}
+                  </span>
+                )}
+                {hab.antecedentes && (
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-limao-claro px-3 py-1 text-xs font-bold text-verde" title="Certidões de antecedentes conferidas pela equipe do NaRota">
+                    <BadgeCheck aria-hidden="true" className="h-3.5 w-3.5" />
+                    Antecedentes conferidos
+                  </span>
+                )}
                 {ident?.tipo === "mei" && (
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-limao-claro px-3 py-1 text-xs font-bold text-verde" title="CNPJ é dado público da Receita Federal">
                     <BadgeCheck aria-hidden="true" className="h-3.5 w-3.5" />
@@ -243,7 +257,7 @@ export default async function PerfilPage({ params }: Props) {
             texto={`Olha esse(a) ${nomeCategoria(p.categoria).toLowerCase()} no NaRota: ${p.nome}.`}
             caminho={`/profissional/${p.id}`}
           />
-          <AvisoSeguranca para="cliente" />
+          <AvisoSeguranca para="cliente" categoria={p.categoria} />
           <div className="px-1 text-sm text-grafite/60">
             <p><b className="text-grafite">O que o selo significa:</b> {niveisVerificacao[p.verificacao].texto}</p>
             {ident?.tipo === "mei" && (

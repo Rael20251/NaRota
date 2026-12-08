@@ -1,6 +1,8 @@
 import "server-only";
 import { formatarCnpj, mascararCpf } from "./documento";
 import { identificacoesDasContas } from "./identificacao";
+import { habilitacoesDosPerfis } from "./habilitacoes";
+import { conselhosExigidos, consultarConselho, exigeAntecedentes } from "./regras";
 import { cache } from "react";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import * as demo from "./dados";
@@ -629,13 +631,35 @@ export async function metricasMotorista(codigo: string): Promise<SemanaMotorista
 
 // Moderação -------------------------------------------------------------------
 
-export type ItemModeracao = { id: string; tipo: "perfil" | "vaga" | "avaliacao" | "denuncia" | "motorista" | "foto"; titulo: string; detalhe: string; imagem?: string; codigo?: string };
+/** Dados de habilitação de um anúncio na fila (registro, certidões), para a equipe conferir. */
+export type HabilitacaoFila = {
+  conselhos: string[] | null;
+  registro: string | null;
+  registroConferido: boolean;
+  consultar: string | null;
+  assistenteMei: boolean;
+  antecedentes: boolean;
+  certidaoPf: string | null;
+  certidaoEstadual: string | null;
+  antecedentesConferidos: boolean;
+  atencao: string[];
+  outros: boolean;
+};
+export type ItemModeracao = {
+  id: string;
+  tipo: "perfil" | "vaga" | "avaliacao" | "denuncia" | "motorista" | "foto";
+  titulo: string;
+  detalhe: string;
+  imagem?: string;
+  codigo?: string;
+  habilitacao?: HabilitacaoFila;
+};
 
 export async function filaModeracao(): Promise<ItemModeracao[] | null> {
   const s = db();
   if (!s) return null;
   const [p, o, a, d, m, f] = await Promise.all([
-    s.from("vw_perfis").select("id, usuario_id, nome, titulo, regioes, nivel_verificacao").eq("status", "em_revisao").limit(100),
+    s.from("vw_perfis").select("id, usuario_id, nome, titulo, descricao, categoria, servicos, regioes, nivel_verificacao").eq("status", "em_revisao").limit(100),
     s.from("vw_oportunidades").select("id, contratante_nome, titulo, regiao").eq("status", "em_revisao").limit(100),
     s.from("avaliacoes").select("id, papel, nota, comentario, criterios").eq("moderacao", "pendente").limit(100),
     s.from("denuncias").select("id, alvo_tipo, alvo_id, motivo, detalhe").eq("resolvida", false).limit(100),
@@ -648,7 +672,27 @@ export async function filaModeracao(): Promise<ItemModeracao[] | null> {
   falhou("fila perfis", p.error);
   falhou("fila vagas", o.error);
   falhou("fila denuncias", d.error);
-  const idents = await identificacoesDasContas((p.data ?? []).map((x) => x.usuario_id as string).filter(Boolean));
+  const [idents, habs] = await Promise.all([
+    identificacoesDasContas((p.data ?? []).map((x) => x.usuario_id as string).filter(Boolean)),
+    habilitacoesDosPerfis((p.data ?? []).map((x) => x.id as string)),
+  ]);
+  const habilitacaoFila = (x: { id: string; categoria: string; servicos: string[]; titulo: string; descricao: string }): HabilitacaoFila => {
+    const h = habs.get(x.id);
+    const conselhos = conselhosExigidos({ categoria: x.categoria, servicos: x.servicos ?? [], texto: `${x.titulo} ${x.descricao}`, assistenteMei: h?.assistente_mei });
+    return {
+      conselhos,
+      registro: h?.conselho ? `${h.conselho} ${h.registro}/${h.registro_uf ?? "?"}` : null,
+      registroConferido: !!h?.registro_conferido_em,
+      consultar: h?.conselho ? consultarConselho(h.conselho) : null,
+      assistenteMei: !!h?.assistente_mei,
+      antecedentes: exigeAntecedentes(x.categoria),
+      certidaoPf: h?.certidao_pf ?? null,
+      certidaoEstadual: h?.certidao_estadual ?? null,
+      antecedentesConferidos: !!h?.antecedentes_conferido_em,
+      atencao: h?.atencao ?? [],
+      outros: x.categoria === "outros",
+    };
+  };
   const textoIdent = (usuarioId: string) => {
     const l = idents.get(usuarioId);
     if (!l) return "";
@@ -662,6 +706,7 @@ export async function filaModeracao(): Promise<ItemModeracao[] | null> {
       tipo: "perfil" as const,
       titulo: `${x.nome} · ${x.titulo}`,
       detalhe: `${(x.regioes as string[]).map(demo.nomeRegiao).join(", ")} · verificação nível ${x.nivel_verificacao}${textoIdent(x.usuario_id as string)}`,
+      habilitacao: habilitacaoFila(x as { id: string; categoria: string; servicos: string[]; titulo: string; descricao: string }),
     })),
     ...(o.data ?? []).map((x) => ({
       id: x.id,

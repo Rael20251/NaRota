@@ -38,6 +38,7 @@ export default function Privacidade() {
           <li>Anúncio e vagas: categoria, descrição, cidades, dias e faixa de preço.</li>
           <li>Motorista parceiro: aplicativo em que dirige, carro e região.</li>
           <li>Identificação do profissional (opcional): o CNPJ do MEI, que é dado público da Receita Federal e aparece no perfil junto com a situação dele (ativo ou não), ou o CPF, que nunca aparece no site: só a equipe vê, para conferir com o documento do selo de identidade. O CPF é apagado quando você tira a identificação ou apaga a conta.</li>
+          <li>Habilitação do anúncio: a declaração de ter 18 anos ou mais e, quando a profissão exige, o número do registro no conselho (que aparece no perfil depois de conferido, como os próprios conselhos publicam) e os códigos de validação das certidões de antecedentes (só para cuidador e babá; apagados assim que a equipe confere, fica só a data). Tudo é apagado junto com o anúncio.</li>
           <li>Selo de identidade (opcional): foto de um documento com foto e uma selfie segurando o documento. Ficam num armazenamento privado, só a equipe vê, por links que expiram em minutos, e são apagadas logo depois da conferência. Guardamos só o resultado (aprovado ou não) e a data.</li>
           <li>
             Uso: cliques no botão de WhatsApp (para registrar o pedido de contato) e um resumo do endereço IP (não dá para recuperar o IP)

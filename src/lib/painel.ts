@@ -171,7 +171,7 @@ export function painelDemonstracao(agora = new Date()): Painel {
   const buscas = Array.from({ length: 30 }, (_, i) => [
     { dia: dia(i), categoria: "diarista", regiao: "aguas-claras", total: 6 + ((i * 7) % 5) },
     { dia: dia(i), categoria: "eletricista", regiao: "asa-sul", total: 3 + ((i * 3) % 4) },
-    { dia: dia(i), categoria: "advogado", regiao: "taguatinga", total: 1 + (i % 3) },
+    { dia: dia(i), categoria: "contador", regiao: "taguatinga", total: 1 + (i % 3) },
     { dia: dia(i), categoria: "", regiao: "", total: 4 + (i % 4) },
   ]).flat();
   return montarPainel(

@@ -13,6 +13,10 @@ import { ConfirmarTelefone } from "./ConfirmarTelefone";
 import { Sucesso } from "./Sucesso";
 import { IconeProfissao } from "./Profissao";
 import { CampoIsca, Cartao, estiloBotao, estiloBotaoClaro, estiloCampo } from "./ui";
+import {
+  avisoDaProfissao, conselhos, conselhosExigidos, exigeAntecedentes, LINK_CERTIDAO_PF, LINK_CERTIDAO_TJ, REGISTRO_VALIDO, SERVICOS_ASSISTENTE_MEI,
+  type Conselho,
+} from "@/lib/regras";
 
 type Etapa = "tipo" | "servico" | "onde" | "contato" | "pronto";
 type Tipo = "servicos" | "trabalho";
@@ -98,6 +102,14 @@ export function CadastroProfissional({
   const [nome, setNome] = useState(inicial?.nome ?? sugestao?.nome ?? "");
   const [zap, setZap] = useState(inicial?.zap ?? "");
   const [aceite, setAceite] = useState(false);
+  // Regras por profissão (src/lib/regras.ts): 18+, registro no conselho e certidões.
+  const [maiorIdade, setMaiorIdade] = useState(false);
+  const [assistenteMei, setAssistenteMei] = useState(false);
+  const [conselho, setConselho] = useState<Conselho | "">("");
+  const [registro, setRegistro] = useState("");
+  const [uf, setUf] = useState("DF");
+  const [certidaoPf, setCertidaoPf] = useState("");
+  const [certidaoEstadual, setCertidaoEstadual] = useState("");
   const [publicando, setPublicando] = useState(false);
   const [salvoDeVerdade, setSalvoDeVerdade] = useState(false);
   const [perfilId, setPerfilId] = useState("");
@@ -126,6 +138,11 @@ export function CadastroProfissional({
       if (r.nome) setNome(String(r.nome));
       if (r.zap) setZap(String(r.zap));
       setAceite(r.aceite === true);
+      setMaiorIdade(r.maiorIdade === true);
+      setAssistenteMei(r.assistenteMei === true);
+      if (typeof r.conselho === "string") setConselho(r.conselho as Conselho);
+      if (r.registro) setRegistro(String(r.registro).slice(0, 20));
+      if (r.uf) setUf(String(r.uf).slice(0, 2));
       // O CPF não fica guardado no aparelho: só o tipo, para a pessoa digitar de novo.
       if (r.identModo === "mei" || r.identModo === "cpf") setIdentModo(r.identModo);
       if (r.identModo === "mei" && r.docNumero) setDocNumero(String(r.docNumero));
@@ -138,7 +155,7 @@ export function CadastroProfissional({
 
   function entrarEPublicar() {
     try {
-      localStorage.setItem(CHAVE_RASCUNHO, JSON.stringify({ tipo, perfil, sobre, aCombinar, nome, zap, aceite, identModo, docNumero: identModo === "mei" ? docNumero : "", em: Date.now() }));
+      localStorage.setItem(CHAVE_RASCUNHO, JSON.stringify({ tipo, perfil, sobre, aCombinar, nome, zap, aceite, maiorIdade, assistenteMei, conselho, registro, uf, identModo, docNumero: identModo === "mei" ? docNumero : "", em: Date.now() }));
     } catch {
       // Segue para o login mesmo assim.
     }
@@ -152,6 +169,17 @@ export function CadastroProfissional({
   // Serviços que a pessoa digitou e não estão na lista de sugestões.
   const proprios = perfil.servicos.filter((s) => !sugeridos.includes(s));
 
+  const exigidos = conselhosExigidos({ categoria: perfil.categoria, servicos: perfil.servicos, texto: sobre, assistenteMei: perfil.categoria === "contador" && assistenteMei });
+  const conselhoEscolhido = exigidos?.includes(conselho as Conselho) ? (conselho as Conselho) : exigidos?.[0];
+  const registroOk = !exigidos || (REGISTRO_VALIDO.test(registro.trim()) && /^[A-Z]{2}$/.test(uf));
+  const podePublicar = maiorIdade && registroOk;
+  const habilitacao = {
+    ...(exigidos && conselhoEscolhido ? { conselho: conselhoEscolhido, registro: registro.trim(), uf } : {}),
+    assistenteMei: perfil.categoria === "contador" && assistenteMei,
+    ...(exigeAntecedentes(perfil.categoria) ? { certidaoPf: certidaoPf.trim() || undefined, certidaoEstadual: certidaoEstadual.trim() || undefined } : {}),
+  };
+  const tituloMostrado = (t: string) => (perfil.categoria === "contador" && assistenteMei ? t.replace(/^Contador/, "Ajuda com MEI") : t);
+
   function adicionarServico() {
     const s = outroServico.trim().slice(0, 40);
     if (s && !perfil.servicos.includes(s) && perfil.servicos.length < 10) atualizar({ servicos: [...perfil.servicos, s] });
@@ -162,7 +190,7 @@ export function CadastroProfissional({
     const descricao = sobre.trim().length >= 10 ? sobre.trim() : descricaoPadrao({ tipo, ...perfil });
     return {
       ...perfil,
-      titulo: tituloPadrao(perfil.categoria, perfil.servicos),
+      titulo: tituloMostrado(tituloPadrao(perfil.categoria, perfil.servicos)),
       descricao,
       precoMin: aCombinar ? null : perfil.precoMin,
       precoMax: aCombinar ? null : perfil.precoMax,
@@ -187,6 +215,8 @@ export function CadastroProfissional({
       editarId: editar?.id,
       site: isca.current?.value,
       identificacao,
+      maiorIdade,
+      habilitacao,
     });
     setPublicando(false);
     if (!r.ok) return setErro(r.erro);
@@ -283,6 +313,9 @@ export function CadastroProfissional({
             </button>
           )}
 
+          {perfil.categoria && avisoDaProfissao(perfil.categoria) && (
+            <p className="mt-4 rounded-xl bg-amber-50 p-3 text-sm ring-1 ring-amber-200">{avisoDaProfissao(perfil.categoria)}</p>
+          )}
           {perfil.categoria && (
             <fieldset className="mt-6">
               <legend className="text-sm font-semibold">O que você faz? <span className="font-normal text-grafite/50">(marque quantos quiser)</span></legend>
@@ -442,6 +475,25 @@ export function CadastroProfissional({
           </label>
           {exigirCodigo && !entrarAntes && <ConfirmarTelefone telefone={zap} confirmado={zapConfirmado} onConfirmado={setZapConfirmado} />}
           <Identificacao atual={identificacaoAtual} modo={identModo} mudarModo={(m) => { setIdentModo(m); setDocNumero(""); }} numero={docNumero} mudarNumero={setDocNumero} ok={docOk} />
+          <RegrasDaProfissao
+            categoria={perfil.categoria}
+            exigidos={exigidos}
+            conselho={conselhoEscolhido}
+            mudarConselho={setConselho}
+            registro={registro}
+            mudarRegistro={setRegistro}
+            uf={uf}
+            mudarUf={setUf}
+            assistenteMei={assistenteMei}
+            mudarAssistenteMei={(v) => {
+              setAssistenteMei(v);
+              if (v) atualizar({ servicos: perfil.servicos.filter((x) => SERVICOS_ASSISTENTE_MEI.includes(x)) });
+            }}
+            certidaoPf={certidaoPf}
+            mudarCertidaoPf={setCertidaoPf}
+            certidaoEstadual={certidaoEstadual}
+            mudarCertidaoEstadual={setCertidaoEstadual}
+          />
           <label className="mt-4 block text-sm font-semibold">
             Quer contar algo sobre você? <span className="font-normal text-grafite/50">(opcional)</span>
             <textarea
@@ -457,7 +509,7 @@ export function CadastroProfissional({
           <div className="mt-4 rounded-2xl bg-nevoa p-4 text-sm ring-1 ring-linha">
             <p className="text-xs font-bold uppercase tracking-wide text-grafite/50">Como vai aparecer</p>
             <p className="mt-1 font-bold">{nome.trim() || "Seu nome"}</p>
-            <p className="text-grafite/70">{tituloPadrao(perfil.categoria, perfil.servicos)}</p>
+            <p className="text-grafite/70">{tituloMostrado(tituloPadrao(perfil.categoria, perfil.servicos))}</p>
             <p className="mt-1">{perfil.regioes.map(nomeRegiao).join(", ")}</p>
             <p className="mt-1 text-grafite/70">{faixaPreco({ precoMin: aCombinar ? undefined : (perfil.precoMin ?? undefined), precoMax: perfil.precoMax ?? undefined, unidadePreco: perfil.unidadePreco })}</p>
             {identModo === "mei" && cnpjValido(docNumero) && <p className="mt-1 text-xs font-semibold text-verde">MEI · CNPJ {formatarCnpj(docNumero)}</p>}
@@ -465,6 +517,10 @@ export function CadastroProfissional({
             {(identModo === "cpf" || (identModo === "manter" && identificacaoAtual?.tipo === "cpf")) && <p className="mt-1 text-xs font-semibold text-verde">CPF informado à equipe (o número não aparece)</p>}
           </div>
           <label className="mt-4 flex items-start gap-3 text-sm">
+            <input type="checkbox" checked={maiorIdade} onChange={(e) => setMaiorIdade(e.target.checked)} className="mt-1 h-4 w-4 accent-grafite" />
+            <span>Tenho 18 anos ou mais e tenho os registros e licenças que a minha profissão exige.</span>
+          </label>
+          <label className="mt-3 flex items-start gap-3 text-sm">
             <input type="checkbox" checked={aceite} onChange={(e) => setAceite(e.target.checked)} className="mt-1 h-4 w-4 accent-grafite" />
             <span>
               Li e aceito os <Link href="/termos" className="underline" target="_blank">Termos de Uso</Link> e a{" "}
@@ -475,11 +531,11 @@ export function CadastroProfissional({
           <div className="mt-6 flex flex-wrap gap-2">
             <button type="button" onClick={() => setEtapa("onde")} className={estiloBotaoClaro}>Voltar</button>
             {entrarAntes ? (
-              <button type="button" onClick={entrarEPublicar} disabled={nome.trim().length < 2 || !zapValido || !aceite || !docOk} className={estiloBotao}>
+              <button type="button" onClick={entrarEPublicar} disabled={nome.trim().length < 2 || !zapValido || !aceite || !docOk || !podePublicar} className={estiloBotao}>
                 Entrar e publicar
               </button>
             ) : (
-              <button type="button" onClick={publicar} disabled={nome.trim().length < 2 || !zapValido || !aceite || !docOk || publicando || (exigirCodigo && !zapConfirmado)} className={estiloBotao}>
+              <button type="button" onClick={publicar} disabled={nome.trim().length < 2 || !zapValido || !aceite || !docOk || !podePublicar || publicando || (exigirCodigo && !zapConfirmado)} className={estiloBotao}>
                 {publicando ? "Salvando…" : editar ? "Salvar alterações" : "Publicar meu perfil"}
               </button>
             )}
@@ -602,5 +658,92 @@ function Chip({ ativo, onClick, children }: { ativo: boolean; onClick: () => voi
     >
       {children}
     </button>
+  );
+}
+
+/** Registro no conselho (contador, saúde, enfermagem), "só ajudo com MEI" e certidões (cuidador e babá). */
+function RegrasDaProfissao(p: {
+  categoria: string;
+  exigidos: Conselho[] | null;
+  conselho?: Conselho;
+  mudarConselho: (c: Conselho) => void;
+  registro: string;
+  mudarRegistro: (v: string) => void;
+  uf: string;
+  mudarUf: (v: string) => void;
+  assistenteMei: boolean;
+  mudarAssistenteMei: (v: boolean) => void;
+  certidaoPf: string;
+  mudarCertidaoPf: (v: string) => void;
+  certidaoEstadual: string;
+  mudarCertidaoEstadual: (v: string) => void;
+}) {
+  const antecedentes = exigeAntecedentes(p.categoria);
+  if (!p.exigidos && !antecedentes && p.categoria !== "contador") return null;
+  return (
+    <fieldset className="mt-4 space-y-3 rounded-2xl bg-white p-4 ring-1 ring-linha">
+      <legend className="sr-only">Regras da sua profissão</legend>
+      <p className="text-sm font-semibold">Regras da sua profissão</p>
+      {p.categoria === "contador" && (
+        <label className="flex items-start gap-3 text-sm">
+          <input type="checkbox" checked={p.assistenteMei} onChange={(e) => p.mudarAssistenteMei(e.target.checked)} className="mt-1 h-4 w-4 accent-grafite" />
+          <span>
+            Não sou contador(a): só ajudo com MEI ({SERVICOS_ASSISTENTE_MEI.join(", ").toLowerCase()}). Meu anúncio vai aparecer como “Ajuda com MEI”.
+          </span>
+        </label>
+      )}
+      {p.exigidos && (
+        <div className="text-sm">
+          <p className="text-grafite/70">
+            Para publicar, informe seu registro. A equipe confere no site do conselho e seu perfil ganha a marca “Registro conferido”.
+          </p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {p.exigidos.length > 1 && (
+              <select
+                value={p.conselho}
+                onChange={(e) => p.mudarConselho(e.target.value as Conselho)}
+                aria-label="Conselho"
+                className={`${estiloCampo} w-auto`}
+              >
+                {p.exigidos.map((c) => (
+                  <option key={c} value={c}>{c} ({conselhos[c].profissao})</option>
+                ))}
+              </select>
+            )}
+            <input
+              value={p.registro}
+              onChange={(e) => p.mudarRegistro(e.target.value.slice(0, 20))}
+              placeholder={`Número no ${p.conselho ?? p.exigidos[0]}`}
+              aria-label={`Número do registro no ${p.conselho ?? p.exigidos[0]}`}
+              className={`${estiloCampo} w-44`}
+            />
+            <select value={p.uf} onChange={(e) => p.mudarUf(e.target.value)} aria-label="Estado do registro" className={`${estiloCampo} w-auto`}>
+              {["DF", "GO", "MG", "BA", "SP", "RJ", "TO", "MT", "MS", "PR", "SC", "RS", "ES", "PE", "CE", "MA", "PI", "PB", "RN", "AL", "SE", "PA", "AM", "AP", "RR", "RO", "AC"].map((u) => (
+                <option key={u} value={u}>{u}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+      )}
+      {antecedentes && (
+        <div className="text-sm">
+          <p className="text-grafite/70">
+            Quem cuida de crianças ou idosos só vai ao ar com a <b>certidão de antecedentes</b> e a <b>identidade conferida</b> (em “Minha conta”, depois de publicar).
+            As certidões são grátis pela internet. Cole o código de validação de cada uma; ele é apagado depois da conferência.
+          </p>
+          <label className="mt-2 block font-semibold">
+            Certidão da Polícia Federal{" "}
+            <a href={LINK_CERTIDAO_PF} target="_blank" rel="noopener noreferrer" className="font-normal underline">(emitir)</a>
+            <input value={p.certidaoPf} onChange={(e) => p.mudarCertidaoPf(e.target.value.slice(0, 60))} placeholder="Código de validação" className={`${estiloCampo} mt-1`} />
+          </label>
+          <label className="mt-2 block font-semibold">
+            Certidão criminal do TJDFT (ou do TJGO, se mora em Goiás){" "}
+            <a href={LINK_CERTIDAO_TJ} target="_blank" rel="noopener noreferrer" className="font-normal underline">(como emitir)</a>
+            <input value={p.certidaoEstadual} onChange={(e) => p.mudarCertidaoEstadual(e.target.value.slice(0, 60))} placeholder="Código de validação" className={`${estiloCampo} mt-1`} />
+          </label>
+          <p className="mt-1 text-xs text-grafite/50">Se preferir, publique agora e mande as certidões depois pelo WhatsApp da equipe.</p>
+        </div>
+      )}
+    </fieldset>
   );
 }
