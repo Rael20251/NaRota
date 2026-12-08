@@ -110,7 +110,7 @@ export function Rodape() {
       <div className="mx-auto grid max-w-5xl grid-cols-1 gap-8 px-4 pt-12 sm:grid-cols-[1fr_auto]">
         <div data-revela>
           <p className="font-titulo text-2xl font-extrabold leading-tight sm:text-3xl">
-            Quem faz, <span className="text-limao">perto de você.</span>
+            Quem resolve aí <span className="text-limao">na sua região.</span>
           </p>
           <p className="mt-2 text-sm text-white/50">Brasília, DF e Entorno · sem taxa por contato</p>
         </div>
