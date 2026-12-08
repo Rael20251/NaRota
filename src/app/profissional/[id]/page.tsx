@@ -281,7 +281,7 @@ export default async function PerfilPage({ params }: Props) {
       </div>
 
       {/* Celular: preço e WhatsApp sempre à mão, logo acima da barra de navegação. */}
-      <div className="fixed inset-x-0 bottom-[calc(60px+env(safe-area-inset-bottom))] z-30 border-t border-linha bg-white/95 px-4 py-3 backdrop-blur sm:bottom-0 sm:pb-[calc(.75rem+env(safe-area-inset-bottom))] lg:hidden">
+      <div data-barra-fixa className="fixed inset-x-0 bottom-[calc(60px+env(safe-area-inset-bottom))] z-30 border-t border-linha bg-white/95 px-4 py-3 backdrop-blur sm:bottom-0 sm:pb-[calc(.75rem+env(safe-area-inset-bottom))] lg:hidden">
         <div className="mx-auto flex max-w-5xl items-center gap-3">
           <div className="min-w-0">
             <p className="text-xs text-grafite/50">{p.unidadePreco}</p>

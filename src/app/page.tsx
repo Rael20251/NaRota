@@ -82,7 +82,7 @@ export default async function Home() {
                 <option value="">Todas</option>
                 <OpcoesRegiao />
               </select>
-              <button data-magnetico="0.4" className="toque shrink-0 rounded-full bg-grafite px-4 py-3 text-[15px] font-bold text-limao transition-colors hover:bg-limao hover:text-grafite sm:px-5">Buscar</button>
+              <button className="toque shrink-0 rounded-full bg-grafite px-4 py-3 text-[15px] font-bold text-limao transition-colors hover:bg-limao hover:text-grafite sm:px-5">Buscar</button>
             </form>
           <Link href="/ofereco" className="group mt-4 inline-flex items-center gap-2 text-sm font-semibold">
             <span className="grid h-7 w-7 place-items-center rounded-full ring-[1.5px] ring-grafite transition-colors group-hover:bg-grafite group-hover:text-limao">
@@ -116,7 +116,7 @@ export default async function Home() {
           <p data-revela className="sobretitulo">Profissões</p>
           <h2 id="t-profissoes" data-revela-texto className="mt-2 titulo-secao">O que você precisa?</h2>
           <p data-revela className="mx-auto mt-3 max-w-md texto-apoio">Toque no serviço e veja quem atende perto de você.</p>
-          <div data-revela-grupo className="mt-8 grid grid-cols-2 gap-3 text-left sm:grid-cols-4 sm:gap-4">
+          <div data-revela-grupo data-holofote className="mt-8 grid grid-cols-2 gap-3 text-left sm:grid-cols-4 sm:gap-4">
             {grade.map((slug) => {
               const { Icone, tom } = visual(slug);
               const n = porCategoria[slug] ?? 0;
@@ -124,9 +124,7 @@ export default async function Home() {
                 <Link
                   key={slug}
                   href={`/buscar?categoria=${slug}`}
-                  data-inclina
-                  data-cursor="Ver"
-                  className="toque group relative flex min-h-[8.5rem] flex-col justify-between rounded-[24px] bg-white p-4 shadow-leve ring-1 ring-linha transition-shadow hover:shadow-flutua sm:min-h-[10rem] sm:p-5"
+                  className="cartao-profissao toque group relative flex min-h-[8.5rem] flex-col justify-between rounded-[24px] bg-white p-4 shadow-leve ring-1 ring-linha transition-[box-shadow,transform] duration-300 hover:-translate-y-1 hover:shadow-flutua sm:min-h-[10rem] sm:p-5"
                 >
                   <span className="grid h-12 w-12 place-items-center rounded-2xl transition-transform duration-500 ease-mola group-hover:-rotate-6 group-hover:scale-110 sm:h-14 sm:w-14" style={{ background: tom }}>
                     <Icone aria-hidden="true" className="h-6 w-6 text-grafite/80 sm:h-7 sm:w-7" strokeWidth={1.7} />
@@ -143,7 +141,6 @@ export default async function Home() {
           <Link
             href="/buscar"
             data-revela
-            data-magnetico="0.3"
             className="toque group mt-8 inline-flex items-center gap-3 rounded-full bg-grafite py-2 pl-5 pr-2 font-bold text-white transition-colors hover:bg-grafite-800"
           >
             <visualTodas.Icone aria-hidden="true" className="h-5 w-5 text-limao" strokeWidth={1.8} />
@@ -158,10 +155,10 @@ export default async function Home() {
           <section aria-labelledby="t-avaliados" className="mt-24 text-center">
             <p data-revela className="sobretitulo">Perfis</p>
             <h2 id="t-avaliados" data-revela-texto className="mt-2 titulo-secao">Bem avaliados</h2>
-            <Link href="/buscar" data-magnetico className="group mt-3 inline-flex items-center gap-1 text-sm font-bold text-verde">
+            <Link href="/buscar" className="group mt-3 inline-flex items-center gap-1 text-sm font-bold text-verde">
               Ver todos <ArrowUpRight aria-hidden="true" className="h-4 w-4 transition-transform group-hover:rotate-45" />
             </Link>
-            <div data-revela-grupo className="mt-8 grid text-left grid-cols-1 gap-3 md:grid-cols-2">
+            <div data-revela-grupo data-holofote className="mt-8 grid text-left grid-cols-1 gap-3 md:grid-cols-2">
               {bemAvaliados.map((p) => (
                 <CartaoPerfil key={p.id} p={p} />
               ))}
@@ -202,7 +199,6 @@ export default async function Home() {
               <Link
                 key={e.href}
                 href={e.href}
-                data-cursor="Ir"
                 className="varre group flex items-center justify-between gap-4 border-b border-grafite/10 px-2 py-5 sm:px-4 sm:py-7"
               >
                 <span className="flex items-baseline gap-4 sm:gap-8">
@@ -223,7 +219,9 @@ export default async function Home() {
           </nav>
         </section>
 
+        {/* Cartão de destaque: o único que inclina (máx. 3°, só com mouse). */}
         <section
+          data-inclina
           className="relative mt-24 overflow-hidden rounded-[36px] p-7 ring-1 ring-linha sm:p-12"
           style={{ background: "radial-gradient(80% 120% at 100% 0%, #E6FB9E 0%, #F6F8F1 55%, #FFFFFF 100%)" }}
         >
@@ -236,7 +234,7 @@ export default async function Home() {
             </div>
             <Link
               href="/ofereco"
-              data-magnetico="0.5"
+              data-magnetico="5"
               className="toque group inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-grafite px-7 py-4 font-bold text-limao transition-colors hover:bg-limao hover:text-grafite"
             >
               Divulgar meu trabalho

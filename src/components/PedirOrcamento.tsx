@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 import { enviar } from "@/lib/enviar";
 import { guardarContato } from "@/lib/meus";
 import { nomeCategoria } from "@/lib/catalogo";
-import { OpcoesCategoria, OpcoesRegiao } from "./OpcoesCatalogo";
+import { EscolhaComBusca } from "./EscolhaComBusca";
 import { CampoIsca, Cartao, estiloBotao, estiloBotaoClaro, estiloCampo } from "./ui";
 
 type Escolhido = { perfilId: string; nome: string; pedidoId: string | null };
@@ -69,17 +69,11 @@ export function PedirOrcamento({ categoriaInicial = "", regiaoInicial = "" }: { 
         <CampoIsca ref={isca} />
         <div>
           <label htmlFor="o-cat" className="font-semibold">Que serviço você precisa?</label>
-          <select id="o-cat" required value={f.categoria} onChange={muda("categoria")} className={`${estiloCampo} mt-1`}>
-            <option value="">Escolha</option>
-            <OpcoesCategoria />
-          </select>
+          <EscolhaComBusca tipo="profissao" id="o-cat" valor={f.categoria} aoEscolher={(categoria) => setF((x) => ({ ...x, categoria }))} placeholder="Comece a escrever: diarista, contador…" />
         </div>
         <div>
           <label htmlFor="o-reg" className="font-semibold">Onde?</label>
-          <select id="o-reg" required value={f.regiao} onChange={muda("regiao")} className={`${estiloCampo} mt-1`}>
-            <option value="">Escolha a sua região</option>
-            <OpcoesRegiao />
-          </select>
+          <EscolhaComBusca tipo="regiao" id="o-reg" valor={f.regiao} aoEscolher={(regiao) => setF((x) => ({ ...x, regiao }))} placeholder="Comece a escrever: Águas Claras, Gama…" />
         </div>
         <div>
           <label htmlFor="o-desc" className="font-semibold">Conte o que precisa</label>

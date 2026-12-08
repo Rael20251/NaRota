@@ -1,11 +1,9 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { usePathname } from "next/navigation";
+import { useEffect } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
-import Lenis from "lenis";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -16,92 +14,119 @@ gsap.registerPlugin(ScrollTrigger, SplitText);
  *   data-revela-texto    o texto sobe linha por linha, saindo de uma "máscara"
  *   data-contador="120"  o número conta de 0 até o valor
  *   data-paralaxe="0.2"  move mais devagar que a rolagem
- *   data-magnetico       o botão "puxa" na direção do mouse
- *   data-inclina         o cartão inclina em 3D e ganha um brilho que segue o mouse
- *   data-cursor="Ver"    o cursor grande mostra essa palavra
+ *   data-magnetico       o botão "puxa" no máximo 5px na direção do mouse (só o CTA principal)
+ *   data-inclina         o cartão inclina no máximo 3° (só UM cartão de destaque)
+ *   data-holofote        grade de cartões: a borda do cartão acende em limão perto do mouse
  *   data-letreiro        faixa que corre sem parar e acelera com a rolagem
  *   data-deslize="-30"   anda para o lado enquanto a página rola (em %)
  *   data-traco           linha que se desenha conforme a rolagem
- * Quem pede "reduzir movimento" vê tudo parado e no lugar. No celular (toque), nada de cursor, ímã ou inclinação.
+ * Quem pede "reduzir movimento" vê tudo parado e no lugar. No celular (toque), nada de ímã, holofote ou inclinação.
+ * Sem JavaScript, nada fica escondido: os estados "antes" só existem quando o GSAP roda.
  */
 export function MovimentoGlobal() {
-  const caminho = usePathname();
-  const lenisRef = useRef<Lenis | null>(null);
-
-  // Rolagem suave (só com mouse/trackpad; no toque o celular rola do jeito dele) e barra de progresso.
+  // Barra de progresso, cabeçalho que encolhe e botão de voltar ao topo: tudo lê a mesma rolagem.
   useEffect(() => {
-    const reduz = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const raiz = document.documentElement;
     const barra = document.getElementById("progresso-rolagem");
-    const atualizaBarra = () => {
-      if (!barra) return;
-      const max = document.documentElement.scrollHeight - innerHeight;
-      barra.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
+    let pedido = 0;
+    const atualiza = () => {
+      pedido = 0;
+      const y = scrollY;
+      const max = raiz.scrollHeight - innerHeight;
+      if (barra) barra.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
+      raiz.classList.toggle("rolou", y > 24);
+      // "Voltar ao topo" só depois de uma rolagem longa (mais de duas telas).
+      raiz.classList.toggle("rolou-longe", y > innerHeight * 2);
     };
-    addEventListener("scroll", atualizaBarra, { passive: true });
-    if (reduz) return () => removeEventListener("scroll", atualizaBarra);
-
-    const lenis = new Lenis({
-      lerp: 0.1,
-      // Gavetas e menus abertos travam a página: aí a rolagem é deles.
-      prevent: (no) => !!no.closest?.("[role=dialog], [data-lenis-prevent]"),
-      virtualScroll: () => document.body.style.overflow !== "hidden",
-    });
-    lenisRef.current = lenis;
-    lenis.on("scroll", ScrollTrigger.update);
-    const tique = (t: number) => lenis.raf(t * 1000);
-    gsap.ticker.add(tique);
-    gsap.ticker.lagSmoothing(0);
+    const agenda = () => { if (!pedido) pedido = requestAnimationFrame(atualiza); };
+    atualiza();
+    addEventListener("scroll", agenda, { passive: true });
+    addEventListener("resize", agenda, { passive: true });
     return () => {
-      removeEventListener("scroll", atualizaBarra);
-      gsap.ticker.remove(tique);
-      lenis.destroy();
-      lenisRef.current = null;
+      removeEventListener("scroll", agenda);
+      removeEventListener("resize", agenda);
+      cancelAnimationFrame(pedido);
     };
   }, []);
 
-  // Cursor próprio (só mouse).
+  // Holofote: um só ouvinte para o site inteiro (serve também para listas que mudam depois, como a busca).
+  // Dentro de um [data-holofote], cada .cartao-profissao recebe a posição do mouse em --hx/--hy; o CSS acende a borda.
   useEffect(() => {
-    const fino = matchMedia("(pointer: fine) and (prefers-reduced-motion: no-preference)").matches;
-    const anel = document.getElementById("cursor-anel");
-    const ponto = document.getElementById("cursor-ponto");
-    const rotulo = document.getElementById("cursor-rotulo");
-    if (!fino || !anel || !ponto || !rotulo) return;
-    const ax = gsap.quickTo(anel, "x", { duration: 0.45, ease: "power3" });
-    const ay = gsap.quickTo(anel, "y", { duration: 0.45, ease: "power3" });
-    const px = gsap.quickTo(ponto, "x", { duration: 0.08 });
-    const py = gsap.quickTo(ponto, "y", { duration: 0.08 });
+    const mq = matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
+    let atual: HTMLElement | null = null;
+    let ultimo: PointerEvent | null = null;
+    let pedido = 0;
+    const pinta = () => {
+      pedido = 0;
+      if (!atual || !ultimo) return;
+      atual.querySelectorAll<HTMLElement>(".cartao-profissao").forEach((c) => {
+        const r = c.getBoundingClientRect();
+        c.style.setProperty("--hx", `${ultimo!.clientX - r.left}px`);
+        c.style.setProperty("--hy", `${ultimo!.clientY - r.top}px`);
+      });
+    };
+    const troca = (g: HTMLElement | null) => {
+      if (g === atual) return;
+      atual?.classList.remove("holofote-ativo");
+      atual = g;
+      atual?.classList.add("holofote-ativo");
+    };
     const move = (e: PointerEvent) => {
-      // Só aparece depois do primeiro movimento (senão fica parado no canto).
-      if (e.pointerType !== "mouse") return;
-      if (!document.documentElement.classList.contains("cursor-proprio")) {
-        gsap.set([anel, ponto], { x: e.clientX, y: e.clientY });
-        document.documentElement.classList.add("cursor-proprio");
-      }
-      ax(e.clientX); ay(e.clientY); px(e.clientX); py(e.clientY);
-      const alvo = (e.target as Element | null)?.closest?.("a, button, select, input, textarea, label, [data-cursor]");
-      const palavra = alvo?.getAttribute("data-cursor") ?? "";
-      anel.dataset.estado = palavra ? "rotulo" : alvo ? "sobre" : "";
-      rotulo.textContent = palavra;
+      if (!mq.matches || e.pointerType !== "mouse") return;
+      troca(((e.target as Element | null)?.closest?.("[data-holofote]") as HTMLElement | null) ?? null);
+      if (!atual) return;
+      ultimo = e;
+      if (!pedido) pedido = requestAnimationFrame(pinta);
     };
-    const sai = () => gsap.to([anel, ponto], { autoAlpha: 0, duration: 0.2 });
-    const entra = () => gsap.to([anel, ponto], { autoAlpha: 1, duration: 0.2 });
-    addEventListener("pointermove", move, { passive: true });
-    document.addEventListener("pointerleave", sai);
-    document.addEventListener("pointerenter", entra);
+    const sai = () => troca(null);
+    document.addEventListener("pointermove", move, { passive: true });
+    document.documentElement.addEventListener("pointerleave", sai);
     return () => {
-      removeEventListener("pointermove", move);
-      document.removeEventListener("pointerleave", sai);
-      document.removeEventListener("pointerenter", entra);
-      document.documentElement.classList.remove("cursor-proprio");
+      document.removeEventListener("pointermove", move);
+      document.documentElement.removeEventListener("pointerleave", sai);
+      cancelAnimationFrame(pedido);
     };
   }, []);
 
-  // Ao trocar de tela, volta ao topo na hora.
+  // Rolagem suave SÓ nos links internos da página (#algo). A rolagem normal fica com o navegador/celular.
   useEffect(() => {
-    lenisRef.current?.scrollTo(0, { immediate: true });
-  }, [caminho]);
+    const clique = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const link = (e.target as Element | null)?.closest?.("a[href^='#']") as HTMLAnchorElement | null;
+      const id = link?.getAttribute("href")?.slice(1);
+      if (!link || !id) return;
+      const alvo = document.getElementById(decodeURIComponent(id));
+      if (!alvo) return;
+      e.preventDefault();
+      const suave = matchMedia("(prefers-reduced-motion: no-preference)").matches;
+      alvo.scrollIntoView({ behavior: suave ? "smooth" : "auto", block: "start" });
+      history.pushState(null, "", `#${id}`);
+      // Leva o foco junto (teclado e leitor de tela continuam dali), sem pular a tela de novo.
+      if (!alvo.hasAttribute("tabindex") && !alvo.matches("a, button, input, select, textarea")) alvo.setAttribute("tabindex", "-1");
+      alvo.focus({ preventScroll: true });
+    };
+    document.addEventListener("click", clique);
+    return () => document.removeEventListener("click", clique);
+  }, []);
 
   return null;
+}
+
+/** Botão discreto de voltar ao topo: aparece depois de uma rolagem longa (classe "rolou-longe" no html). */
+export function VoltarTopo() {
+  return (
+    <button
+      type="button"
+      className="voltar-topo"
+      aria-label="Voltar ao topo"
+      onClick={() => {
+        const suave = matchMedia("(prefers-reduced-motion: no-preference)").matches;
+        scrollTo({ top: 0, behavior: suave ? "smooth" : "auto" });
+      }}
+    >
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 14 6-6 6 6" /></svg>
+    </button>
+  );
 }
 
 /**
@@ -114,7 +139,7 @@ export function MovimentoPagina() {
     const limpezas: (() => void)[] = [];
 
     mm.add(
-      { anima: "(prefers-reduced-motion: no-preference)", fino: "(pointer: fine)" },
+      { anima: "(prefers-reduced-motion: no-preference)", fino: "(hover: hover) and (pointer: fine)" },
       (ctx) => {
         const { anima, fino } = ctx.conditions as { anima: boolean; fino: boolean };
         const todos = (s: string) => gsap.utils.toArray<HTMLElement>(s);
@@ -127,14 +152,14 @@ export function MovimentoPagina() {
 
         // Entrada ao rolar.
         todos("[data-revela]").forEach((el) => {
-          gsap.fromTo(el, { autoAlpha: 0, y: 36 }, {
-            autoAlpha: 1, y: 0, duration: 1, ease: "expo.out", delay: Number(el.dataset.atraso ?? 0),
+          gsap.fromTo(el, { autoAlpha: 0, y: 14 }, {
+            autoAlpha: 1, y: 0, duration: 0.5, ease: "power2.out", delay: Number(el.dataset.atraso ?? 0),
             scrollTrigger: { trigger: el, start: "top 92%", once: true },
           });
         });
         todos("[data-revela-grupo]").forEach((g) => {
-          gsap.fromTo(g.children, { autoAlpha: 0, y: 40, scale: 0.96 }, {
-            autoAlpha: 1, y: 0, scale: 1, duration: 0.9, ease: "expo.out", stagger: 0.07,
+          gsap.fromTo(g.children, { autoAlpha: 0, y: 14 }, {
+            autoAlpha: 1, y: 0, duration: 0.5, ease: "power2.out", stagger: 0.05,
             scrollTrigger: { trigger: g, start: "top 90%", once: true },
           });
         });
@@ -152,7 +177,7 @@ export function MovimentoPagina() {
               onSplit: (self) => {
                 gsap.set(el, { autoAlpha: 1 });
                 return gsap.from(self.words, {
-                  yPercent: 120, rotate: 4, duration: 1.1, ease: "expo.out", stagger: 0.04,
+                  yPercent: 100, duration: 0.6, ease: "power3.out", stagger: 0.03,
                   delay: Number(el.dataset.atraso ?? 0),
                   scrollTrigger: { trigger: el, start: "top 92%", once: true },
                 });
@@ -213,13 +238,16 @@ export function MovimentoPagina() {
 
         // Ímã: o botão vem um pouco na direção do mouse e volta com mola.
         todos("[data-magnetico]").forEach((el) => {
-          const forca = Number(el.dataset.magnetico || 0.35);
-          const xTo = gsap.quickTo(el, "x", { duration: 0.6, ease: "elastic.out(1, 0.4)" });
-          const yTo = gsap.quickTo(el, "y", { duration: 0.6, ease: "elastic.out(1, 0.4)" });
+          // Bem sutil: no máximo 5px, seja qual for o tamanho do botão.
+          const max = Math.min(6, Number(el.dataset.magnetico || 5));
+          const xTo = gsap.quickTo(el, "x", { duration: 0.4, ease: "power3.out" });
+          const yTo = gsap.quickTo(el, "y", { duration: 0.4, ease: "power3.out" });
           const move = (e: PointerEvent) => {
             const r = el.getBoundingClientRect();
-            xTo((e.clientX - (r.left + r.width / 2)) * forca);
-            yTo((e.clientY - (r.top + r.height / 2)) * forca);
+            const dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
+            const dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
+            xTo(gsap.utils.clamp(-1, 1, dx) * max);
+            yTo(gsap.utils.clamp(-1, 1, dy) * max);
           };
           const sai = () => { xTo(0); yTo(0); };
           el.addEventListener("pointermove", move);
@@ -227,19 +255,17 @@ export function MovimentoPagina() {
           limpezas.push(() => { el.removeEventListener("pointermove", move); el.removeEventListener("pointerleave", sai); });
         });
 
-        // Inclinação 3D com brilho que segue o mouse (o brilho usa --mx/--my no CSS).
+        // Inclinação 3D bem leve (máx. 3°), só no cartão de destaque.
         todos("[data-inclina]").forEach((el) => {
-          const rx = gsap.quickTo(el, "rotationX", { duration: 0.5, ease: "power3" });
-          const ry = gsap.quickTo(el, "rotationY", { duration: 0.5, ease: "power3" });
-          gsap.set(el, { transformPerspective: 900 });
+          const rx = gsap.quickTo(el, "rotationX", { duration: 0.6, ease: "power3" });
+          const ry = gsap.quickTo(el, "rotationY", { duration: 0.6, ease: "power3" });
+          gsap.set(el, { transformPerspective: 1400 });
           const move = (e: PointerEvent) => {
             const r = el.getBoundingClientRect();
             const x = (e.clientX - r.left) / r.width;
             const y = (e.clientY - r.top) / r.height;
-            ry((x - 0.5) * 10);
-            rx((0.5 - y) * 10);
-            el.style.setProperty("--mx", `${x * 100}%`);
-            el.style.setProperty("--my", `${y * 100}%`);
+            ry((x - 0.5) * 6);
+            rx((0.5 - y) * 6);
           };
           const sai = () => { rx(0); ry(0); };
           el.addEventListener("pointermove", move);

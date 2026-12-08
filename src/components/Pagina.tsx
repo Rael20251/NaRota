@@ -20,21 +20,22 @@ export async function estaLogado() {
 export function Cabecalho({ logado, largura = "max-w-5xl", escuro = false }: { logado: boolean; largura?: string; escuro?: boolean }) {
   const passa = escuro ? "hover:bg-white/10 hover:text-white" : "hover:bg-nevoa hover:text-grafite";
   return (
-    <header className={`sticky top-0 print:hidden z-30 border-b backdrop-blur-xl ${escuro ? "border-white/10 bg-grafite/75 text-white" : "border-linha bg-white shadow-[0_8px_24px_-18px_rgba(14,15,18,.35)]"}`}>
-      <div className={`mx-auto flex ${largura} items-center justify-between gap-4 px-4 py-3`}>
-        <Link href="/" aria-label="NaRota, início" className="toque" data-magnetico="0.25">
+    // Vidro fosco; ao rolar (html.rolou) a logo encolhe um pouco e a sombra aparece. Só transform/opacity: nada abaixo se mexe.
+    <header className={`cabecalho sticky top-0 print:hidden z-30 border-b backdrop-blur-xl backdrop-saturate-150 ${escuro ? "border-white/10 bg-grafite/75 text-white" : "cabecalho-claro border-linha bg-white/80"}`}>
+      <div className={`mx-auto flex ${largura} items-center justify-between gap-4 px-4 py-2.5 sm:py-3`}>
+        <Link href="/" aria-label="NaRota, início" className="cabecalho-logo toque">
           <Logo claro={escuro} />
         </Link>
         <nav className={`flex items-center gap-1 text-sm font-semibold ${escuro ? "text-white/70" : "text-grafite/70"}`}>
           {links.map((l) => (
-            <Link key={l.href} href={l.href} data-magnetico="0.3" className={`hidden rounded-full px-3 py-2 sm:inline ${passa}`}>
+            <Link key={l.href} href={l.href} className={`hidden rounded-full px-3 py-2 sm:inline ${passa}`}>
               {l.t}
             </Link>
           ))}
-          <Link href="/meus" aria-label="Profissionais salvos" title="Profissionais salvos" data-magnetico="0.3" className={`hidden rounded-full p-2 sm:inline-flex ${passa}`}>
+          <Link href="/meus" aria-label="Profissionais salvos" title="Profissionais salvos" className={`hidden rounded-full p-2 sm:inline-flex ${passa}`}>
             <Heart aria-hidden="true" className="h-5 w-5" />
           </Link>
-          <Link href={logado ? "/conta" : "/entrar"} data-magnetico="0.3" className={`toque rounded-full px-4 py-2 ring-1 ${escuro ? "bg-limao text-grafite ring-limao hover:bg-white" : "text-grafite ring-linha hover:bg-nevoa"}`}>
+          <Link href={logado ? "/conta" : "/entrar"} className={`toque rounded-full px-4 py-2 ring-1 ${escuro ? "bg-limao text-grafite ring-limao hover:bg-white" : "text-grafite ring-linha hover:bg-nevoa"}`}>
             {logado ? "Minha conta" : "Entrar"}
           </Link>
         </nav>

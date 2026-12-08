@@ -55,9 +55,7 @@ export function CartaoPerfil({ p }: { p: Perfil }) {
   return (
     <Link
       href={`/profissional/${p.id}`}
-      data-inclina
-      data-cursor="Ver"
-      className="toque group flex w-full min-w-0 gap-4 rounded-3xl bg-white p-4 shadow-leve transition-[box-shadow,transform] hover:-translate-y-0.5 hover:shadow-flutua active:scale-[.98]"
+      className="cartao-profissao toque group relative flex w-full min-w-0 gap-4 rounded-3xl bg-white p-4 shadow-leve transition-[box-shadow,transform] duration-300 hover:-translate-y-1 hover:shadow-flutua active:scale-[.98]"
     >
       <Avatar nome={p.nome} foto={p.fotos?.[0]} />
       <div className="min-w-0 flex-1">
@@ -92,9 +90,7 @@ export function CartaoOportunidade({ o }: { o: Oportunidade }) {
   return (
     <Link
       href={`/oportunidade/${o.id}`}
-      data-inclina
-      data-cursor="Ver"
-      className="toque flex items-start gap-4 rounded-3xl bg-white p-4 shadow-leve transition-[box-shadow,transform] hover:-translate-y-0.5 hover:shadow-flutua active:scale-[.98]"
+      className="cartao-profissao toque relative flex items-start gap-4 rounded-3xl bg-white p-4 shadow-leve transition-[box-shadow,transform] duration-300 hover:-translate-y-1 hover:shadow-flutua active:scale-[.98]"
     >
       <IconeProfissao slug={o.categoria} />
       <div className="min-w-0 flex-1">
@@ -163,7 +159,7 @@ export const estiloBotaoClaro =
 /** Pílula de filtro ou opção (cidade, dia, serviço). */
 export const estiloPilula = (ativa: boolean) =>
   `toque inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-semibold ring-1 transition-colors ${
-    ativa ? "bg-grafite text-white ring-grafite" : "bg-white text-grafite ring-linha hover:ring-grafite/40"
+    ativa ? "bg-limao-claro text-grafite ring-2 ring-limao-escuro" : "bg-white text-grafite ring-linha hover:ring-grafite/40"
   }`;
 
 /** Campo escondido que só robôs preenchem (anti-spam). Quem usa o site nunca vê. */
