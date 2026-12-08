@@ -69,7 +69,7 @@ export function FiltrosBusca({
         <button className="toque rounded-2xl bg-grafite px-4 py-2.5 font-bold text-white">Buscar</button>
       </form>
 
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+      <div className="-mx-4 -my-1 flex gap-2 overflow-x-auto px-4 py-1.5 [scrollbar-width:none]">
         <button type="button" onClick={() => setAberta("regiao")} className={estiloPilula(!!f.regiao)} aria-haspopup="dialog">
           <MapPin aria-hidden="true" className="h-4 w-4" />
           {nomeCidade ?? "Cidade"}
