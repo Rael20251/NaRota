@@ -9,9 +9,9 @@ h1, h2, h3 { @apply font-titulo; text-wrap: balance; }
 @layer components {
   /* ───── Escala de texto: use SEMPRE estas classes nos títulos, para todas as telas terem o mesmo tamanho. ───── */
   /* Título da página (um por tela, no topo). */
-  .titulo-pagina { @apply font-titulo text-3xl font-extrabold leading-[1.1] tracking-tight sm:text-5xl; }
+  .titulo-pagina { @apply font-titulo text-[2.1rem] font-extrabold leading-[1.02] tracking-[-.04em] sm:text-6xl; }
   /* Título de uma seção grande da tela inicial. */
-  .titulo-secao { @apply font-titulo text-3xl font-extrabold leading-[1.1] tracking-tight sm:text-5xl; }
+  .titulo-secao { @apply font-titulo text-[2.1rem] font-extrabold leading-[1.02] tracking-[-.04em] sm:text-6xl; }
   /* Título de uma tela de resultado ou aviso ("Pedido enviado!", "Obrigado!"). */
   .titulo-destaque { @apply font-titulo text-2xl font-extrabold leading-tight tracking-tight; }
   /* Título de um cartão ou bloco dentro da página. */

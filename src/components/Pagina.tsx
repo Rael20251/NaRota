@@ -69,11 +69,11 @@ export async function Pagina({
       <Cabecalho logado={logado} />
       <AvisoDemo />
       {titulo && (
-        <div className="relative overflow-hidden bg-gradient-to-b from-limao-claro to-white">
-          <div className="aurora opacity-40 [mask-image:linear-gradient(#000_40%,transparent)]" aria-hidden="true"><i /><i /><i /></div>
-          <div className={`relative mx-auto ${largura} px-4 pb-4 pt-8 sm:pb-6 sm:pt-12`}>
+        // Mesmo jeito do topo da tela inicial: fundo branco com brilho limão, título grande e centralizado.
+        <div className="relative overflow-hidden" style={{ background: "radial-gradient(70% 90% at 50% 0%, #F1FBD3 0%, #FFFFFF 70%)" }}>
+          <div className={`relative mx-auto ${largura} px-4 pb-6 pt-10 text-center sm:pb-8 sm:pt-16`}>
             <h1 data-revela-texto className="titulo-pagina">{titulo}</h1>
-            {sub && <p data-revela data-atraso="0.15" className="mt-2 max-w-2xl text-base text-grafite/60 sm:text-lg">{sub}</p>}
+            {sub && <p data-revela data-atraso="0.15" className="mx-auto mt-3 max-w-2xl text-base text-grafite/60 sm:text-lg">{sub}</p>}
           </div>
         </div>
       )}
@@ -110,7 +110,7 @@ export function Rodape() {
       <div className="mx-auto grid max-w-5xl grid-cols-1 gap-8 px-4 pt-12 sm:grid-cols-[1fr_auto]">
         <div data-revela>
           <p className="font-titulo text-2xl font-extrabold leading-tight sm:text-3xl">
-            Quem faz, <span className="text-limao">perto de você.</span>
+            Quem resolve aí <span className="text-limao">na sua região.</span>
           </p>
           <p className="mt-2 text-sm text-white/50">Brasília, DF e Entorno · sem taxa por contato</p>
         </div>

@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowUpRight, MapPin, MessageCircle, Search, Star } from "lucide-react";
+import { DadosEstruturados, dadosDoSite } from "@/components/DadosEstruturados";
+import { ArrowUpRight, MessageCircle, Search, Star } from "lucide-react";
 import { OpcoesRegiao } from "@/components/OpcoesCatalogo";
 import { AvisoDemo, Cabecalho, Rodape, estaLogado } from "@/components/Pagina";
 import { BarraInferior } from "@/components/BarraInferior";
@@ -7,11 +8,10 @@ import { IconeProfissao, visual, visualTodas } from "@/components/Profissao";
 import { CartaoPerfil } from "@/components/ui";
 import { categorias, nomeCategoria, regioes } from "@/lib/catalogo";
 import { Abertura } from "@/components/movimento/Abertura";
-import { LetreiroAnimado } from "@/components/LetreiroAnimado";
+import { LetreiroTresD } from "@/components/LetreiroTresD";
 import { MovimentoPagina } from "@/components/movimento/MovimentoGlobal";
 import { mediaNotas } from "@/lib/dados";
 import { listarPerfis } from "@/lib/repo";
-import { DadosEstruturados, dadosDoSite } from "@/components/DadosEstruturados";
 
 // Os outros caminhos, em atalhos discretos. A busca fica no topo.
 const atalhos = [
@@ -21,18 +21,8 @@ const atalhos = [
   { href: "/contratar", titulo: "Preciso contratar", sub: "Publique uma diária ou vaga", tag: "Grátis" },
 ];
 
-// Profissões do letreiro do topo (até 9 letras para caber bem no celular).
-const letreiro = ["diarista", "pedreiro", "pintor", "encanador", "cuidadora", "montador"];
-// Palavras que trocam no título (6, o tempo do "rolo" no CSS conta com isso).
-const rolo = ["diarista", "eletricista", "pintor", "encanador", "jardineiro", "montador"];
-// Ícones que flutuam em volta do título: [profissão, posição, força do mouse, paralaxe].
-const flutuantes: [string, string, number, number][] = [
-  ["diarista", "left-[4%] top-[18%]", 1.2, 0.35],
-  ["eletricista", "right-[6%] top-[14%]", 0.8, 0.5],
-  ["encanador", "right-[16%] bottom-[18%]", 1.5, 0.25],
-  ["pintor", "right-[28%] bottom-[12%]", 0.6, 0.6],
-  ["jardinagem", "right-[38%] top-[6%]", 1, 0.4],
-];
+// Profissões que o letreiro 3D do topo vai mostrando.
+const letreiro = ["eletricista", "diarista", "encanador", "pintor", "montador", "pedreiro"];
 
 const passos = [
   { Icone: Search, t: "Escolha o serviço e a cidade", d: "Veja quem atende perto de você." },
@@ -40,15 +30,8 @@ const passos = [
   { Icone: MessageCircle, t: "Chame no WhatsApp", d: "Combine direto com o profissional. Sem taxa por contato." },
 ];
 
-// Profissões da grade: as mais buscadas maiores. A última leva a todas.
-const grade = [
-  { slug: "diarista", forma: "row-span-2 sm:col-span-2" },
-  { slug: "reparos", forma: "row-span-2" },
-  { slug: "eletricista", forma: "" },
-  { slug: "encanador", forma: "" },
-  { slug: "cuidados", forma: "" },
-  { slug: "pintor", forma: "" },
-];
+// Profissões da grade (todas do mesmo tamanho). O botão embaixo leva a todas.
+const grade = ["diarista", "reparos", "eletricista", "encanador", "pintor", "montador", "cuidados", "jardinagem"];
 
 export default async function Home() {
   const [logado, perfis] = await Promise.all([estaLogado(), listarPerfis({})]);
@@ -58,7 +41,6 @@ export default async function Home() {
     .sort((a, b) => (mediaNotas(b) ?? 0) - (mediaNotas(a) ?? 0))
     .slice(0, 4);
 
-  const nProfissionais = perfis.filter((p) => !p.pausado).length;
   const cidades = regioes.map((r) => r.nome);
   const profissoes = categorias.map((c) => c.nome.split(/ e | \(/)[0]);
 
@@ -66,86 +48,52 @@ export default async function Home() {
     <>
       <Abertura />
       <DadosEstruturados dados={dadosDoSite} />
-      <Cabecalho logado={logado} escuro />
+      <Cabecalho logado={logado} />
       <AvisoDemo />
-      <section id="conteudo" tabIndex={-1} className="relative isolate overflow-hidden bg-grafite text-white outline-none" data-flutua-area>
-        <div className="aurora" aria-hidden="true"><i /><i /><i /></div>
-        <div className="grade-fina" aria-hidden="true" />
-        {flutuantes.map(([slug, pos, forca, paralaxe], i) => {
-          const { Icone, tom } = visual(slug);
-          return (
-            <span key={slug} aria-hidden="true" className={`absolute hidden xl:block ${pos}`}>
-              <span data-paralaxe={paralaxe} className="block">
-                <span data-flutua={forca} className="block">
-                  <span
-                    className="grid h-12 w-12 animate-entra place-items-center rounded-2xl shadow-flutua ring-1 ring-white/20 sm:h-16 sm:w-16 sm:rounded-3xl"
-                    style={{ background: tom, animationDelay: `${0.9 + i * 0.12}s`, transform: `rotate(${(i % 2 ? 1 : -1) * (6 + i * 2)}deg)` }}
-                  >
-                    <Icone className="h-6 w-6 text-grafite/80 sm:h-8 sm:w-8" strokeWidth={1.8} />
-                  </span>
-                </span>
-              </span>
-            </span>
-          );
-        })}
-        <div className="relative mx-auto max-w-5xl px-4 pb-14 pt-10 sm:pb-20 sm:pt-24">
-          {/* O letreiro da marca, trocando de profissão como o do ônibus. */}
-          <LetreiroAnimado profissoes={letreiro} className="mb-6 block h-auto w-full max-w-[22rem] drop-shadow-[0_18px_40px_rgba(198,244,50,.18)] sm:max-w-md" />
-          <p data-revela className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold text-white/80 ring-1 ring-white/15 backdrop-blur">
-            <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-limao opacity-75" /><span className="relative inline-flex h-2 w-2 rounded-full bg-limao" /></span>
-            DF e Entorno · grátis para quem procura e para quem anuncia
-          </p>
-          <h1 data-revela-texto className="mt-5 max-w-3xl text-[2.6rem] font-extrabold leading-[1] tracking-tight sm:text-7xl">
-            Quem faz, <span className="text-limao">perto de você.</span>
-          </h1>
-          <p data-revela data-atraso="0.25" className="mt-5 text-xl font-semibold leading-[1.3] text-white/80 sm:text-2xl sm:leading-[1.3]">
-            Hoje eu preciso de{" "}
-            <span className="rolo text-limao" style={{ "--total": `${rolo.length * 2}s` } as React.CSSProperties}>
-              {rolo.map((r, i) => (
-                <span key={r} style={{ "--i": i } as React.CSSProperties}>{r}</span>
-              ))}
-            </span>
-          </p>
-          <form data-revela data-atraso="0.35" action="/buscar" method="get" role="search" className="mt-8 max-w-2xl rounded-[28px] bg-white p-2 text-grafite shadow-[0_30px_80px_-20px_rgba(198,244,50,.45)] ring-1 ring-white/20">
-            <div className="flex items-center gap-2">
-              <Search aria-hidden="true" className="ml-3 h-5 w-5 shrink-0 text-grafite/40" />
+      {/* Topo: título enorme, o letreiro 3D no meio e a busca embaixo, com bastante espaço. */}
+      <section
+        id="conteudo"
+        tabIndex={-1}
+        className="relative isolate flex outline-none min-h-[calc(100svh-8rem)] flex-col sm:min-h-[calc(100svh-6rem)] overflow-hidden px-4 pb-24 pt-8 text-center sm:pb-12 sm:pt-14"
+        style={{ background: "radial-gradient(60% 45% at 50% 58%, #F4FBE0 0%, #FFFFFF 70%)" }}
+      >
+        <p data-revela className="mx-auto inline-flex items-center gap-2 rounded-full bg-white/80 px-3 py-1.5 text-xs font-semibold text-grafite/60 ring-1 ring-linha">
+          <span className="h-2 w-2 rounded-full bg-limao" aria-hidden="true" />
+          DF e Entorno · grátis
+        </p>
+        <h1 data-revela-texto className="mx-auto mt-4 max-w-6xl font-titulo text-[2.7rem] font-extrabold leading-[.95] tracking-[-.05em] sm:text-7xl lg:text-[6.5rem]">
+          Quem resolve aí <br />
+          na sua <span className="text-limao-escuro">região.</span>
+        </h1>
+        <LetreiroTresD profissoes={letreiro} className="-mx-4 min-h-[240px] flex-1 sm:min-h-[250px]" />
+        <div className="mx-auto w-full max-w-5xl sm:flex sm:items-end sm:justify-between sm:gap-8 sm:text-left">
+          <div className="sm:w-[30rem]">
+            <p className="mb-3 text-[15px] font-medium text-grafite/65 sm:hidden">E atende direto no WhatsApp. Sem taxa.</p>
+            <form action="/buscar" method="get" role="search" className="flex items-center gap-1 rounded-full bg-white p-1.5 pl-4 text-left shadow-[0_20px_50px_-20px_rgba(14,15,18,.35)] ring-1 ring-linha">
               <label className="sr-only" htmlFor="busca-q">Profissão ou serviço</label>
               <input
                 id="busca-q"
                 name="q"
                 placeholder="Diarista, chuveiro, pintor…"
-                className="min-w-0 flex-1 bg-transparent py-3 text-base outline-none placeholder:text-grafite/40"
+                className="min-w-0 flex-1 bg-transparent py-2.5 text-base outline-none placeholder:text-grafite/40"
               />
-              <button data-magnetico="0.4" className="toque rounded-[20px] bg-limao px-5 py-3 font-bold text-grafite transition-colors hover:bg-grafite hover:text-limao">Buscar</button>
-            </div>
-            <div className="mt-1 flex items-center gap-2 border-t border-linha px-3 pt-2">
-              <MapPin aria-hidden="true" className="h-4 w-4 shrink-0 text-grafite/40" />
               <label className="sr-only" htmlFor="busca-regiao">Cidade</label>
-              <select id="busca-regiao" name="regiao" defaultValue="" className="w-full bg-transparent py-1.5 text-sm font-medium text-grafite/70 outline-none">
-                <option value="">Todas as cidades</option>
+              <select id="busca-regiao" name="regiao" defaultValue="" className="w-[4.8rem] shrink-0 truncate border-l border-linha bg-transparent py-2 pl-2 text-[13px] font-semibold text-grafite/70 outline-none sm:w-36">
+                <option value="">Todas</option>
                 <OpcoesRegiao />
               </select>
-            </div>
-          </form>
-          <dl data-revela-grupo className="mt-10 grid max-w-2xl grid-cols-3 gap-3 border-t border-white/10 pt-6">
-            {[
-              // Enquanto não há perfis publicados, mostra "R$ 0 de taxa" no lugar de "0 profissionais".
-              nProfissionais > 0
-                ? { n: nProfissionais, t: nProfissionais === 1 ? "profissional" : "profissionais" }
-                : { n: 0, t: "de taxa por contato", prefixo: "R$ " },
-              { n: categorias.length, t: "profissões" },
-              { n: regioes.length, t: "cidades" },
-            ].map((x: { n: number; t: string; prefixo?: string }) => (
-              <div key={x.t}>
-                <dt className="sr-only">{x.t}</dt>
-                <dd className="font-titulo text-3xl font-extrabold text-white sm:text-5xl">
-                  {x.prefixo}
-                  <span data-contador={x.n}>{x.n}</span>
-                </dd>
-                <dd className="text-xs font-medium text-white/50 sm:text-sm">{x.t}</dd>
-              </div>
-            ))}
-          </dl>
+              <button data-magnetico="0.4" className="toque shrink-0 rounded-full bg-grafite px-4 py-3 text-[15px] font-bold text-limao transition-colors hover:bg-limao hover:text-grafite sm:px-5">Buscar</button>
+            </form>
+          </div>
+          <div className="mt-4 flex flex-col items-center gap-3 sm:mt-0 sm:items-end">
+            <p className="hidden max-w-[15rem] text-right font-medium text-grafite/65 sm:block">E atende direto no WhatsApp. Sem taxa.</p>
+            <Link href="/ofereco" className="group inline-flex items-center gap-2 text-sm font-semibold">
+              <span className="grid h-7 w-7 place-items-center rounded-full ring-[1.5px] ring-grafite transition-colors group-hover:bg-grafite group-hover:text-limao">
+                <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
+              </span>
+              Sou profissional · anunciar grátis
+            </Link>
+          </div>
         </div>
       </section>
 
@@ -168,62 +116,56 @@ export default async function Home() {
       </div>
 
       <main className="mx-auto max-w-5xl px-4 pb-16 pt-10">
-        <section aria-labelledby="t-profissoes">
-          <div className="flex items-end justify-between gap-4">
-            <h2 id="t-profissoes" data-revela-texto className="titulo-secao">O que você precisa?</h2>
-            <span data-revela className="hidden font-titulo text-sm font-bold text-grafite/40 sm:block">01 — Profissões</span>
-          </div>
-          <div data-revela-grupo className="mt-6 grid auto-rows-[96px] grid-cols-2 gap-3 sm:auto-rows-[120px] sm:grid-cols-4">
-            {grade.map(({ slug, forma }, i) => {
+        <section aria-labelledby="t-profissoes" className="text-center">
+          <p data-revela className="sobretitulo">Profissões</p>
+          <h2 id="t-profissoes" data-revela-texto className="mt-2 titulo-secao">O que você precisa?</h2>
+          <p data-revela className="mx-auto mt-3 max-w-md texto-apoio">Toque no serviço e veja quem atende perto de você.</p>
+          <div data-revela-grupo className="mt-8 grid grid-cols-2 gap-3 text-left sm:grid-cols-4 sm:gap-4">
+            {grade.map((slug) => {
               const { Icone, tom } = visual(slug);
               const n = porCategoria[slug] ?? 0;
-              const grande = i < 2;
               return (
                 <Link
                   key={slug}
                   href={`/buscar?categoria=${slug}`}
                   data-inclina
                   data-cursor="Ver"
-                  className={`toque group relative flex flex-col justify-between overflow-hidden rounded-[28px] p-4 shadow-leve transition-shadow hover:shadow-flutua sm:p-5 ${forma}`}
-                  style={{ background: tom }}
+                  className="toque group relative flex min-h-[8.5rem] flex-col justify-between rounded-[24px] bg-white p-4 shadow-leve ring-1 ring-linha transition-shadow hover:shadow-flutua sm:min-h-[10rem] sm:p-5"
                 >
-                  <Icone aria-hidden="true" className={`${grande ? "h-10 w-10 sm:h-14 sm:w-14" : "h-7 w-7"} text-grafite/80 transition-transform duration-500 ease-mola group-hover:-rotate-6 group-hover:scale-110`} strokeWidth={1.6} />
-                  {grande && (
-                    <Icone aria-hidden="true" className="pointer-events-none absolute -bottom-6 -right-6 h-40 w-40 text-grafite/[.06] transition-transform duration-700 group-hover:-rotate-12 group-hover:scale-110" strokeWidth={1.2} />
-                  )}
-                  <span className="relative">
-                    <span className={`block font-titulo font-extrabold leading-tight ${grande ? "text-xl sm:text-3xl" : "text-sm sm:text-base"}`}>{nomeCategoria(slug).split(/ e | \(/)[0]}</span>
-                    {n > 0 && <span className="text-xs text-grafite/60">{n} {n === 1 ? "profissional" : "profissionais"}</span>}
+                  <span className="grid h-12 w-12 place-items-center rounded-2xl transition-transform duration-500 ease-mola group-hover:-rotate-6 group-hover:scale-110 sm:h-14 sm:w-14" style={{ background: tom }}>
+                    <Icone aria-hidden="true" className="h-6 w-6 text-grafite/80 sm:h-7 sm:w-7" strokeWidth={1.7} />
                   </span>
-                  <ArrowUpRight aria-hidden="true" className="absolute right-4 top-4 h-5 w-5 -translate-x-1 translate-y-1 text-grafite/0 transition-all duration-300 group-hover:translate-x-0 group-hover:translate-y-0 group-hover:text-grafite/70" />
+                  <span>
+                    <span className="block titulo-cartao">{nomeCategoria(slug).split(/ e | \(/)[0]}</span>
+                    <span className="text-xs text-grafite/50">{n > 0 ? `${n} ${n === 1 ? "profissional" : "profissionais"}` : "Ver quem atende"}</span>
+                  </span>
+                  <ArrowUpRight aria-hidden="true" className="absolute right-4 top-4 h-5 w-5 text-grafite/25 transition-all duration-300 group-hover:rotate-45 group-hover:text-grafite/70" />
                 </Link>
               );
             })}
-            <Link
-              href="/buscar"
-              data-inclina
-              className="toque group col-span-2 flex items-center justify-between rounded-[28px] bg-grafite p-4 text-white shadow-leve transition-shadow hover:shadow-flutua sm:col-span-2 sm:p-5"
-            >
-              <span className="flex items-center gap-3">
-                <visualTodas.Icone aria-hidden="true" className="h-6 w-6 text-limao" strokeWidth={1.8} />
-                <span className="font-titulo text-sm font-bold sm:text-base">Ver todas as {categorias.length} profissões</span>
-              </span>
-              <span className="grid h-10 w-10 place-items-center rounded-full bg-limao text-grafite transition-transform duration-500 ease-mola group-hover:rotate-45">
-                <ArrowUpRight aria-hidden="true" className="h-5 w-5" />
-              </span>
-            </Link>
           </div>
+          <Link
+            href="/buscar"
+            data-revela
+            data-magnetico="0.3"
+            className="toque group mt-8 inline-flex items-center gap-3 rounded-full bg-grafite py-2 pl-5 pr-2 font-bold text-white transition-colors hover:bg-grafite-800"
+          >
+            <visualTodas.Icone aria-hidden="true" className="h-5 w-5 text-limao" strokeWidth={1.8} />
+            Ver todas as {categorias.length} profissões
+            <span className="grid h-9 w-9 place-items-center rounded-full bg-limao text-grafite transition-transform duration-500 ease-mola group-hover:rotate-45">
+              <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
+            </span>
+          </Link>
         </section>
 
         {bemAvaliados.length > 0 && (
-          <section aria-labelledby="t-avaliados" className="mt-20">
-            <div className="flex items-end justify-between gap-4">
-              <h2 id="t-avaliados" data-revela-texto className="titulo-secao">Bem avaliados</h2>
-              <Link href="/buscar" data-magnetico className="group inline-flex items-center gap-1 text-sm font-bold text-verde">
-                Ver todos <ArrowUpRight aria-hidden="true" className="h-4 w-4 transition-transform group-hover:rotate-45" />
-              </Link>
-            </div>
-            <div data-revela-grupo className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-2">
+          <section aria-labelledby="t-avaliados" className="mt-24 text-center">
+            <p data-revela className="sobretitulo">Perfis</p>
+            <h2 id="t-avaliados" data-revela-texto className="mt-2 titulo-secao">Bem avaliados</h2>
+            <Link href="/buscar" data-magnetico className="group mt-3 inline-flex items-center gap-1 text-sm font-bold text-verde">
+              Ver todos <ArrowUpRight aria-hidden="true" className="h-4 w-4 transition-transform group-hover:rotate-45" />
+            </Link>
+            <div data-revela-grupo className="mt-8 grid text-left grid-cols-1 gap-3 md:grid-cols-2">
               {bemAvaliados.map((p) => (
                 <CartaoPerfil key={p.id} p={p} />
               ))}
@@ -234,7 +176,7 @@ export default async function Home() {
         <section aria-labelledby="t-como" className="mt-24 grid grid-cols-1 gap-8 md:grid-cols-[1fr_1.2fr]">
           {/* O título fica parado enquanto os passos passam (no computador). */}
           <div className="md:sticky md:top-28 md:self-start">
-            <span data-revela className="font-titulo text-sm font-bold text-grafite/40">02 — Como funciona</span>
+            <p data-revela className="sobretitulo">Como funciona</p>
             <h2 id="t-como" data-revela-texto className="mt-2 titulo-secao">Três toques e você está falando com quem resolve.</h2>
           </div>
           <ol className="relative grid gap-10 pl-10 sm:gap-16">
@@ -257,9 +199,9 @@ export default async function Home() {
         </section>
 
         <section aria-labelledby="t-fazer" className="mt-24">
-          <span data-revela className="font-titulo text-sm font-bold text-grafite/40">03 — Atalhos</span>
-          <h2 id="t-fazer" data-revela-texto className="mt-2 titulo-secao">O que você quer fazer?</h2>
-          <nav data-revela-grupo className="mt-6 border-t border-grafite/10">
+          <p data-revela className="sobretitulo text-center">Atalhos</p>
+          <h2 id="t-fazer" data-revela-texto className="mt-2 text-center titulo-secao">O que você quer fazer?</h2>
+          <nav data-revela-grupo className="mt-8 border-t border-grafite/10">
             {atalhos.map((e, i) => (
               <Link
                 key={e.href}
@@ -285,19 +227,21 @@ export default async function Home() {
           </nav>
         </section>
 
-        <section className="relative mt-24 overflow-hidden rounded-[36px] bg-grafite p-7 text-white sm:p-12">
-          <div className="aurora opacity-70" aria-hidden="true"><i /><i /><i /></div>
+        <section
+          className="relative mt-24 overflow-hidden rounded-[36px] p-7 ring-1 ring-linha sm:p-12"
+          style={{ background: "radial-gradient(80% 120% at 100% 0%, #E6FB9E 0%, #F6F8F1 55%, #FFFFFF 100%)" }}
+        >
           <div className="relative flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <IconeProfissao slug="diarista" tamanho="lg" />
               <h2 data-revela-texto className="mt-5 max-w-md titulo-secao">Faz algum serviço?</h2>
-              <p data-revela className="mt-3 max-w-md text-white/70">Toque na sua profissão, marque o que faz e onde atende. Em 5 minutos seu anúncio fica pronto, de graça. Os 10 primeiros de cada região viram <b className="text-limao">Fundadores</b>.</p>
-              <Link href="/profissionais" className="mt-3 inline-block text-sm font-semibold text-white/80 underline underline-offset-4 hover:text-white">Como funciona para profissionais</Link>
+              <p data-revela className="mt-3 max-w-md text-grafite/65">Toque na sua profissão, marque o que faz e onde atende. Em 5 minutos seu anúncio fica pronto, de graça. Os 10 primeiros de cada região viram <b className="text-verde">Fundadores</b>.</p>
+              <Link href="/profissionais" className="mt-3 inline-block text-sm font-semibold text-grafite/70 underline underline-offset-4 hover:text-grafite">Como funciona para profissionais</Link>
             </div>
             <Link
               href="/ofereco"
               data-magnetico="0.5"
-              className="toque group inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-limao px-7 py-4 font-bold text-grafite transition-colors hover:bg-white"
+              className="toque group inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-grafite px-7 py-4 font-bold text-limao transition-colors hover:bg-limao hover:text-grafite"
             >
               Divulgar meu trabalho
               <ArrowUpRight aria-hidden="true" className="h-5 w-5 transition-transform duration-500 ease-mola group-hover:rotate-45" />

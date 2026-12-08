@@ -14,12 +14,12 @@ const descricao =
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "NaRota · Quem faz, perto de você",
+  title: "NaRota · Quem resolve aí na sua região",
   description: descricao,
   applicationName: "NaRota",
   // "./" vira o endereço de cada página (sem os filtros da busca): evita o Google ver a mesma tela como várias.
   alternates: { canonical: "./" },
-  openGraph: { type: "website", locale: "pt_BR", siteName: "NaRota", title: "NaRota · Quem faz, perto de você", description: descricao, url: "./" },
+  openGraph: { type: "website", locale: "pt_BR", siteName: "NaRota", title: "NaRota · Quem resolve aí na sua região", description: descricao, url: "./" },
   twitter: { card: "summary_large_image" },
 };
 
