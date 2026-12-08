@@ -49,6 +49,45 @@ export function MovimentoGlobal() {
     };
   }, []);
 
+  // Holofote: um só ouvinte para o site inteiro (serve também para listas que mudam depois, como a busca).
+  // Dentro de um [data-holofote], cada .cartao-profissao recebe a posição do mouse em --hx/--hy; o CSS acende a borda.
+  useEffect(() => {
+    const mq = matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
+    let atual: HTMLElement | null = null;
+    let ultimo: PointerEvent | null = null;
+    let pedido = 0;
+    const pinta = () => {
+      pedido = 0;
+      if (!atual || !ultimo) return;
+      atual.querySelectorAll<HTMLElement>(".cartao-profissao").forEach((c) => {
+        const r = c.getBoundingClientRect();
+        c.style.setProperty("--hx", `${ultimo!.clientX - r.left}px`);
+        c.style.setProperty("--hy", `${ultimo!.clientY - r.top}px`);
+      });
+    };
+    const troca = (g: HTMLElement | null) => {
+      if (g === atual) return;
+      atual?.classList.remove("holofote-ativo");
+      atual = g;
+      atual?.classList.add("holofote-ativo");
+    };
+    const move = (e: PointerEvent) => {
+      if (!mq.matches || e.pointerType !== "mouse") return;
+      troca(((e.target as Element | null)?.closest?.("[data-holofote]") as HTMLElement | null) ?? null);
+      if (!atual) return;
+      ultimo = e;
+      if (!pedido) pedido = requestAnimationFrame(pinta);
+    };
+    const sai = () => troca(null);
+    document.addEventListener("pointermove", move, { passive: true });
+    document.documentElement.addEventListener("pointerleave", sai);
+    return () => {
+      document.removeEventListener("pointermove", move);
+      document.documentElement.removeEventListener("pointerleave", sai);
+      cancelAnimationFrame(pedido);
+    };
+  }, []);
+
   // Rolagem suave SÓ nos links internos da página (#algo). A rolagem normal fica com o navegador/celular.
   useEffect(() => {
     const clique = (e: MouseEvent) => {
@@ -232,34 +271,6 @@ export function MovimentoPagina() {
           el.addEventListener("pointermove", move);
           el.addEventListener("pointerleave", sai);
           limpezas.push(() => { el.removeEventListener("pointermove", move); el.removeEventListener("pointerleave", sai); });
-        });
-
-        // Holofote: um só ouvinte por grade; cada cartão recebe a posição do mouse em --hx/--hy (o CSS desenha a borda).
-        todos("[data-holofote]").forEach((grade) => {
-          const cartoes = Array.from(grade.children) as HTMLElement[];
-          let pedido = 0;
-          let ultimo: PointerEvent | null = null;
-          const pinta = () => {
-            pedido = 0;
-            if (!ultimo) return;
-            for (const c of cartoes) {
-              const r = c.getBoundingClientRect();
-              c.style.setProperty("--hx", `${ultimo.clientX - r.left}px`);
-              c.style.setProperty("--hy", `${ultimo.clientY - r.top}px`);
-            }
-          };
-          const move = (e: PointerEvent) => { ultimo = e; if (!pedido) pedido = requestAnimationFrame(pinta); };
-          const entra = () => grade.classList.add("holofote-ativo");
-          const sai = () => grade.classList.remove("holofote-ativo");
-          grade.addEventListener("pointermove", move);
-          grade.addEventListener("pointerenter", entra);
-          grade.addEventListener("pointerleave", sai);
-          limpezas.push(() => {
-            cancelAnimationFrame(pedido);
-            grade.removeEventListener("pointermove", move);
-            grade.removeEventListener("pointerenter", entra);
-            grade.removeEventListener("pointerleave", sai);
-          });
         });
 
         // Elementos que "flutuam" com o mouse dentro de uma área (ícones do topo).

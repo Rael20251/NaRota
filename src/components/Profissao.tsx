@@ -48,7 +48,7 @@ export function IconeProfissao({ slug, tamanho = "md" }: { slug: string; tamanho
   const caixa = tamanho === "lg" ? "h-14 w-14 rounded-[20px]" : tamanho === "sm" ? "h-9 w-9 rounded-xl" : "h-12 w-12 rounded-2xl";
   const icone = tamanho === "lg" ? "h-7 w-7" : tamanho === "sm" ? "h-[18px] w-[18px]" : "h-6 w-6";
   return (
-    <span aria-hidden="true" className={`grid shrink-0 place-items-center ${caixa}`} style={{ background: tom }}>
+    <span aria-hidden="true" className={`icone-profissao grid shrink-0 place-items-center ${caixa}`} style={{ background: tom }}>
       <Icone className={`${icone} text-grafite/80`} strokeWidth={1.9} />
     </span>
   );

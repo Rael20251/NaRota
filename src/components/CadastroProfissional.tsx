@@ -291,15 +291,15 @@ export function CadastroProfissional({
           {buscaProfissao.trim() && achadas.length === 1 && (
             <p className="mt-2 text-sm text-grafite/60">Não achamos “{buscaProfissao.trim()}”. Toque em Outros serviços e escreva o que você faz.</p>
           )}
-          <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <div data-holofote className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
             {profissoesFiltradas.map((c) => (
               <button
                 key={c.slug}
                 type="button"
                 aria-pressed={perfil.categoria === c.slug}
                 onClick={() => atualizar({ categoria: c.slug, servicos: perfil.categoria === c.slug ? perfil.servicos : [] })}
-                className={`toque flex items-center gap-3 rounded-2xl p-2 pr-4 text-left text-sm font-bold ring-1 transition-colors ${
-                  perfil.categoria === c.slug ? "bg-grafite text-white ring-grafite" : "bg-white ring-linha hover:bg-nevoa"
+                className={`cartao-profissao toque relative flex items-center gap-3 rounded-2xl p-2 pr-4 text-left text-sm font-bold ring-1 transition-[background-color,box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:shadow-flutua ${
+                  perfil.categoria === c.slug ? "bg-grafite text-white ring-grafite" : "bg-white ring-linha"
                 }`}
               >
                 <IconeProfissao slug={c.slug} tamanho="sm" />

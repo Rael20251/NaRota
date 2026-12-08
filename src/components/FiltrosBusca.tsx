@@ -94,9 +94,9 @@ export function FiltrosBusca({
       </div>
 
       {!f.categoria && (
-        <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+        <div data-holofote className="-mx-4 flex gap-2.5 overflow-x-auto px-4 pb-3 pt-1.5 [scrollbar-width:none]">
           {categorias.map((c) => (
-            <button key={c.slug} type="button" onClick={() => ir({ categoria: c.slug })} className="toque flex w-[4.5rem] shrink-0 flex-col items-center gap-1.5 text-center text-[11px] font-medium leading-tight">
+            <button key={c.slug} type="button" onClick={() => ir({ categoria: c.slug })} className="cartao-profissao toque relative flex w-[5.25rem] shrink-0 flex-col items-center gap-1.5 rounded-2xl bg-white px-1.5 pb-2.5 pt-3 text-center text-[11px] font-semibold leading-tight shadow-leve ring-1 ring-linha transition-[box-shadow,transform] duration-300 hover:-translate-y-1 hover:shadow-flutua">
               <IconeProfissao slug={c.slug} />
               {c.nome.split(/ e | \(/)[0]}
             </button>
@@ -131,10 +131,10 @@ export function FiltrosBusca({
       </Gaveta>
 
       <Gaveta aberta={aberta === "categoria"} fechar={fechar} titulo="Escolha a profissão">
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <div data-holofote className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <button type="button" onClick={() => ir({ categoria: undefined })} className={`${estiloPilula(!f.categoria)} justify-start`}>Todas as profissões</button>
           {categorias.map((c) => (
-            <button key={c.slug} type="button" onClick={() => ir({ categoria: c.slug })} className={`toque flex items-center gap-3 rounded-2xl p-2 text-left text-sm font-semibold ring-1 ${f.categoria === c.slug ? "bg-grafite text-white ring-grafite" : "ring-linha hover:bg-nevoa"}`}>
+            <button key={c.slug} type="button" onClick={() => ir({ categoria: c.slug })} className={`cartao-profissao toque relative flex items-center gap-3 rounded-2xl p-2 text-left text-sm font-semibold ring-1 transition-[box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:shadow-flutua ${f.categoria === c.slug ? "bg-grafite text-white ring-grafite" : "bg-white ring-linha"}`}>
               <IconeProfissao slug={c.slug} tamanho="sm" />
               {c.nome}
             </button>

@@ -158,7 +158,7 @@ export default async function Home() {
             <Link href="/buscar" className="group mt-3 inline-flex items-center gap-1 text-sm font-bold text-verde">
               Ver todos <ArrowUpRight aria-hidden="true" className="h-4 w-4 transition-transform group-hover:rotate-45" />
             </Link>
-            <div data-revela-grupo className="mt-8 grid text-left grid-cols-1 gap-3 md:grid-cols-2">
+            <div data-revela-grupo data-holofote className="mt-8 grid text-left grid-cols-1 gap-3 md:grid-cols-2">
               {bemAvaliados.map((p) => (
                 <CartaoPerfil key={p.id} p={p} />
               ))}

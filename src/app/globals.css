@@ -95,11 +95,16 @@ html.rolou .cabecalho-logo { transform: scale(.9); }
 }
 
 /* ───── Cartões de profissão ───── */
-/* No toque: só um degradê limão bem leve e parado. */
-.cartao-profissao { background-image: linear-gradient(160deg, #FFFFFF 55%, #F7FBEA 100%); }
-/* Com mouse: a borda acende em limão perto do ponteiro (posição em --hx/--hy, vinda do MovimentoPagina). */
+/* Vale para todos os cartões com .cartao-profissao (início, busca, cadastro, boas-vindas, listas de perfis e vagas). */
+/* No toque: só um degradê limão bem leve e parado (nos cartões brancos; o escolhido, escuro, fica como está). */
+.cartao-profissao.bg-white { background-image: linear-gradient(160deg, #FFFFFF 55%, #F7FBEA 100%); }
+.cartao-profissao .icone-profissao { transition: transform .5s cubic-bezier(.34,1.56,.64,1); }
+/* Com mouse: o ícone dá uma viradinha e a borda acende em limão perto do ponteiro (--hx/--hy vêm do MovimentoGlobal). */
 @media (hover: hover) and (pointer: fine) {
-  .cartao-profissao { background-image: none; }
+  .cartao-profissao.bg-white { background-image: none; }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .cartao-profissao:hover .icone-profissao { transform: rotate(-6deg) scale(1.1); }
   .cartao-profissao::before {
     content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none; opacity: 0;
     background: radial-gradient(220px circle at var(--hx, 50%) var(--hy, 50%), #C6F432, rgba(127,163,0,.45) 40%, transparent 70%);

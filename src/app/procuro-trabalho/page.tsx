@@ -79,7 +79,7 @@ export default async function ProcuroTrabalho({ searchParams }: { searchParams: 
               <Link href="/procuro-trabalho" className="text-sm underline underline-offset-4">Limpar filtros</Link>
             )}
           </div>
-          <div className="mt-3 grid gap-3">
+          <div data-holofote className="mt-3 grid gap-3">
             {lista.map((o) => (
               <CartaoOportunidade key={o.id} o={o} />
             ))}

@@ -44,7 +44,7 @@ export default async function BemVindo() {
         </section>
 
         <h2 className="mt-8 titulo-cartao">O que você quer fazer?</h2>
-        <div className="mt-3 grid gap-3">
+        <div data-holofote className="mt-3 grid gap-3">
           <Escolha href="/buscar" icone={<Search className="h-6 w-6" />} titulo="Preciso de um profissional" texto="Veja quem atende perto de você" destaque />
           <Escolha href="/profissionais" icone={<Wallet className="h-6 w-6" />} titulo="Quero divulgar meu trabalho" texto="Anúncio grátis e sem comissão. Os primeiros viram Fundadores" />
           <Escolha href="/procuro-trabalho" icone={<BadgeCheck className="h-6 w-6" />} titulo="Estou procurando trabalho" texto="Vagas de diária e serviço" />
@@ -52,16 +52,16 @@ export default async function BemVindo() {
         </div>
 
         <h2 className="mt-8 titulo-cartao">Ou toque numa profissão</h2>
-        <div className="mt-3 grid grid-cols-4 gap-2">
+        <div data-holofote className="mt-3 grid grid-cols-4 gap-2">
           {lista.map((c) => {
             const { Icone, tom } = visualProfissao[c.slug] ?? visualProfissao.outros;
             return (
               <Link
                 key={c.slug}
                 href={`/buscar?categoria=${c.slug}`}
-                className="toque flex flex-col items-center gap-1.5 rounded-2xl bg-white p-2 py-3 text-center shadow-leve"
+                className="cartao-profissao toque relative flex flex-col items-center gap-1.5 rounded-2xl bg-white p-2 py-3 text-center shadow-leve ring-1 ring-linha transition-[box-shadow,transform] duration-300 hover:-translate-y-1 hover:shadow-flutua"
               >
-                <span className="grid h-11 w-11 place-items-center rounded-xl" style={{ background: tom }}>
+                <span className="icone-profissao grid h-11 w-11 place-items-center rounded-xl" style={{ background: tom }}>
                   <Icone aria-hidden="true" className="h-5 w-5 text-grafite/80" strokeWidth={1.8} />
                 </span>
                 <span className="text-[11px] font-semibold leading-tight">{c.nome.split(/ e | \(/)[0]}</span>
@@ -101,7 +101,7 @@ function Escolha({ href, icone, titulo, texto, destaque = false }: { href: strin
   return (
     <Link
       href={href}
-      className={`toque flex items-center gap-4 rounded-3xl p-4 shadow-leve ${destaque ? "bg-limao" : "bg-white"}`}
+      className={`cartao-profissao toque relative flex items-center gap-4 rounded-3xl p-4 shadow-leve transition-[box-shadow,transform] duration-300 hover:-translate-y-1 hover:shadow-flutua ${destaque ? "bg-limao" : "bg-white"}`}
     >
       <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl ${destaque ? "bg-grafite text-limao" : "bg-nevoa"}`} aria-hidden="true">{icone}</span>
       <span className="min-w-0 flex-1">
