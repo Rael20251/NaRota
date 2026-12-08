@@ -8,6 +8,8 @@ import { categorias, regioes } from "@/lib/catalogo";
 import { situacaoParaPublicar } from "@/lib/publicar";
 import { formatarTelefone } from "@/lib/telefone";
 import { whatsappAtivo } from "@/lib/whatsapp";
+import { ForaDaArea } from "@/components/ForaDaArea";
+import { paginaForaDaArea } from "@/lib/area";
 
 export const metadata = { title: "Divulgar meu trabalho · NaRota" };
 
@@ -32,6 +34,7 @@ export default async function Ofereco({ searchParams }: { searchParams: Promise<
     </Pagina>
   );
 
+  if (await paginaForaDaArea()) return moldura(<ForaDaArea oQue="publicar um anúncio" voltar="/ofereco" />);
   if (s.tipo === "livre") return moldura(<CadastroProfissional exigirCodigo={whatsappAtivo()} tipoInicial={tipoInicial} retomar={retomar === "1"} sugestao={sugestao} />);
   // Sem conta, a pessoa preenche tudo primeiro e só entra na hora de publicar.
   if (s.tipo === "entrar") return moldura(<CadastroProfissional exigirCodigo={whatsappAtivo()} tipoInicial={tipoInicial} entrarAntes="/ofereco?retomar=1" sugestao={sugestao} />);

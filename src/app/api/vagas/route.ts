@@ -1,6 +1,7 @@
 import { after, NextResponse, type NextRequest } from "next/server";
 import { registrarAceite } from "@/lib/aceites";
 import { z } from "zod";
+import { barrarForaDaArea } from "@/lib/area";
 import { COOKIE_ORIGEM } from "@/middleware";
 import { exigirConta, lerCorpo, responderErro } from "@/lib/api";
 import { caiuNaIsca, chaveIp, dentroDoLimite } from "@/lib/antispam";
@@ -55,6 +56,8 @@ const Esquema = z.object({
 export async function POST(req: NextRequest) {
   const c = await lerCorpo(req, Esquema);
   if (c.erro) return c.erro;
+  const fora = await barrarForaDaArea(req, "vaga");
+  if (fora) return fora;
   if (caiuNaIsca(c.dados)) return NextResponse.json({ id: "demo" }, { status: 201 });
   const telefone = normalizarTelefone(c.dados.telefone);
   if (!telefone) return NextResponse.json({ erro: "Confira o número do WhatsApp com DDD." }, { status: 400 });

@@ -1,6 +1,8 @@
 import { PedirOrcamento } from "@/components/PedirOrcamento";
 import { Pagina } from "@/components/Pagina";
 import { categorias, regioes } from "@/lib/catalogo";
+import { ForaDaArea } from "@/components/ForaDaArea";
+import { paginaForaDaArea } from "@/lib/area";
 
 export const metadata = { title: "Pedir orçamentos · NaRota", description: "Descreva o serviço uma vez e receba contato de até 3 profissionais da sua região. Grátis." };
 
@@ -10,7 +12,7 @@ export default async function Pedir({ searchParams }: { searchParams: Promise<{ 
   const regiao = regioes.some((r) => r.slug === q.regiao) ? q.regiao : "";
   return (
     <Pagina coluna="estreita" titulo="Pedir orçamentos" sub="Conte o que precisa uma vez só. Até 3 profissionais da sua região recebem e te chamam no WhatsApp. Grátis para todo mundo.">
-      <PedirOrcamento categoriaInicial={categoria} regiaoInicial={regiao} />
+      {(await paginaForaDaArea()) ? <ForaDaArea oQue="pedir orçamentos" voltar="/pedir" /> : <PedirOrcamento categoriaInicial={categoria} regiaoInicial={regiao} />}
     </Pagina>
   );
 }
