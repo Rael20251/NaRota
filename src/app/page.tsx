@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, MapPin, MessageCircle, Search, Star } from "lucide-react";
+import { ArrowUpRight, MessageCircle, Search, Star } from "lucide-react";
 import { OpcoesRegiao } from "@/components/OpcoesCatalogo";
 import { AvisoDemo, Cabecalho, Rodape, estaLogado } from "@/components/Pagina";
 import { BarraInferior } from "@/components/BarraInferior";
@@ -7,7 +7,7 @@ import { IconeProfissao, visual, visualTodas } from "@/components/Profissao";
 import { CartaoPerfil } from "@/components/ui";
 import { categorias, nomeCategoria, regioes } from "@/lib/catalogo";
 import { Abertura } from "@/components/movimento/Abertura";
-import { LetreiroAnimado } from "@/components/LetreiroAnimado";
+import { LetreiroTresD } from "@/components/LetreiroTresD";
 import { MovimentoPagina } from "@/components/movimento/MovimentoGlobal";
 import { mediaNotas } from "@/lib/dados";
 import { listarPerfis } from "@/lib/repo";
@@ -20,18 +20,8 @@ const atalhos = [
   { href: "/contratar", titulo: "Preciso contratar", sub: "Publique uma diária ou vaga", tag: "Grátis" },
 ];
 
-// Profissões do letreiro do topo (até 9 letras para caber bem no celular).
-const letreiro = ["diarista", "pedreiro", "pintor", "encanador", "cuidadora", "montador"];
-// Palavras que trocam no título (6, o tempo do "rolo" no CSS conta com isso).
-const rolo = ["diarista", "eletricista", "pintor", "encanador", "jardineiro", "montador"];
-// Ícones que flutuam em volta do título: [profissão, posição, força do mouse, paralaxe].
-const flutuantes: [string, string, number, number][] = [
-  ["diarista", "left-[4%] top-[18%]", 1.2, 0.35],
-  ["eletricista", "right-[6%] top-[14%]", 0.8, 0.5],
-  ["encanador", "right-[16%] bottom-[18%]", 1.5, 0.25],
-  ["pintor", "right-[28%] bottom-[12%]", 0.6, 0.6],
-  ["jardinagem", "right-[38%] top-[6%]", 1, 0.4],
-];
+// Profissões que o letreiro 3D do topo vai mostrando.
+const letreiro = ["eletricista", "diarista", "encanador", "pintor", "montador", "pedreiro"];
 
 const passos = [
   { Icone: Search, t: "Escolha o serviço e a cidade", d: "Veja quem atende perto de você." },
@@ -57,93 +47,56 @@ export default async function Home() {
     .sort((a, b) => (mediaNotas(b) ?? 0) - (mediaNotas(a) ?? 0))
     .slice(0, 4);
 
-  const nProfissionais = perfis.filter((p) => !p.pausado).length;
   const cidades = regioes.map((r) => r.nome);
   const profissoes = categorias.map((c) => c.nome.split(/ e | \(/)[0]);
 
   return (
     <>
       <Abertura />
-      <Cabecalho logado={logado} escuro />
+      <Cabecalho logado={logado} />
       <AvisoDemo />
-      <section className="relative isolate overflow-hidden bg-grafite text-white" data-flutua-area>
-        <div className="aurora" aria-hidden="true"><i /><i /><i /></div>
-        <div className="grade-fina" aria-hidden="true" />
-        {flutuantes.map(([slug, pos, forca, paralaxe], i) => {
-          const { Icone, tom } = visual(slug);
-          return (
-            <span key={slug} aria-hidden="true" className={`absolute hidden xl:block ${pos}`}>
-              <span data-paralaxe={paralaxe} className="block">
-                <span data-flutua={forca} className="block">
-                  <span
-                    className="grid h-12 w-12 animate-entra place-items-center rounded-2xl shadow-flutua ring-1 ring-white/20 sm:h-16 sm:w-16 sm:rounded-3xl"
-                    style={{ background: tom, animationDelay: `${0.9 + i * 0.12}s`, transform: `rotate(${(i % 2 ? 1 : -1) * (6 + i * 2)}deg)` }}
-                  >
-                    <Icone className="h-6 w-6 text-grafite/80 sm:h-8 sm:w-8" strokeWidth={1.8} />
-                  </span>
-                </span>
-              </span>
-            </span>
-          );
-        })}
-        <div className="relative mx-auto max-w-5xl px-4 pb-14 pt-10 sm:pb-20 sm:pt-24">
-          {/* O letreiro da marca, trocando de profissão como o do ônibus. */}
-          <LetreiroAnimado profissoes={letreiro} className="mb-6 block h-auto w-full max-w-[22rem] drop-shadow-[0_18px_40px_rgba(198,244,50,.18)] sm:max-w-md" />
-          <p data-revela className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold text-white/80 ring-1 ring-white/15 backdrop-blur">
-            <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-limao opacity-75" /><span className="relative inline-flex h-2 w-2 rounded-full bg-limao" /></span>
-            DF e Entorno · grátis para quem procura e para quem anuncia
-          </p>
-          <h1 data-revela-texto className="mt-5 max-w-3xl text-[2.6rem] font-extrabold leading-[1] tracking-tight sm:text-7xl">
-            Quem faz, <span className="text-limao">perto de você.</span>
-          </h1>
-          <p data-revela data-atraso="0.25" className="mt-5 text-xl font-semibold leading-[1.3] text-white/80 sm:text-2xl sm:leading-[1.3]">
-            Hoje eu preciso de{" "}
-            <span className="rolo text-limao" style={{ "--total": `${rolo.length * 2}s` } as React.CSSProperties}>
-              {rolo.map((r, i) => (
-                <span key={r} style={{ "--i": i } as React.CSSProperties}>{r}</span>
-              ))}
-            </span>
-          </p>
-          <form data-revela data-atraso="0.35" action="/buscar" method="get" role="search" className="mt-8 max-w-2xl rounded-[28px] bg-white p-2 text-grafite shadow-[0_30px_80px_-20px_rgba(198,244,50,.45)] ring-1 ring-white/20">
-            <div className="flex items-center gap-2">
-              <Search aria-hidden="true" className="ml-3 h-5 w-5 shrink-0 text-grafite/40" />
+      {/* Topo: título enorme, o letreiro 3D no meio e a busca embaixo, com bastante espaço. */}
+      <section
+        className="relative isolate flex min-h-[calc(100svh-8rem)] flex-col sm:min-h-[calc(100svh-6rem)] overflow-hidden px-4 pb-24 pt-8 text-center sm:pb-12 sm:pt-14"
+        style={{ background: "radial-gradient(60% 45% at 50% 58%, #F4FBE0 0%, #FFFFFF 70%)" }}
+      >
+        <p data-revela className="mx-auto inline-flex items-center gap-2 rounded-full bg-white/80 px-3 py-1.5 text-xs font-semibold text-grafite/60 ring-1 ring-linha">
+          <span className="h-2 w-2 rounded-full bg-limao" aria-hidden="true" />
+          DF e Entorno · grátis
+        </p>
+        <h1 data-revela-texto className="mx-auto mt-4 max-w-6xl font-titulo text-[2.7rem] font-extrabold leading-[.95] tracking-[-.05em] sm:text-7xl lg:text-[6.5rem]">
+          Quem resolve aí <br />
+          na sua <span className="text-limao-escuro">região.</span>
+        </h1>
+        <LetreiroTresD profissoes={letreiro} className="-mx-4 min-h-[240px] flex-1 sm:min-h-[250px]" />
+        <div className="mx-auto w-full max-w-6xl sm:flex sm:items-end sm:justify-between sm:gap-8 sm:text-left">
+          <div className="sm:w-[30rem]">
+            <p className="mb-3 text-[15px] font-medium text-grafite/65 sm:hidden">E atende direto no WhatsApp. Sem taxa.</p>
+            <form action="/buscar" method="get" role="search" className="flex items-center gap-1 rounded-full bg-white p-1.5 pl-4 text-left shadow-[0_20px_50px_-20px_rgba(14,15,18,.35)] ring-1 ring-linha">
               <label className="sr-only" htmlFor="busca-q">Profissão ou serviço</label>
               <input
                 id="busca-q"
                 name="q"
                 placeholder="Diarista, chuveiro, pintor…"
-                className="min-w-0 flex-1 bg-transparent py-3 text-base outline-none placeholder:text-grafite/40"
+                className="min-w-0 flex-1 bg-transparent py-2.5 text-base outline-none placeholder:text-grafite/40"
               />
-              <button data-magnetico="0.4" className="toque rounded-[20px] bg-limao px-5 py-3 font-bold text-grafite transition-colors hover:bg-grafite hover:text-limao">Buscar</button>
-            </div>
-            <div className="mt-1 flex items-center gap-2 border-t border-linha px-3 pt-2">
-              <MapPin aria-hidden="true" className="h-4 w-4 shrink-0 text-grafite/40" />
               <label className="sr-only" htmlFor="busca-regiao">Cidade</label>
-              <select id="busca-regiao" name="regiao" defaultValue="" className="w-full bg-transparent py-1.5 text-sm font-medium text-grafite/70 outline-none">
-                <option value="">Todas as cidades</option>
+              <select id="busca-regiao" name="regiao" defaultValue="" className="w-[4.8rem] shrink-0 truncate border-l border-linha bg-transparent py-2 pl-2 text-[13px] font-semibold text-grafite/70 outline-none sm:w-36">
+                <option value="">Todas</option>
                 <OpcoesRegiao />
               </select>
-            </div>
-          </form>
-          <dl data-revela-grupo className="mt-10 grid max-w-2xl grid-cols-3 gap-3 border-t border-white/10 pt-6">
-            {[
-              // Enquanto não há perfis publicados, mostra "R$ 0 de taxa" no lugar de "0 profissionais".
-              nProfissionais > 0
-                ? { n: nProfissionais, t: nProfissionais === 1 ? "profissional" : "profissionais" }
-                : { n: 0, t: "de taxa por contato", prefixo: "R$ " },
-              { n: categorias.length, t: "profissões" },
-              { n: regioes.length, t: "cidades" },
-            ].map((x: { n: number; t: string; prefixo?: string }) => (
-              <div key={x.t}>
-                <dt className="sr-only">{x.t}</dt>
-                <dd className="font-titulo text-3xl font-extrabold text-white sm:text-5xl">
-                  {x.prefixo}
-                  <span data-contador={x.n}>{x.n}</span>
-                </dd>
-                <dd className="text-xs font-medium text-white/50 sm:text-sm">{x.t}</dd>
-              </div>
-            ))}
-          </dl>
+              <button data-magnetico="0.4" className="toque shrink-0 rounded-full bg-grafite px-4 py-3 text-[15px] font-bold text-limao transition-colors hover:bg-limao hover:text-grafite sm:px-5">Buscar</button>
+            </form>
+          </div>
+          <div className="mt-4 flex flex-col items-center gap-3 sm:mt-0 sm:items-end">
+            <p className="hidden max-w-[15rem] text-right font-medium text-grafite/65 sm:block">E atende direto no WhatsApp. Sem taxa.</p>
+            <Link href="/ofereco" className="group inline-flex items-center gap-2 text-sm font-semibold">
+              <span className="grid h-7 w-7 place-items-center rounded-full ring-[1.5px] ring-grafite transition-colors group-hover:bg-grafite group-hover:text-limao">
+                <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
+              </span>
+              Sou profissional · anunciar grátis
+            </Link>
+          </div>
         </div>
       </section>
 
