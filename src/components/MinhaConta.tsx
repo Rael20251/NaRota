@@ -572,7 +572,7 @@ function KitProfissional({ id }: { id: string }) {
       </div>
       <div className="mt-3 flex gap-3">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={base} alt="Prévia do seu cartão" loading="lazy" className="h-40 w-auto rounded-xl shadow-leve" />
+        <img src={base} alt="Prévia do seu cartão" loading="lazy" width={90} height={160} className="h-40 w-auto rounded-xl shadow-leve" />
         <div className="flex flex-col justify-center gap-2">
           <a href={`${base}&baixar=1`} download className={estiloBotaoEscuro}>Baixar para o status</a>
           <a href={`${base}&formato=post&baixar=1`} download className={estiloBotaoClaro}>Baixar para post</a>

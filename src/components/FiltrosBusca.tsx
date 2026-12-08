@@ -62,7 +62,7 @@ export function FiltrosBusca({
           className="min-w-0 flex-1 bg-transparent py-2.5 text-base outline-none placeholder:text-grafite/40"
         />
         {busca && (
-          <button type="button" aria-label="Apagar o que foi escrito" onClick={() => setBusca("")} className="toque grid h-8 w-8 shrink-0 animate-esmaece place-items-center rounded-full bg-nevoa text-grafite/60">
+          <button type="button" aria-label="Apagar o que foi escrito" onClick={() => setBusca("")} className="toque relative grid h-8 w-8 shrink-0 animate-esmaece place-items-center rounded-full bg-nevoa text-grafite/60 before:absolute before:-inset-2 before:content-['']">
             <X aria-hidden="true" className="h-4 w-4" />
           </button>
         )}

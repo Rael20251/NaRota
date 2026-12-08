@@ -30,7 +30,7 @@ export default async function BemVindo() {
   return (
     <>
       <Cabecalho logado={logado} />
-      <main className="mx-auto max-w-xl px-4 pb-16 pt-6">
+      <main id="conteudo" tabIndex={-1} className="mx-auto max-w-xl px-4 pb-16 pt-6 outline-none">
         <section className="rounded-[28px] px-2 py-6 text-center" style={{ background: "radial-gradient(70% 80% at 50% 0%, #F1FBD3 0%, #FFFFFF 70%)" }}>
           <p className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-xs font-semibold text-grafite/60 ring-1 ring-linha">
             <Sparkles aria-hidden="true" className="h-3.5 w-3.5 text-limao" /> {indicado ? "Indicado pelo seu motorista" : "Bem-vindo ao NaRota"}

@@ -36,8 +36,36 @@ h1, h2, h3 { @apply font-titulo; text-wrap: balance; }
 [role="alert"] { @apply animate-treme; }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+
+/* ───── Teclado: quem navega pelo Tab sempre vê onde está. O toque e o mouse não ganham contorno. ───── */
+:focus-visible { outline: 3px solid #7FA300; outline-offset: 2px; }
+:focus:not(:focus-visible) { outline: none; }
+/* Em fundo escuro (topo da tela inicial, rodapé) o contorno fica limão claro para aparecer. */
+.bg-grafite :focus-visible, footer :focus-visible { outline-color: #C6F432; }
+
+/* "Ir para o conteúdo": escondido em cima da tela; desce quando recebe o foco do Tab. */
+.pular-para-conteudo {
+  position: fixed; left: 16px; top: 12px; z-index: 100; padding: 12px 20px; border-radius: 999px;
+  background: #0E0F12; color: #fff; font-weight: 700; font-size: 14px; text-decoration: none;
+  transform: translateY(-160%); transition: transform .25s cubic-bezier(.2,.9,.3,1);
+}
+.pular-para-conteudo:focus { transform: none; outline-color: #C6F432; }
+
+/* ───── Gavetas (janelas): entram e saem com o mesmo movimento, sem sumir de repente. ───── */
+.gaveta-fundo { animation: esmaece .22s ease-out both; }
+.gaveta-painel { animation: gaveta-sobe .42s cubic-bezier(.2,.9,.3,1) both; }
+.gaveta-saindo .gaveta-fundo { animation: esmaece .2s ease-in reverse both; }
+.gaveta-saindo .gaveta-painel { animation: gaveta-desce .22s cubic-bezier(.4,0,1,1) both; }
+@keyframes gaveta-sobe { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes gaveta-desce { from { transform: translateY(var(--arrasto, 0px)); } to { transform: translateY(100%); } }
+/* No computador a gaveta vira uma janela no centro: cresce um pouco e aparece. */
+@media (min-width: 640px) {
+  @keyframes gaveta-sobe { from { opacity: 0; transform: translateY(16px) scale(.96); } to { opacity: 1; transform: none; } }
+  @keyframes gaveta-desce { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(8px) scale(.97); } }
+}
+@keyframes esmaece { from { opacity: 0; } to { opacity: 1; } }
 
 /* ───────────── Camada "premiada": textura, cursor, brilhos e aberturas ───────────── */
 

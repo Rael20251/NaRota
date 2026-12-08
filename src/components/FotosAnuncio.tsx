@@ -55,7 +55,7 @@ export function FotosAnuncio({ fotos, aoMudar }: { fotos: FotoDaConta[]; aoMudar
           {fotos.map((f) => (
             <li key={f.id} className="relative">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={f.url} alt="" className="aspect-square w-full rounded-lg object-cover" />
+              <img src={f.url} alt="" width={200} height={200} className="aspect-square w-full rounded-lg object-cover" />
               <span className="absolute left-1 top-1 rounded-full bg-white/90 px-1.5 text-[10px] font-bold">{rotulo[f.status]}</span>
               <button
                 type="button"

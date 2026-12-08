@@ -11,7 +11,7 @@ import { whatsappAtivo } from "@/lib/whatsapp";
 import { ForaDaArea } from "@/components/ForaDaArea";
 import { paginaForaDaArea } from "@/lib/area";
 
-export const metadata = { title: "Divulgar meu trabalho · NaRota" };
+export const metadata = { title: "Divulgar meu trabalho · NaRota", description: "Crie de graça o anúncio do seu trabalho e seja encontrado por clientes perto de você no DF e no Entorno." };
 
 type Busca = { tipo?: string; editar?: string; retomar?: string; categoria?: string; regiao?: string; nome?: string };
 

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DadosEstruturados, dadosDoSite } from "@/components/DadosEstruturados";
 import { ArrowUpRight, MessageCircle, Search, Star } from "lucide-react";
 import { OpcoesRegiao } from "@/components/OpcoesCatalogo";
 import { AvisoDemo, Cabecalho, Rodape, estaLogado } from "@/components/Pagina";
@@ -46,11 +47,14 @@ export default async function Home() {
   return (
     <>
       <Abertura />
+      <DadosEstruturados dados={dadosDoSite} />
       <Cabecalho logado={logado} />
       <AvisoDemo />
       {/* Topo: título enorme, o letreiro 3D no meio e a busca embaixo, com bastante espaço. */}
       <section
-        className="relative isolate flex min-h-[calc(100svh-8rem)] flex-col sm:min-h-[calc(100svh-6rem)] overflow-hidden px-4 pb-24 pt-8 text-center sm:pb-12 sm:pt-14"
+        id="conteudo"
+        tabIndex={-1}
+        className="relative isolate flex outline-none min-h-[calc(100svh-8rem)] flex-col sm:min-h-[calc(100svh-6rem)] overflow-hidden px-4 pb-24 pt-8 text-center sm:pb-12 sm:pt-14"
         style={{ background: "radial-gradient(60% 45% at 50% 58%, #F4FBE0 0%, #FFFFFF 70%)" }}
       >
         <p data-revela className="mx-auto inline-flex items-center gap-2 rounded-full bg-white/80 px-3 py-1.5 text-xs font-semibold text-grafite/60 ring-1 ring-linha">

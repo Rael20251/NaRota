@@ -91,7 +91,7 @@ export function StatusPix({ id, inicial, copiaCola, qrBase64, expiraEm }: { id: 
       <p className="mt-1 text-sm text-grafite/60">Abra o app do seu banco, escolha Pix e leia o QR ou cole o código.</p>
       {qrBase64 && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={`data:image/png;base64,${qrBase64}`} alt="QR Code do Pix" className="mx-auto mt-4 w-56 rounded-xl ring-1 ring-linha" />
+        <img src={`data:image/png;base64,${qrBase64}`} alt="QR Code do Pix" width={224} height={224} className="mx-auto mt-4 w-56 rounded-xl ring-1 ring-linha" />
       )}
       {copiaCola && (
         <div className="mt-4">

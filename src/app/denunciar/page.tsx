@@ -2,7 +2,7 @@ import { Denunciar } from "@/components/Denunciar";
 import { Pagina } from "@/components/Pagina";
 import { obterOportunidade, obterPerfil } from "@/lib/repo";
 
-export const metadata = { title: "Denunciar · NaRota" };
+export const metadata = { title: "Denunciar · NaRota", robots: { index: false } };
 
 export default async function DenunciarPage({ searchParams }: { searchParams: Promise<{ perfil?: string; oportunidade?: string; avaliacao?: string }> }) {
   const s = await searchParams;

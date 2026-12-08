@@ -10,7 +10,7 @@ import { alertasDisponiveis, descreverAlerta } from "@/lib/alertas";
 import { after } from "next/server";
 import { listarPerfis, registrarBusca } from "@/lib/repo";
 
-export const metadata = { title: "Buscar profissional · NaRota" };
+export const metadata = { title: "Buscar profissional · NaRota", description: "Diarista, eletricista, encanador e outros profissionais perto de você no DF e no Entorno. Fale direto pelo WhatsApp." };
 
 const listaCategorias = [...categorias]
   .sort((a, b) => (a.slug === "outros" ? 1 : b.slug === "outros" ? -1 : a.nome.localeCompare(b.nome, "pt-BR")))

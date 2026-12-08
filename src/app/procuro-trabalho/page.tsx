@@ -7,7 +7,7 @@ import { AlertaBusca } from "@/components/AlertaBusca";
 import { alertasDisponiveis, descreverAlerta } from "@/lib/alertas";
 import { listarOportunidades } from "@/lib/repo";
 
-export const metadata = { title: "Diárias, freelas e vagas · NaRota" };
+export const metadata = { title: "Diárias, freelas e vagas · NaRota", description: "Diárias, freelas e vagas abertas no DF e no Entorno, perto de você." };
 
 type Filtro = { categoria?: string; regiao?: string; tipo?: string; periodo?: string; ordem?: string };
 

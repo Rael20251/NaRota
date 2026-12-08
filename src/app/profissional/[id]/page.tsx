@@ -6,6 +6,7 @@ import { BotaoWhatsApp } from "@/components/BotaoWhatsApp";
 import { Compartilhar } from "@/components/Compartilhar";
 import { Favoritar } from "@/components/Favoritar";
 import { Pagina } from "@/components/Pagina";
+import { DadosEstruturados, dadosDoPerfil } from "@/components/DadosEstruturados";
 import { Avatar, Cartao, Estrelas, Etiqueta, Selo } from "@/components/ui";
 import { visual } from "@/components/Profissao";
 import { BadgeCheck, ChevronLeft, MapPin } from "lucide-react";
@@ -31,7 +32,11 @@ type Props = { params: Promise<{ id: string }> };
 
 export async function generateMetadata({ params }: Props) {
   const p = await obterPerfil((await params).id);
-  return { title: p ? `${p.nome} · ${nomeCategoria(p.categoria)} · NaRota` : "Perfil · NaRota" };
+  if (!p) return { title: "Perfil · NaRota" };
+  const titulo = `${p.nome} · ${nomeCategoria(p.categoria)} · NaRota`;
+  const lugares = p.regioes.slice(0, 3).map(nomeRegiao).join(", ");
+  const description = `${nomeCategoria(p.categoria)} em ${lugares || "Brasília"}. ${p.descricao}`.replace(/\s+/g, " ").slice(0, 158);
+  return { title: titulo, description, openGraph: { title: titulo, description, type: "profile", url: "./", siteName: "NaRota", locale: "pt_BR" } };
 }
 
 export default async function PerfilPage({ params }: Props) {
@@ -68,6 +73,7 @@ export default async function PerfilPage({ params }: Props) {
 
   return (
     <Pagina>
+      <DadosEstruturados dados={dadosDoPerfil(p, media)} />
       <Link href="/buscar" className="inline-flex items-center gap-1 text-sm font-semibold text-grafite/60 hover:text-grafite">
         <ChevronLeft aria-hidden="true" className="h-4 w-4" />
         Voltar para a busca
@@ -148,7 +154,7 @@ export default async function PerfilPage({ params }: Props) {
                     <li key={f}>
                       <a href={f} target="_blank" rel="noopener noreferrer" className="toque block">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={f} alt={`Trabalho de ${primeiro}`} loading="lazy" className="aspect-square w-full rounded-2xl object-cover" />
+                        <img src={f} alt={`Trabalho de ${primeiro}`} loading="lazy" decoding="async" width={400} height={400} className="aspect-square w-full rounded-2xl object-cover" />
                       </a>
                     </li>
                   ))}
