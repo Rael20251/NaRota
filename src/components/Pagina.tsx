@@ -57,11 +57,14 @@ export type Largura = keyof typeof LARGURAS;
 export async function Pagina({
   titulo,
   sub,
+  placa,
   children,
   coluna = "larga",
 }: {
   titulo?: string;
   sub?: string;
+  /** Desenho acima do título (ex.: o letreiro com o nome da profissão). */
+  placa?: React.ReactNode;
   children: React.ReactNode;
   coluna?: Largura;
 }) {
@@ -75,6 +78,7 @@ export async function Pagina({
         // Mesmo jeito do topo da tela inicial: fundo branco com brilho limão, título grande e centralizado.
         <div className="relative overflow-hidden" style={{ background: "radial-gradient(70% 90% at 50% 0%, #F1FBD3 0%, #FFFFFF 70%)" }}>
           <div className={`relative mx-auto ${largura} px-4 pb-6 pt-10 text-center sm:pb-8 sm:pt-16`}>
+            {placa && <div data-cena className="mx-auto mb-7 w-full max-w-md sm:mb-9" aria-hidden="true">{placa}</div>}
             <h1 data-revela-texto data-agora className="titulo-pagina"><Palavras>{titulo}</Palavras></h1>
             {sub && <p data-revela data-agora className="mx-auto mt-3 max-w-2xl text-base text-grafite/60 sm:text-lg">{sub}</p>}
           </div>

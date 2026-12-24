@@ -1,7 +1,7 @@
 import "server-only";
 import { avisarUsuario } from "./avisos";
 import * as demo from "./dados";
-import { nomeCategoria, nomeRegiao } from "./catalogo";
+import { nomeCategoria, naRegiao } from "./catalogo";
 import { db } from "./repo";
 
 /**
@@ -100,8 +100,8 @@ export async function criarOrcamento(o: NovoOrcamento): Promise<Escolhido[]> {
     resultado.push({ perfilId: p.id, nome: p.nome, pedidoId: (pedido?.id as string) ?? null });
     await avisarUsuario(p.usuario_id, {
       chave: `orcamento:${orc!.id}:${p.id}`,
-      assunto: `pedido de orçamento em ${nomeRegiao(o.regiao)}`,
-      texto: `${o.nome.split(" ")[0]} pediu orçamento de ${nomeCategoria(o.categoria).toLowerCase()} em ${nomeRegiao(o.regiao)}. Responda rápido: o pedido foi para até ${MAX_PROFISSIONAIS} profissionais.`,
+      assunto: `pedido de orçamento ${naRegiao(o.regiao)}`,
+      texto: `${o.nome.split(" ")[0]} pediu orçamento de ${nomeCategoria(o.categoria).toLowerCase()} ${naRegiao(o.regiao)}. Responda rápido: o pedido foi para até ${MAX_PROFISSIONAIS} profissionais.`,
       caminho: "/conta#pedidos",
     });
   }

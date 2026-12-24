@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import type { ContatoResumo, PerfilResumo } from "@/lib/historico";
 import { nomeCategoria } from "@/lib/catalogo";
 import { alternarFavorito, contatosGuardados, favoritos } from "@/lib/meus";
+import { Heart, MessageCircle } from "lucide-react";
+import { Vazio } from "./Vazio";
 import { BotaoWhatsApp } from "./BotaoWhatsApp";
 import { Cartao, estiloBotao } from "./ui";
 
@@ -94,10 +96,9 @@ export function MeusProfissionais() {
             ))}
           </ul>
         ) : (
-          <Cartao className="text-center">
-            <p className="text-grafite/70">Você ainda não salvou ninguém. No perfil de um profissional, toque em “♡ Salvar”.</p>
-            <Link href="/buscar" className={`${estiloBotao} mt-4`}>Buscar profissionais</Link>
-          </Cartao>
+          <Vazio Icone={Heart} titulo="Ninguém salvo ainda" texto="Gostou de um profissional? Toque em Salvar no perfil e ele fica aqui, a um toque de distância.">
+            <Link href="/buscar" className={estiloBotao}>Buscar profissionais</Link>
+          </Vazio>
         )
       )}
 
@@ -128,7 +129,9 @@ export function MeusProfissionais() {
             })}
           </ul>
         ) : (
-          <Cartao className="text-center text-grafite/70">Quando você chamar alguém pelo NaRota, o contato aparece aqui.</Cartao>
+          <Vazio Icone={MessageCircle} titulo="Você ainda não chamou ninguém" texto="Quando você chamar alguém pelo NaRota, o contato fica guardado aqui para chamar de novo.">
+            <Link href="/pedir" className={estiloBotao}>Pedir orçamentos</Link>
+          </Vazio>
         )
       )}
       {dados && !dados.logado && (

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Pagina } from "@/components/Pagina";
+import { Perguntas } from "@/components/Perguntas";
 import { Cartao, estiloBotao, estiloBotaoClaro } from "@/components/ui";
 import { canaisSuporte } from "@/lib/suporte";
 
@@ -64,17 +65,7 @@ export default function Ajuda() {
           {temas.map((t) => (
             <Cartao key={t.id}>
               <h2 id={t.id} className="scroll-mt-4 titulo-cartao">{t.titulo}</h2>
-              <div className="mt-3 divide-y divide-linha">
-                {t.itens.map(([p, r]) => (
-                  <details key={p} className="group py-3">
-                    <summary className="cursor-pointer list-none font-semibold">
-                      <span className="mr-2 inline-block transition group-open:rotate-90" aria-hidden="true">›</span>
-                      {p}
-                    </summary>
-                    <p className="mt-2 text-sm text-grafite/70">{r}</p>
-                  </details>
-                ))}
-              </div>
+              <div className="mt-2"><Perguntas itens={t.itens} /></div>
               {t.id === "denuncias" && (
                 <Link href="/denunciar" className={`${estiloBotaoClaro} mt-3`}>Fazer uma denúncia</Link>
               )}

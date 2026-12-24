@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { FiltrosBusca } from "@/components/FiltrosBusca";
-import { BellRing } from "lucide-react";
-import { categorias, MAIS_PROCURADAS, nomeCategoria, nomeRegiao, regioesComPiloto, regioesPorGrupo } from "@/lib/catalogo";
+import { categorias, MAIS_PROCURADAS, nomeCategoria, naRegiao, regioesComPiloto, regioesPorGrupo } from "@/lib/catalogo";
 import { Pagina } from "@/components/Pagina";
 import { SugestoesBusca } from "@/components/SugestoesBusca";
+import { Letreiro } from "@/components/Letreiro";
+import { colunasProfissao } from "@/lib/letreiro";
 import { ConviteProfissional } from "@/components/ConviteProfissional";
 import { CartaoPerfil, estiloBotao, estiloBotaoEscuro } from "@/components/ui";
 import { dias } from "@/lib/dados";
@@ -68,7 +69,7 @@ export default async function Buscar({ searchParams }: { searchParams: Promise<B
       {resultado.length > 0 && <div className="mt-5 flex items-baseline justify-between">
         <p className="text-sm font-semibold text-grafite/60">
           {resultado.length} {resultado.length === 1 ? "profissional" : "profissionais"}
-          {f.regiao ? ` em ${nomeRegiao(f.regiao)}` : ""}
+          {f.regiao ? ` ${naRegiao(f.regiao)}` : ""}
         </p>
       </div>}
 
@@ -82,12 +83,12 @@ export default async function Buscar({ searchParams }: { searchParams: Promise<B
         </div>
       ) : (
         <div className="mt-3 grid justify-items-center gap-3 rounded-[28px] bg-nevoa px-5 py-8 text-center">
-          <span className="grid h-16 w-16 place-items-center rounded-3xl bg-[#FFE1D9]">
-            <BellRing aria-hidden="true" className="h-8 w-8 text-[#9A3B22]" />
-          </span>
+          <div data-cena className="w-full max-w-xs" aria-hidden="true">
+            <Letreiro colunas={colunasProfissao(cat ? nomeCategoria(cat).split(/ e | \(/)[0] : "procurando")} acende className="mx-auto block max-h-14 w-full" />
+          </div>
           <p className="font-titulo text-lg font-bold">
             {cat ? `Ainda não tem ${nomeCategoria(cat).split(/ e | \(/)[0].toLowerCase()}` : "Ainda não tem ninguém"}
-            {f.regiao ? ` em ${nomeRegiao(f.regiao)}` : " com esses filtros"}
+            {f.regiao ? ` ${naRegiao(f.regiao)}` : " com esses filtros"}
           </p>
           <p className="max-w-md text-grafite/60">
             Peça mesmo assim: a equipe do NaRota procura alguém para você e chama no seu WhatsApp. É grátis.

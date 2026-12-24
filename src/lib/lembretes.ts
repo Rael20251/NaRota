@@ -1,6 +1,6 @@
 import "server-only";
 import { avisar, avisarUsuario, avisosAtivos, type Aviso } from "./avisos";
-import { nomeCategoria, nomeRegiao } from "./catalogo";
+import { nomeCategoria, naRegiao, nomeRegiao } from "./catalogo";
 import { ehSegunda, hojeBrasilia, semanaDoAno, somarDias } from "./dias";
 import { db } from "./repo";
 import { agendaDoDia } from "./agenda";
@@ -118,7 +118,7 @@ export async function avisarVagaNova(vagaId: string) {
     vistos.add(u);
     await avisarUsuario(u, {
       chave: `vaga:${vagaId}:${u}`,
-      assunto: `vaga nova de ${nomeCategoria(v.categoria).toLowerCase()} em ${nomeRegiao(v.regiao)}`,
+      assunto: `vaga nova de ${nomeCategoria(v.categoria).toLowerCase()} ${naRegiao(v.regiao)}`,
       texto: `Apareceu uma vaga perto de você: "${v.titulo}" (${nomeRegiao(v.regiao)}). Quem chama primeiro tem mais chance.`,
       caminho: `/oportunidade/${vagaId}`,
     });

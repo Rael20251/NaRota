@@ -6,7 +6,7 @@ import { caiuNaIsca, chaveIp, dentroDoLimite } from "@/lib/antispam";
 import { falhaInterna, lerCorpo } from "@/lib/api";
 import { sessaoAtual } from "@/lib/auth";
 import { avisarEquipe } from "@/lib/avisar";
-import { categorias, nomeCategoria, nomeRegiao, regioes } from "@/lib/catalogo";
+import { categorias, nomeCategoria, naRegiao, regioes } from "@/lib/catalogo";
 import { contaDaSessao } from "@/lib/contas";
 import { criarOrcamento } from "@/lib/orcamentos";
 import { normalizarTelefone } from "@/lib/repo";
@@ -39,7 +39,7 @@ export async function POST(req: NextRequest) {
     const conta = sessao ? await contaDaSessao(sessao).catch(() => null) : null;
     const escolhidos = await criarOrcamento({ ...c.dados, telefone, usuarioId: conta?.id });
     after(() => registrarAceite(req.headers, { contexto: "orcamento", usuarioId: conta?.id, telefone }));
-    const servico = `${nomeCategoria(c.dados.categoria).toLowerCase()} em ${nomeRegiao(c.dados.regiao)}`;
+    const servico = `${nomeCategoria(c.dados.categoria).toLowerCase()} ${naRegiao(c.dados.regiao)}`;
     await avisarEquipe(
       escolhidos.length ? "pedido de orçamento" : `pedido SEM profissional: ${servico}`,
       escolhidos.length
