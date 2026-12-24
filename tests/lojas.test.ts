@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { categorias } from "@/lib/catalogo";
-import { escolherLojas, etiquetaDaLoja, lojaExemplo, pareceRobo, ramos, reaisLoja, slugDaLoja, type LojaPublica } from "@/lib/lojas";
+import { cabeNoLetreiro } from "@/lib/letreiro";
+import { lojaPorSlug, lojaPorToken, numerosDaLoja } from "@/lib/lojasBanco";
+import { ehExemplo, escolherLojas, etiquetaDaLoja, lojaExemplo, pareceRobo, ramos, reaisLoja, slugDaLoja, type LojaPublica } from "@/lib/lojas";
 import { ETIQUETA_VALIDA } from "@/lib/origem";
 import { desfecho } from "@/lib/mercadoPago";
 
@@ -54,5 +56,20 @@ describe("lojas parceiras", () => {
 
   it("entende o status do Mercado Pago", () => {
     expect(["approved", "expired", "charged_back", "pending"].map(desfecho)).toEqual(["pago", "cancelado", "reembolsado", null]);
+  });
+
+  it("só põe no letreiro nome curto e com letras que ele tem", () => {
+    expect(cabeNoLetreiro("Casa do Pão & Cia")).toBe(false);
+    expect(cabeNoLetreiro("Casa das Tintas")).toBe(true);
+    expect(cabeNoLetreiro("Zé & Filhos 24")).toBe(true);
+    expect(cabeNoLetreiro("Loja (nova)")).toBe(false);
+    expect(cabeNoLetreiro(" ")).toBe(false);
+  });
+
+  it("a página e o painel de exemplo abrem sem banco e não são de nenhuma loja", async () => {
+    const l = await lojaPorToken("exemplo");
+    expect(l && ehExemplo(l)).toBe(true);
+    expect((await lojaPorSlug("exemplo"))?.telefone).toBe("");
+    expect((await numerosDaLoja(l!.id)).chamadas30).toBeGreaterThan(0);
   });
 });
