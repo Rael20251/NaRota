@@ -3,6 +3,7 @@ import { FiltrosBusca } from "@/components/FiltrosBusca";
 import { BellRing } from "lucide-react";
 import { categorias, MAIS_PROCURADAS, nomeCategoria, nomeRegiao, regioesComPiloto, regioesPorGrupo } from "@/lib/catalogo";
 import { Pagina } from "@/components/Pagina";
+import { SugestoesBusca } from "@/components/SugestoesBusca";
 import { ConviteProfissional } from "@/components/ConviteProfissional";
 import { CartaoPerfil, estiloBotao, estiloBotaoEscuro } from "@/components/ui";
 import { dias } from "@/lib/dados";
@@ -41,6 +42,8 @@ export default async function Buscar({ searchParams }: { searchParams: Promise<B
   const cat = categorias.some((c) => c.slug === f.categoria) ? f.categoria : busca?.categorias.length === 1 ? busca.categorias[0] : undefined;
   const reg = regioesPorGrupo.some((g) => g.regioes.some((r) => r.slug === f.regiao)) ? f.regiao : undefined;
   const [resultado, lojas] = await Promise.all([listarPerfis(f), lojasParaPagina({ categoria: cat, regiao: reg })]);
+  // Ninguém com esses filtros, mas a profissão existe em outro lugar ou dia: mostra, em vez de deixar a tela sem saída.
+  const parecidos = !resultado.length && cat && (reg || f.dia) ? (await listarPerfis({ categoria: cat })).filter((p) => !p.pausado).slice(0, 3) : [];
   after(() => registrarBusca(cat, reg, !!f.q?.trim()));
   const temFiltro = !!(f.categoria || f.regiao || f.dia || f.q);
   // Leva o que a pessoa buscou para o formulário de vaga.
@@ -54,6 +57,7 @@ export default async function Buscar({ searchParams }: { searchParams: Promise<B
 
   return (
     <Pagina titulo="Buscar profissional">
+      <SugestoesBusca />
       <FiltrosBusca key={f.q ?? ""} f={f} categorias={listaCategorias} grupos={listaGrupos} dias={dias.map((d) => ({ slug: d.slug, nome: d.nome }))} />
       {busca?.corrigido && (
         <p className="mt-4 text-sm text-grafite/60">
@@ -102,6 +106,18 @@ export default async function Buscar({ searchParams }: { searchParams: Promise<B
             />
           )}
         </div>
+      )}
+
+      {parecidos.length > 0 && cat && (
+        <section aria-labelledby="t-parecidos" className="mb-8 mt-8">
+          <h2 id="t-parecidos" className="titulo-cartao">{nomeCategoria(cat).split(/ e | \(/)[0]} em {f.dia && !reg ? "outros dias" : "outras cidades"}</h2>
+          <p className="mt-1 texto-apoio">Pode valer perguntar se atende você.</p>
+          <div data-holofote className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+            {parecidos.map((p) => (
+              <CartaoPerfil key={p.id} p={p} />
+            ))}
+          </div>
+        </section>
       )}
 
       {resultado.length > 0 ? (
