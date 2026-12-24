@@ -86,6 +86,7 @@ const ROBO = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegr
 /** Robôs e prévias de link não entram nos números que a loja vê. */
 export const pareceRobo = (userAgent: string | null) => !userAgent || ROBO.test(userAgent);
 
+/** Loja de mentira para mostrar a página, o painel e o cartaz a quem ainda vai entrar: /lojas/exemplo e /parceiro/exemplo. */
 export const lojaExemplo: LojaPublica = {
   id: "exemplo",
   slug: "exemplo",
@@ -94,6 +95,9 @@ export const lojaExemplo: LojaPublica = {
   regioes: ["aguas-claras"],
   endereco: "Endereço da sua loja",
   descricao: "Uma frase sobre o que você vende.",
-  oferta: "Ex.: 10% de desconto para profissional do NaRota",
+  oferta: "10% de desconto para profissional do NaRota",
   logo: null,
 };
+export const ehExemplo = (l: { id: string }) => l.id === lojaExemplo.id;
+/** Números inventados do painel de exemplo (a tela avisa). */
+export const numerosExemplo = { vistas30: 412, aberturas30: 58, chamadas30: 17, vistas: 980, aberturas: 131, chamadas: 39, cartaz30: 24, cartaz: 61, anuncios: 3 };

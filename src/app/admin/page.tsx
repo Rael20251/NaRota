@@ -18,8 +18,9 @@ import { dadosMetasPiloto, filaModeracao, resumoAdmin } from "@/lib/repo";
 import { garantirAdmin } from "@/lib/adminServidor";
 import { QuadroOrigens } from "@/components/QuadroOrigens";
 import { dadosOrigens, nomeOrigem, origensDemonstracao } from "@/lib/origens";
+import { AbaVisivel } from "@/components/AbaVisivel";
 import { LojasAdmin } from "@/components/LojasAdmin";
-import { lojasAdmin } from "@/lib/lojasBanco";
+import { lojasAdmin, lojasDemonstracao } from "@/lib/lojasBanco";
 import { AreaAdmin } from "@/components/AreaAdmin";
 import { dadosArea, sugestoesCidade, travaLigada } from "@/lib/area";
 
@@ -102,7 +103,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         </div>
 
         {/* Abas. No celular deslizam para o lado. */}
-        <nav aria-label="Seções do painel" className="-mx-4 overflow-x-auto px-4">
+        <nav aria-label="Seções do painel" className="-mx-4 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+          <AbaVisivel aba={aba} />
           <div className="flex w-max gap-1 rounded-full bg-white p-1 shadow-leve ring-1 ring-linha">
             {ABAS.map((a) => {
               const ativa = a.id === aba;
@@ -138,7 +140,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         {aba === "indicados" && <IndicacoesAdmin indicacoes={indicados ?? []} site={SITE_URL} />}
         {aba === "lojas" &&
           (lojas || !fila ? (
-            <LojasAdmin lojas={lojas ?? []} site={SITE_URL} />
+            <LojasAdmin lojas={lojas ?? (fila ? [] : lojasDemonstracao())} site={SITE_URL} />
           ) : (
             <p className="rounded-2xl bg-white p-4 text-sm text-grafite/70 ring-1 ring-linha">As lojas aparecem depois que a migração 20261225 for aplicada.</p>
           ))}

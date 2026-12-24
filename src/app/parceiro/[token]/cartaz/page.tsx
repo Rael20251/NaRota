@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CartazA4, PASSOS_CLIENTE, PASSOS_PROFISSIONAL } from "@/components/CartazA4";
 import { nomeCategoria, nomeRegiao } from "@/lib/catalogo";
-import { etiquetaDaLoja, ramos } from "@/lib/lojas";
+import { ehExemplo, etiquetaDaLoja, ramos } from "@/lib/lojas";
 import { lojaPorToken } from "@/lib/lojasBanco";
 
 export const metadata: Metadata = { title: "Cartaz da loja · NaRota", robots: { index: false }, referrer: "no-referrer" };
@@ -28,7 +28,7 @@ export default async function CartazDaLoja({ params, searchParams }: { params: P
     <CartazA4
       voltar={{ href: `/parceiro/${l.token}`, t: "Voltar ao painel" }}
       rodape={{ rotulo: "Loja parceira", nome: l.nome }}
-      caminho={`${caminho}${caminho.includes("?") ? "&" : "?"}o=${etiquetaDaLoja(l.slug)}`}
+      caminho={ehExemplo(l) ? caminho : `${caminho}${caminho.includes("?") ? "&" : "?"}o=${etiquetaDaLoja(l.slug)}`}
       titulo={profissionais ? "Pegue mais serviço na sua região." : `Precisa de ${lista(profissoes, "ou")}?`}
       texto={
         profissionais

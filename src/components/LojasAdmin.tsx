@@ -13,6 +13,7 @@ import { EscolherRegioes } from "./EscolherRegioes";
 import { Avatar, Cartao, Etiqueta, estiloBotaoClaro, estiloBotaoEscuro, estiloCampo } from "./ui";
 
 const dia = (iso: string) => new Date(iso).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
+const diasAte = (iso: string) => Math.ceil((new Date(iso).getTime() - Date.now()) / 864e5);
 const GRUPOS = [
   { status: "interesse", titulo: "Querem ser parceiras" },
   { status: "ativa", titulo: "Ativas" },
@@ -34,6 +35,7 @@ export function LojasAdmin({ lojas, site }: { lojas: LojaAdmin[]; site: string }
         </div>
         {!nova && <button type="button" onClick={() => setNova(true)} className={estiloBotaoClaro}>Nova loja</button>}
       </div>
+      {lojas.length > 0 && <Resumo lojas={lojas} />}
       {nova && <FormLoja fechar={() => setNova(false)} />}
       {!lojas.length && !nova && <p className="mt-4 rounded-2xl bg-nevoa p-4 text-sm text-grafite/70">Nenhuma loja ainda. Mande {site}/lojas para as lojas da região.</p>}
       {GRUPOS.map((g) => {
@@ -47,6 +49,40 @@ export function LojasAdmin({ lojas, site }: { lojas: LojaAdmin[]; site: string }
         );
       })}
     </Cartao>
+  );
+}
+
+/** Quatro números que dizem o que fazer hoje. */
+function Resumo({ lojas }: { lojas: LojaAdmin[] }) {
+  const noAr = lojas.filter((l) => l.status === "ativa" && l.ativaAte && diasAte(l.ativaAte) > 0);
+  const itens = [
+    { n: String(lojas.filter((l) => l.status === "interesse").length), t: "esperando você chamar" },
+    { n: String(noAr.length), t: "no ar agora" },
+    { n: String(noAr.filter((l) => diasAte(l.ativaAte!) <= 7).length), t: "vencem em 7 dias" },
+    { n: reaisLoja(noAr.reduce((s, l) => s + l.precoCentavos, 0)), t: "por mês, se todas renovarem" },
+  ];
+  return (
+    <dl className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+      {itens.map((i) => (
+        <div key={i.t} className="flex flex-col-reverse justify-end rounded-2xl bg-nevoa p-3">
+          <dt className="mt-1 text-xs font-semibold leading-snug text-grafite/60">{i.t}</dt>
+          <dd className="font-titulo text-2xl font-extrabold leading-none tabular-nums">{i.n}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** Quanto falta do mês da loja. Fica âmbar na última semana, que é a hora de lembrar do Pix. */
+function Prazo({ ate }: { ate: string }) {
+  const d = Math.max(0, diasAte(ate));
+  return (
+    <div className="mt-3 flex items-center gap-3">
+      <div className="h-2 flex-1 overflow-hidden rounded-full bg-white ring-1 ring-linha" aria-hidden="true">
+        <div className={`h-full rounded-full ${d <= 7 ? "bg-amber-400" : "bg-limao"}`} style={{ width: `${Math.min(100, (d / 30) * 100)}%` }} />
+      </div>
+      <span className="text-xs font-bold tabular-nums">{d === 0 ? "venceu" : d === 1 ? "falta 1 dia" : `faltam ${d} dias`}</span>
+    </div>
   );
 }
 
@@ -95,7 +131,7 @@ function Linha({ l, site }: { l: LojaAdmin; site: string }) {
   if (editar) return <li><FormLoja loja={l} fechar={() => setEditar(false)} /></li>;
   const botao = "rounded-full bg-white px-4 py-2 text-sm font-bold ring-1 ring-linha disabled:opacity-50";
   return (
-    <li className="rounded-2xl bg-nevoa p-4">
+    <li className="rounded-3xl bg-nevoa p-4">
       <div className="flex gap-3">
         <Avatar nome={l.nome} foto={urlLogoLoja(l.logo) ?? undefined} />
         <div className="min-w-0 flex-1">
@@ -112,8 +148,9 @@ function Linha({ l, site }: { l: LojaAdmin; site: string }) {
           </p>
         </div>
       </div>
+      {l.status === "ativa" && l.ativaAte && <Prazo ate={l.ativaAte} />}
       <div className="mt-3 flex flex-wrap gap-2">
-        <a href={`https://wa.me/${l.telefone}?text=${encodeURIComponent(msg)}`} target="_blank" rel="noopener noreferrer" className="rounded-full bg-limao px-4 py-2 text-sm font-bold">
+        <a href={`https://wa.me/${l.telefone}?text=${encodeURIComponent(msg)}`} target="_blank" rel="noopener noreferrer" className="w-full rounded-full bg-limao px-4 py-2.5 text-center text-sm font-bold sm:w-auto sm:py-2">
           {l.status === "interesse" ? "Chamar no WhatsApp" : "Mandar o painel"}
         </a>
         <button type="button" onClick={() => setEditar(true)} className={botao}>Editar</button>
