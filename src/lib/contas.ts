@@ -20,6 +20,8 @@ export type Conta = {
   contratanteNome: string | null;
   contratanteTipo: "pessoa" | "empresa" | null;
   plano: "gratis" | "pro";
+  /** Fim do Pro com prazo (prêmio dos Fundadores). Vazio = sem prazo ou plano grátis. */
+  proAte: string | null;
   /** Recebe avisos por e-mail e WhatsApp. */
   avisos: boolean;
   /** Código do link "indique um colega". */
@@ -32,6 +34,8 @@ export type VagaDaConta = { id: string; titulo: string; status: string; quando: 
 export type MotoristaDaConta = { codigo: string; status: "pendente" | "ativo" | "recusado"; aplicativo: string | null; carro: string | null };
 
 function linhaParaConta(l: Record<string, unknown>, regiao: string | null): Conta {
+  const proAte = (l.pro_ate as string) ?? null;
+  const pro = l.plano === "pro" && (!proAte || Date.parse(proAte) > Date.now());
   return {
     id: l.id as string,
     nome: l.nome_publico as string,
@@ -40,7 +44,8 @@ function linhaParaConta(l: Record<string, unknown>, regiao: string | null): Cont
     regiao,
     contratanteNome: (l.contratante_nome as string) ?? null,
     contratanteTipo: (l.contratante_tipo as Conta["contratanteTipo"]) ?? null,
-    plano: (l.plano as Conta["plano"]) ?? "gratis",
+    plano: pro ? "pro" : "gratis",
+    proAte: pro ? proAte : null,
     avisos: l.avisos !== false,
     codigoConvite: (l.codigo_convite as string) ?? null,
   };
@@ -53,7 +58,7 @@ function linhaParaConta(l: Record<string, unknown>, regiao: string | null): Cont
 export async function contaDaSessao(sessao: Sessao, motorista?: string, convite?: string): Promise<Conta | null> {
   const s = db();
   if (!s) return null;
-  const sel = "id, nome_publico, email, telefone, contratante_nome, contratante_tipo, plano, avisos, codigo_convite, regioes(slug)";
+  const sel = "id, nome_publico, email, telefone, contratante_nome, contratante_tipo, plano, pro_ate, avisos, codigo_convite, regioes(slug)";
   const atual = await s.from("usuarios").select(sel).eq("auth_id", sessao.authId).maybeSingle();
   falhou("conta", atual.error);
   if (atual.data) {
@@ -82,7 +87,7 @@ export async function contaDaSessao(sessao: Sessao, motorista?: string, convite?
   const indicou = convite && /^[0-9a-f]{8}$/.test(convite) ? (await s.from("usuarios").select("id").eq("codigo_convite", convite).maybeSingle()).data : null;
   const nome = (sessao.nome ?? sessao.email?.split("@")[0] ?? "Usuário").slice(0, 60).padEnd(2, ".");
   const linha: Record<string, unknown> = { auth_id: sessao.authId, email: sessao.email, nome_publico: nome, origem_motorista: origem?.id ?? null, indicado_por: indicou?.id ?? null };
-  const campos = "id, nome_publico, email, telefone, contratante_nome, contratante_tipo, plano, avisos, codigo_convite";
+  const campos = "id, nome_publico, email, telefone, contratante_nome, contratante_tipo, plano, pro_ate, avisos, codigo_convite";
   let novo = await s.from("usuarios").insert(fonte ? { ...linha, origem: fonte } : linha).select(campos).single();
   // Banco ainda sem a coluna "origem" (migração 20261213 não aplicada): cria a conta sem ela.
   if (novo.error && fonte && /origem/.test(novo.error.message ?? "")) novo = await s.from("usuarios").insert(linha).select(campos).single();
@@ -168,18 +173,17 @@ export async function resumoDaConta(id: string) {
   };
 }
 
-/** O anúncio da conta para editar (com regiões), se puder ser editado. */
-export async function anuncioParaEditar(usuarioId: string) {
+/** O anúncio da conta para editar (com regiões), se puder ser editado. Sem `id`, o mais novo. */
+export async function anuncioParaEditar(usuarioId: string, id?: string) {
   const s = db();
   if (!s) return null;
-  const { data, error } = await s
+  let q = s
     .from("perfis")
     .select("id, tipo, titulo, descricao, servicos, dias, turnos, preco_min_centavos, preco_max_centavos, unidade_preco, status, categorias(slug), perfil_regioes(regioes(slug))")
     .eq("usuario_id", usuarioId)
-    .in("status", ["em_revisao", "publicado"])
-    .order("criado_em", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+    .in("status", ["em_revisao", "publicado"]);
+  if (id) q = q.eq("id", id);
+  const { data, error } = await q.order("criado_em", { ascending: false }).limit(1).maybeSingle();
   falhou("anuncioParaEditar", error);
   if (!data) return null;
   const d = data as unknown as {
@@ -336,7 +340,7 @@ export async function dadosDaConta(id: string) {
   const s = db();
   if (!s) return null;
   const [u, p, o, m] = await Promise.all([
-    s.from("usuarios").select("nome_publico, email, telefone, contratante_nome, contratante_tipo, plano, aceitou_termos_em, criado_em").eq("id", id).maybeSingle(),
+    s.from("usuarios").select("nome_publico, email, telefone, contratante_nome, contratante_tipo, plano, pro_ate, aceitou_termos_em, criado_em").eq("id", id).maybeSingle(),
     s.from("perfis").select("titulo, descricao, servicos, dias, preco_min_centavos, preco_max_centavos, unidade_preco, status, criado_em, atualizado_em, perfil_fotos(caminho, status, criado_em)").eq("usuario_id", id),
     s.from("oportunidades").select("titulo, descricao, quando, tipo, data_inicio, data_fim, remuneracao_centavos, unidade, requisitos, status, criado_em").eq("contratante_id", id),
     s.from("motoristas").select("codigo, nome, aplicativo, carro, status, criado_em").eq("usuario_id", id),

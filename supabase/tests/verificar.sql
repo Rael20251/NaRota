@@ -413,4 +413,58 @@ begin
   if exists (select 1 from verificacoes_identidade where usuario_id = u) then raise exception 'pedido de identidade ficou depois de apagar a conta'; end if;
 end $$;
 
+-- Destaque: vale só na região e na profissão compradas, ocupa a vaga dos outros e não a própria
+do $$
+declare u1 uuid; u2 uuid; a uuid; b uuid; rs text[];
+  c1 smallint; c2 smallint;
+begin
+  select min(id), max(id) into c1, c2 from categorias where slug in ('pintor', 'encanador');
+  insert into usuarios (nome_publico) values ('Destaque A') returning id into u1;
+  insert into usuarios (nome_publico) values ('Destaque B') returning id into u2;
+  insert into perfis (usuario_id, categoria_id, titulo, descricao, status) values (u1, c1, 'Anúncio A', 'Anúncio com destaque comprado', 'publicado') returning id into a;
+  insert into perfis (usuario_id, categoria_id, titulo, descricao, status) values (u2, c1, 'Anúncio B', 'Anúncio que quer comprar o destaque', 'publicado') returning id into b;
+  insert into perfil_regioes (perfil_id, regiao_id) values (a, 1), (a, 2), (b, 1), (b, 2);
+  insert into destaques (perfil_id, produto, valor_centavos, regioes, categoria_id) values (a, 'perfil_30d', 1490, '{1}', c1);
+  assert (select destaque_regioes from vw_perfis where id = a) = '{}', 'Pix pendente ligou o destaque';
+  assert not exists (select 1 from ocupacao_destaque(b)), 'Pix pendente ocupou vaga';
+  perform ativar_destaque((select id from destaques where perfil_id = a));
+  select destaque_regioes into rs from vw_perfis where id = a;
+  assert rs = array(select slug from regioes where id = 1), 'destaque saiu da região comprada';
+  assert (select count(*) from ocupacao_destaque(b)) = 1, 'a vaga ocupada não apareceu para o outro anúncio';
+  assert not exists (select 1 from ocupacao_destaque(a)), 'o anúncio ocupou a própria vaga';
+  update perfis set categoria_id = c2 where id = a;
+  assert (select destaque_regioes from vw_perfis where id = a) = '{}', 'destaque passou para outra profissão';
+  assert not exists (select 1 from ocupacao_destaque(b)), 'destaque de outra profissão ocupou vaga';
+  update perfis set categoria_id = c1 where id = a;
+  -- Destaque antigo, sem região marcada, continua valendo em todas
+  update destaques set regioes = null, categoria_id = null where perfil_id = a;
+  assert (select cardinality(destaque_regioes) from vw_perfis where id = a) = 2, 'destaque antigo perdeu regiões';
+  delete from usuarios where id in (u1, u2);
+end $$;
+
+-- Pro com prazo: libera mais anúncios; depois do fim, os que existem seguem, mas não cabe outro
+do $$
+declare u uuid; p2 uuid;
+begin
+  insert into usuarios (nome_publico, plano, pro_ate) values ('Fundador', 'pro', now() + interval '1 day') returning id into u;
+  insert into perfis (usuario_id, categoria_id, titulo, descricao) values (u, 1, 'Primeiro', 'Primeiro anúncio de teste');
+  insert into perfis (usuario_id, categoria_id, titulo, descricao) values (u, 2, 'Segundo', 'Segundo anúncio de teste') returning id into p2;
+  update usuarios set pro_ate = now() - interval '1 day' where id = u;
+  update perfis set status = 'publicado' where id = p2;
+  begin
+    insert into perfis (usuario_id, categoria_id, titulo, descricao) values (u, 3, 'Terceiro', 'Terceiro anúncio de teste');
+    raise exception 'o Pro vencido aceitou outro anúncio';
+  exception when raise_exception then
+    if sqlerrm not like 'limite_plano%' then raise; end if;
+  end;
+  update perfis set status = 'oculto' where id = p2;
+  begin
+    update perfis set status = 'publicado' where id = p2;
+    raise exception 'o Pro vencido reabriu um anúncio escondido';
+  exception when raise_exception then
+    if sqlerrm not like 'limite_plano%' then raise; end if;
+  end;
+  delete from usuarios where id = u;
+end $$;
+
 \echo 'Banco OK: todas as verificações passaram.'

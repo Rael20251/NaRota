@@ -10,6 +10,7 @@ import type { Avaliacao, Dia, FiltroOportunidades, FiltroPerfis, Oportunidade, P
 import * as pedidosDemo from "./pedidos";
 import { erroDoBanco } from "./erros";
 import type { Agenda } from "./quando";
+import { ordenarComDestaque } from "./destaque";
 import { categoriasDoTexto } from "./catalogo";
 import type { DadosMetas } from "./metas";
 import { urlFoto } from "./fotos";
@@ -51,6 +52,7 @@ type LinhaPerfil = {
   unidade_preco: string;
   nivel_verificacao: number;
   destaque_ate: string | null;
+  destaque_regioes?: string[] | null;
   contratado_por_vizinhos: number;
   nota_media: number | null;
   num_avaliacoes: number;
@@ -92,6 +94,7 @@ export function linhaParaPerfil(l: LinhaPerfil, avaliacoes: Avaliacao[] = []): P
     contratadoPorVizinhos: Number(l.contratado_por_vizinhos ?? 0),
     whatsapp: l.whatsapp,
     destaqueAte: l.destaque_ate?.slice(0, 10),
+    destaqueRegioes: l.destaque_regioes ?? undefined,
     pausado: !!l.pausado,
     fotos: (l.fotos ?? []).map(urlFoto),
     respondeRapido: Number(l.responde_rapido ?? 0),
@@ -197,16 +200,12 @@ export async function listarPerfis(f: FiltroPerfis): Promise<Perfil[]> {
   const { data, error } = await q.limit(200);
   falhou("listarPerfis", error);
   const hoje = new Date().toISOString().slice(0, 10);
-  return (data as LinhaPerfil[])
-    .map((l) => linhaParaPerfil(l))
-    .sort((a, b) => {
-      const da = a.destaqueAte && a.destaqueAte >= hoje ? 1 : 0;
-      const dbb = b.destaqueAte && b.destaqueAte >= hoje ? 1 : 0;
-      if (da !== dbb) return dbb - da;
-      // Anúncio em pausa continua aparecendo, mas depois dos disponíveis.
-      if (!!a.pausado !== !!b.pausado) return a.pausado ? 1 : -1;
-      return pontuacao(b) - pontuacao(a);
-    });
+  const comparar = (a: Perfil, b: Perfil) => {
+    // Anúncio em pausa continua aparecendo, mas depois dos disponíveis.
+    if (!!a.pausado !== !!b.pausado) return a.pausado ? 1 : -1;
+    return pontuacao(b) - pontuacao(a);
+  };
+  return ordenarComDestaque((data as LinhaPerfil[]).map((l) => linhaParaPerfil(l)), f, comparar, hoje);
 }
 
 function pontuacao(p: Perfil) {

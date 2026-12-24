@@ -76,7 +76,7 @@ export async function avisarAnuncioAprovado(perfilId: string, fundador = false) 
     chave: `aprovado:${perfilId}`,
     assunto: "seu anúncio está no ar",
     texto: fundador
-      ? `Seu anúncio "${data.titulo}" foi aprovado! Você é um dos Fundadores da região: ganhou o selo Fundador e 30 dias de destaque grátis. Em Minha conta, baixe seu cartão com QR (Kit do profissional) e poste no status do WhatsApp.`
+      ? `Seu anúncio "${data.titulo}" foi aprovado! Você é um dos Fundadores da região: ganhou o selo Fundador e 3 meses de plano Pro, com até 10 anúncios e 10 vagas abertas. Em Minha conta, baixe seu cartão com QR (Kit do profissional) e poste no status do WhatsApp.`
       : `Seu anúncio "${data.titulo}" foi aprovado e já aparece na busca do NaRota. Em Minha conta, baixe seu cartão com QR (Kit do profissional) e poste no status do WhatsApp.`,
     caminho: `/profissional/${perfilId}`,
   });

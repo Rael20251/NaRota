@@ -40,7 +40,7 @@ export default async function Ofereco({ searchParams }: { searchParams: Promise<
   if (s.tipo === "entrar") return moldura(<CadastroProfissional exigirCodigo={whatsappAtivo()} tipoInicial={tipoInicial} entrarAntes="/ofereco?retomar=1" sugestao={sugestao} />);
 
   const inicial = { nome: s.conta.nome, zap: formatarTelefone(s.conta.telefone) };
-  const [atual, identificacaoAtual] = await Promise.all([anuncioParaEditar(s.conta.id), identificacaoDaConta(s.conta.id).catch(() => null)]);
+  const [atual, identificacaoAtual] = await Promise.all([anuncioParaEditar(s.conta.id, editar && /^[0-9a-f-]{36}$/i.test(editar) ? editar : undefined), identificacaoDaConta(s.conta.id).catch(() => null)]);
   if (editar && atual) return moldura(<CadastroProfissional exigirCodigo={whatsappAtivo()} inicial={inicial} editar={atual} identificacaoAtual={identificacaoAtual} />, "Editar meu anúncio");
   const limite = s.conta.plano === "pro" ? 10 : 1;
   if (s.anuncios.filter((a) => a.status !== "oculto").length >= limite) {

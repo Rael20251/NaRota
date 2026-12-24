@@ -76,7 +76,7 @@ export function MinhaConta({ conta, anuncios, vagas, motorista, extras, divulgar
                       {a.pausado ? "Voltar" : "Pausar"}
                     </button>
                   )}
-                  {a.status !== "oculto" && <Link href="/ofereco?editar=1" className="underline">Editar</Link>}
+                  {a.status !== "oculto" && <Link href={`/ofereco?editar=${a.id}`} className="underline">Editar</Link>}
                   {a.status !== "oculto" && (
                     <Acao
                       texto="Excluir"
@@ -148,9 +148,10 @@ export function MinhaConta({ conta, anuncios, vagas, motorista, extras, divulgar
         <Cartao>
           <p className="text-xs font-bold uppercase tracking-wider text-grafite/50">Seu plano</p>
           <p className="mt-1 text-2xl font-extrabold">{conta.plano === "pro" ? "Pro" : "Grátis"}</p>
+          {conta.proAte && <p className="text-sm text-grafite/60">Prêmio de Fundador, até {new Date(conta.proAte).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}</p>}
           <ul className="mt-3 space-y-1 text-sm text-grafite/70">
-            <li>✓ {limite} anúncio de perfil ativo</li>
-            <li>✓ {limite} vaga aberta por vez</li>
+            <li>✓ {limite === 1 ? "1 anúncio de perfil ativo" : `Até ${limite} anúncios de perfil ativos`}</li>
+            <li>✓ {limite === 1 ? "1 vaga aberta por vez" : `Até ${limite} vagas abertas por vez`}</li>
             <li>✓ Contatos pelo WhatsApp sem taxa</li>
           </ul>
           <Link href="/destaque" className={`${estiloBotaoEscuro} mt-4 w-full`}>Aparecer em destaque</Link>

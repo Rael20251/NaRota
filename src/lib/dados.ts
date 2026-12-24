@@ -4,6 +4,7 @@
  * As funções têm a mesma forma que as consultas reais vão ter.
  */
 
+import { ordenarComDestaque } from "./destaque";
 import { categorias, categoriasDoTexto, nomeCategoria, nomeRegiao, regioes } from "./catalogo";
 import { jaPassou, noPeriodo, type Periodo, type TipoOportunidade } from "./quando";
 
@@ -49,6 +50,10 @@ export type Perfil = {
   respondeRapido?: number;
   whatsapp: string;
   destaqueAte?: string;
+  /** Regiões em que o destaque vale agora. Sem isso (demonstração), vale em todas até `destaqueAte`. */
+  destaqueRegioes?: string[];
+  /** Nesta lista, está entre os destaques do topo (preenchido pela busca). */
+  noTopo?: boolean;
   avaliacoes: Avaliacao[];
 };
 
@@ -333,8 +338,7 @@ export type FiltroPerfis = { categoria?: string; regiao?: string; dia?: string; 
 export function buscarPerfis(f: FiltroPerfis): Perfil[] {
   const q = f.q?.trim().toLowerCase();
   const cats = q ? categoriasDoTexto(q) : [];
-  const hoje = new Date().toISOString().slice(0, 10);
-  return perfis
+  const achados = perfis
     .filter((p) => !f.categoria || p.categoria === f.categoria)
     .filter((p) => !f.regiao || p.regioes.includes(f.regiao))
     .filter((p) => !f.dia || p.dias.includes(f.dia as Dia))
@@ -343,13 +347,8 @@ export function buscarPerfis(f: FiltroPerfis): Perfil[] {
         !q ||
         cats.includes(p.categoria) ||
         [p.titulo, p.descricao, p.nome, ...p.servicos].some((t) => t.toLowerCase().includes(q)),
-    )
-    .sort((a, b) => {
-      const da = a.destaqueAte && a.destaqueAte >= hoje ? 1 : 0;
-      const db = b.destaqueAte && b.destaqueAte >= hoje ? 1 : 0;
-      if (da !== db) return db - da;
-      return pontuacao(b) - pontuacao(a);
-    });
+    );
+  return ordenarComDestaque(achados, f, (a, b) => pontuacao(b) - pontuacao(a), new Date().toISOString().slice(0, 10));
 }
 
 /** Ordem: verificação + média das avaliações + comparecimento. Destaque pago vem à parte. */
@@ -360,6 +359,8 @@ function pontuacao(p: Perfil) {
 }
 
 export function emDestaque(p: Perfil) {
+  if (p.noTopo !== undefined) return p.noTopo;
+  if (p.destaqueRegioes) return p.destaqueRegioes.length > 0;
   return !!p.destaqueAte && p.destaqueAte >= new Date().toISOString().slice(0, 10);
 }
 

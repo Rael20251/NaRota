@@ -33,7 +33,7 @@ export async function POST(req: NextRequest) {
     const { tipo, id, aprovar } = c.dados;
     if (aprovar && (tipo === "perfil" || tipo === "vaga")) after(() => notificarAlertas(tipo, id));
     // E avisa o dono do anúncio, ou os profissionais da região quando é vaga.
-    // Os primeiros de cada profissão na cidade viram "Fundadores" (selo + 30 dias de destaque), antes do aviso.
+    // Os primeiros de cada profissão na cidade viram "Fundadores" (selo + 3 meses de Pro), antes do aviso.
     if (aprovar && tipo === "perfil")
       after(async () => {
         const fundador = await marcarFundador(id).catch((e) => (console.error("[fundador]", e), false));

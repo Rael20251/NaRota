@@ -153,8 +153,8 @@ export default function Privacidade() {
         <p>Podemos guardar por mais tempo o que uma autoridade ou a Justiça mandar guardar.</p>
         <h2>Ordem da busca</h2>
         <p>
-          A busca mostra primeiro os anúncios com destaque (sempre identificados) e depois ordena pelo selo de verificação e pelas avaliações;
-          anúncios em pausa vão para o fim. O pedido de orçamento vai primeiro para quem recebeu menos pedidos na semana, para dividir as
+          A busca mostra primeiro até 3 anúncios com destaque (sempre identificados) e depois ordena pelo selo de verificação e pelas avaliações;
+          anúncios em pausa vão para o fim. O pedido de orçamento vai primeiro para quem tem destaque na região e depois para quem recebeu menos pedidos na semana, para dividir as
           oportunidades. Nenhuma decisão sobre você é tomada só por computador: a
           aprovação de anúncios é feita por uma pessoa da equipe, e você pode pedir revisão de qualquer decisão.
         </p>

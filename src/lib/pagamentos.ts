@@ -1,6 +1,7 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { urlDoSite } from "./avisar";
+import { calcularVagas, type Ocupacao, type VagasDestaque } from "./destaque";
 import { db, donoDoAlvo, motoristaDaOrigem } from "./repo";
 
 /**
@@ -68,10 +69,42 @@ export async function alvoDoDestaque(tipo: "perfil" | "vaga", id: string): Promi
   return data ? { tipo, id, titulo: data.titulo } : null;
 }
 
-/** Cria o destaque "pendente" e a cobrança Pix. Devolve o id do destaque. */
+/** Onde ainda há vaga no topo para este anúncio (até 3 por profissão e região). */
+export async function vagasDoDestaque(perfilId: string): Promise<VagasDestaque> {
+  const s = db()!;
+  const [p, o] = await Promise.all([
+    s.from("vw_perfis").select("regioes").eq("id", perfilId).single(),
+    s.rpc("ocupacao_destaque", { p_perfil: perfilId }),
+  ]);
+  if (p.error || o.error) throw new Error(`vagas do destaque: ${(p.error ?? o.error)!.message}`);
+  return calcularVagas((p.data.regioes as string[]) ?? [], (o.data as Ocupacao[]) ?? []);
+}
+
+/** Nenhuma região do anúncio tem vaga no topo. */
+export class DestaqueLotado extends Error {}
+
+/** Regiões com vaga (conferidas de novo na hora de cobrar) e a profissão do anúncio: é onde o destaque vai valer. */
+async function ondeVale(perfilId: string) {
+  const { livres } = await vagasDoDestaque(perfilId);
+  if (!livres.length) throw new DestaqueLotado("destaque lotado");
+  const s = db()!;
+  const [r, p] = await Promise.all([
+    s.from("regioes").select("id").in("slug", livres),
+    s.from("perfis").select("categoria_id").eq("id", perfilId).single(),
+  ]);
+  if (r.error || p.error) throw new Error(`regiões do destaque: ${(r.error ?? p.error)!.message}`);
+  return { regioes: r.data.map((x) => x.id as number), categoria_id: p.data.categoria_id as number };
+}
+
+/**
+ * Cria o destaque "pendente" e a cobrança Pix. Devolve o id do destaque.
+ * Pix ainda não pago não segura a vaga (senão daria para travar o topo sem pagar): se duas pessoas
+ * pagarem a última vaga ao mesmo tempo, as duas valem.
+ */
 export async function criarCobranca(d: { produto: Produto; alvo: AlvoDestaque; email: string; motorista?: string; usuarioId?: string | null }) {
   const s = db()!;
   const plano = planos[d.produto];
+  const onde = d.alvo.tipo === "perfil" ? await ondeVale(d.alvo.id) : {};
   // O motorista não ganha comissão pelo destaque do próprio anúncio.
   const motorista = await motoristaDaOrigem(s, d.motorista, [d.usuarioId, await donoDoAlvo(s, d.alvo.tipo, d.alvo.id)]);
   const novo = await s
@@ -79,6 +112,7 @@ export async function criarCobranca(d: { produto: Produto; alvo: AlvoDestaque; e
     .insert({
       produto: d.produto,
       valor_centavos: plano.valorCentavos,
+      ...onde,
       perfil_id: d.alvo.tipo === "perfil" ? d.alvo.id : null,
       oportunidade_id: d.alvo.tipo === "vaga" ? d.alvo.id : null,
       email: d.email,

@@ -3,10 +3,11 @@ import { db } from "./repo";
 
 /**
  * "Fundadores da região": os primeiros anúncios aprovados de cada profissão em cada cidade
- * ganham o selo "Fundador" (para sempre) e 30 dias de destaque grátis.
+ * ganham o selo "Fundador" (para sempre) e 3 meses de plano Pro. Uma vez por conta.
+ * (Até dezembro de 2026 o prêmio era 30 dias de destaque; quem já ganhou continua com ele até o fim do prazo.)
  */
 export const FUNDADORES_POR_CIDADE = 10;
-export const DIAS_DESTAQUE_FUNDADOR = 30;
+export const MESES_PRO_FUNDADOR = 3;
 
 type Cliente = NonNullable<ReturnType<typeof db>>;
 
@@ -28,32 +29,34 @@ async function fundadoresPorRegiao(s: Cliente, categoriaId: number, regiaoIds: n
 
 /**
  * Anúncio aprovado: vira fundador se, em alguma das cidades onde atende, a profissão ainda tem vaga.
- * Quem já é fundador continua fundador (uma edição aprovada de novo não dá outro destaque).
+ * Quem já é fundador continua fundador (uma edição aprovada de novo não dá outro prêmio).
  */
 export async function marcarFundador(perfilId: string): Promise<boolean> {
   const s = db();
   if (!s) return false;
   const { data: p } = await s.from("perfis").select("categoria_id, fundador_em, status, usuario_id").eq("id", perfilId).maybeSingle();
   if (!p || p.fundador_em || p.status !== "publicado") return false;
+  // Uma vaga de fundador por conta: com o Pro, a mesma pessoa pode ter até 10 anúncios.
+  const { count: jaTem } = await s.from("perfis").select("id", { count: "exact", head: true }).eq("usuario_id", p.usuario_id).not("fundador_em", "is", null);
+  if (jaTem) return false;
   const { data: regs } = await s.from("perfil_regioes").select("regiao_id").eq("perfil_id", perfilId);
   const ids = (regs ?? []).map((r) => r.regiao_id as number);
   const conta = await fundadoresPorRegiao(s, p.categoria_id as number, ids);
   if (![...conta.values()].some((n) => n < FUNDADORES_POR_CIDADE)) return false;
   const agora = new Date();
-  // Marca só se ainda não estava marcado (duas aprovações seguidas não dão dois destaques).
+  // Marca só se ainda não estava marcado (duas aprovações seguidas não dão dois prêmios).
   const { data: marcado, error } = await s.from("perfis").update({ fundador_em: agora.toISOString() }).eq("id", perfilId).is("fundador_em", null).select("id");
   if (error) throw new Error(`marcarFundador: ${error.message}`);
   if (!marcado?.length) return false;
-  const fim = new Date(agora.getTime() + DIAS_DESTAQUE_FUNDADOR * 86400000);
-  const { error: e2 } = await s.from("destaques").insert({
-    perfil_id: perfilId,
-    produto: "fundador",
-    valor_centavos: 0,
-    inicio: agora.toISOString(),
-    fim: fim.toISOString(),
-    pagamento: "pago",
-  });
-  if (e2) console.error("[fundador destaque]", e2.message);
+  const fim = new Date(agora);
+  fim.setMonth(fim.getMonth() + MESES_PRO_FUNDADOR);
+  // Quem já é Pro sem prazo continua assim.
+  const { error: e2 } = await s
+    .from("usuarios")
+    .update({ plano: "pro", pro_ate: fim.toISOString() })
+    .eq("id", p.usuario_id)
+    .or("plano.eq.gratis,pro_ate.not.is.null");
+  if (e2) console.error("[fundador pro]", e2.message);
   return true;
 }
 

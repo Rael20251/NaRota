@@ -4,7 +4,7 @@ import { Pagina } from "@/components/Pagina";
 import { IconeProfissao } from "@/components/Profissao";
 import { Cartao, estiloBotao, estiloBotaoClaro } from "@/components/ui";
 import { REGIOES_PILOTO, nomeCategoria, nomeRegiao } from "@/lib/catalogo";
-import { DIAS_DESTAQUE_FUNDADOR, FUNDADORES_POR_CIDADE, vagasFundador } from "@/lib/fundadores";
+import { FUNDADORES_POR_CIDADE, MESES_PRO_FUNDADOR, vagasFundador } from "@/lib/fundadores";
 
 export const metadata = {
   title: "Para profissionais · NaRota",
@@ -84,7 +84,7 @@ export default async function Profissionais() {
           <h2 className="relative mt-3 titulo-cartao">Seja um dos {FUNDADORES_POR_CIDADE} primeiros</h2>
           <p className="relative mt-1.5 text-sm text-grafite/70">
             Os {FUNDADORES_POR_CIDADE} primeiros aprovados de cada profissão em cada cidade ganham o selo <b className="text-verde">Fundador</b> e{" "}
-            {DIAS_DESTAQUE_FUNDADOR} dias no topo da busca, de graça.
+            {MESES_PRO_FUNDADOR} meses de plano Pro de graça: até 10 anúncios e 10 vagas abertas ao mesmo tempo.
           </p>
           {REGIOES_PILOTO.map((regiao) => {
             const daqui = vagas.filter((v) => v.regiao === regiao);
