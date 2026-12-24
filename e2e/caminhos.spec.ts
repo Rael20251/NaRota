@@ -85,3 +85,13 @@ test("admin: pede ajuste com um motivo pronto", async ({ page }) => {
   await page.getByRole("button", { name: "Enviar pedido de ajuste" }).click();
   await expect(page.getByRole("button", { name: "Enviar pedido de ajuste" })).toBeHidden();
 });
+
+test("busca: entende cidade e erro de digitação", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#busca-q").fill("diaristta na asa sul");
+  await page.getByRole("button", { name: "Buscar" }).click();
+  await expect(page).toHaveURL(/\/buscar\?regiao=asa-sul&q=diaristta/);
+  await expect(page.getByText("Procurando por diarista.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Asa Sul" })).toBeVisible();
+  await expect(page.locator("main a[href^='/profissional/']").first()).toBeVisible();
+});
