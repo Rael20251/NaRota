@@ -6,6 +6,8 @@ import { Pagina } from "@/components/Pagina";
 import { ConviteProfissional } from "@/components/ConviteProfissional";
 import { CartaoPerfil, estiloBotao, estiloBotaoEscuro } from "@/components/ui";
 import { dias } from "@/lib/dados";
+import { ApoioLojas } from "@/components/ApoioLojas";
+import { lojasParaPagina } from "@/lib/lojasBanco";
 import { AlertaBusca } from "@/components/AlertaBusca";
 import { alertasDisponiveis, descreverAlerta } from "@/lib/alertas";
 import { after } from "next/server";
@@ -28,10 +30,10 @@ export default async function Buscar({ searchParams }: { searchParams: Promise<B
   const bruto = (await searchParams) as Record<string, string | string[] | undefined>;
   const um = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
   const f: Busca = { categoria: um(bruto.categoria), regiao: um(bruto.regiao), dia: um(bruto.dia), q: um(bruto.q) };
-  const resultado = await listarPerfis(f);
   // Conta a busca para o painel do admin, depois de responder (não atrasa a página).
   const cat = categorias.some((c) => c.slug === f.categoria) ? f.categoria : undefined;
   const reg = regioesPorGrupo.some((g) => g.regioes.some((r) => r.slug === f.regiao)) ? f.regiao : undefined;
+  const [resultado, lojas] = await Promise.all([listarPerfis(f), lojasParaPagina({ categoria: cat, regiao: reg })]);
   after(() => registrarBusca(cat, reg, !!f.q?.trim()));
   const temFiltro = !!(f.categoria || f.regiao || f.dia || f.q);
   // Leva o que a pessoa buscou para o formulário de vaga.
@@ -105,6 +107,8 @@ export default async function Buscar({ searchParams }: { searchParams: Promise<B
           <ConviteProfissional categoria={cat} regiao={reg} />
         </div>
       )}
+
+      <ApoioLojas lojas={lojas} className="mt-6" />
 
       <p className="mt-6 text-sm text-grafite/70">
         Conhece um bom profissional que ainda não está aqui?{" "}

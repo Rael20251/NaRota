@@ -32,6 +32,7 @@ const temas = [
     titulo: "Pagamento do destaque",
     itens: [
       ["Preciso pagar para aparecer?", "Não. Perfil, vaga e contato são grátis. Só o destaque (marcado como Patrocinado) é pago."],
+      ["Quantos perfis cabem no destaque?", "Até 3 por profissão em cada região. Antes de pagar, a página mostra em quais regiões ainda há vaga e quando abre a próxima."],
       ["Paguei e o destaque não apareceu", "Fale com a equipe com o comprovante do Pix. O destaque só é ligado depois da confirmação do pagamento."],
     ],
   },

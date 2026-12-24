@@ -18,6 +18,8 @@ import { dadosMetasPiloto, filaModeracao, resumoAdmin } from "@/lib/repo";
 import { garantirAdmin } from "@/lib/adminServidor";
 import { QuadroOrigens } from "@/components/QuadroOrigens";
 import { dadosOrigens, nomeOrigem, origensDemonstracao } from "@/lib/origens";
+import { LojasAdmin } from "@/components/LojasAdmin";
+import { lojasAdmin } from "@/lib/lojasBanco";
 import { AreaAdmin } from "@/components/AreaAdmin";
 import { dadosArea, sugestoesCidade, travaLigada } from "@/lib/area";
 
@@ -29,6 +31,7 @@ const ABAS = [
   { id: "aprovar", nome: "Aprovar" },
   { id: "pedidos", nome: "Pedidos" },
   { id: "indicados", nome: "Indicados" },
+  { id: "lojas", nome: "Lojas" },
   { id: "numeros", nome: "Números" },
   { id: "origens", nome: "De onde vêm" },
   { id: "area", nome: "Fora da área" },
@@ -39,7 +42,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   const pedida = (await searchParams).aba;
   const aba: Aba = ABAS.some((a) => a.id === pedida) ? (pedida as Aba) : "aprovar";
   await garantirAdmin();
-  const [fila, numeros, dadosMetas, painel, identidades, semProfissional, indicados, origens, area, sugestoes, bloqueadas] = await Promise.all([
+  const [fila, numeros, dadosMetas, painel, identidades, semProfissional, indicados, origens, area, sugestoes, lojas, bloqueadas] = await Promise.all([
     filaModeracao(),
     resumoAdmin(),
     dadosMetasPiloto().catch(() => false as const),
@@ -52,6 +55,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     // Sem a migração 20261214 a aba mostra um aviso; o resto do painel segue normal.
     dadosArea().catch((e) => (console.error("[área]", e), null)),
     sugestoesCidade().catch((e) => (console.error("[sugestões]", e), null)),
+    lojasAdmin().catch((e) => (console.error("[lojas]", e), null)),
     contasBloqueadas().catch((e) => (console.error("[contas bloqueadas]", e), null)),
   ]);
   // Sem banco (demonstração): números fictícios. Banco sem a migração 20261213: o quadro não aparece.
@@ -65,6 +69,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     aprovar: (fila ? fila.length : 5) + (identidades?.length ?? 0),
     pedidos: semProfissional?.length ?? 0,
     indicados: indicados?.length ?? 0,
+    lojas: (lojas ?? []).filter((l) => l.status === "interesse").length,
     // Tentativas de contas que ainda não foram liberadas (pede olhar).
     area: new Set((area?.bloqueios ?? []).filter((b) => b.conta && !b.conta.liberado).map((b) => b.conta!.id)).size,
   };
@@ -131,6 +136,12 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         )}
         {aba === "pedidos" && <PedidosSemProfissional pedidos={semProfissional ?? []} />}
         {aba === "indicados" && <IndicacoesAdmin indicacoes={indicados ?? []} site={SITE_URL} />}
+        {aba === "lojas" &&
+          (lojas || !fila ? (
+            <LojasAdmin lojas={lojas ?? []} site={SITE_URL} />
+          ) : (
+            <p className="rounded-2xl bg-white p-4 text-sm text-grafite/70 ring-1 ring-linha">As lojas aparecem depois que a migração 20261225 for aplicada.</p>
+          ))}
         {aba === "numeros" && (
           <>
             {/* Se a consulta das metas falhar, o resto do painel continua funcionando. */}

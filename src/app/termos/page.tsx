@@ -78,7 +78,7 @@ export default function Termos() {
         <ul>
           <li>Você precisa ter 18 anos ou mais.</li>
           <li>Informe dados verdadeiros e atualizados. Você responde pelo que fizerem com a sua conta: não compartilhe o acesso.</li>
-          <li>A conta grátis permite 1 anúncio de perfil e 1 vaga aberta por vez.</li>
+          <li>A conta grátis permite 1 anúncio de perfil e 1 vaga aberta por vez. O plano Pro permite até 10 de cada; quando ele acaba, o que já está no ar continua, mas não dá para criar outros acima do limite grátis.</li>
           <li>Você pode apagar a conta quando quiser, em “Minha conta”.</li>
         </ul>
 
@@ -170,6 +170,11 @@ export default function Termos() {
         <h2>14. Destaque pago</h2>
         <ul>
           <li>O destaque é opcional, tem preço e duração mostrados antes de pagar e aparece sempre identificado como “Destaque”.</li>
+          <li>
+            Cabem até 3 perfis em destaque por profissão em cada região. O destaque vale nas regiões mostradas antes de pagar; se você
+            mudar as regiões ou a profissão do anúncio depois, ele não passa para as novas. Na busca sem profissão ou região escolhida, os
+            destaques se revezam no topo.
+          </li>
           <li>Ele melhora a posição do anúncio na busca, mas não altera avaliações, não esconde outros anúncios e não garante contratação.</li>
           <li>O pagamento é feito por Pix, pelo Mercado Pago. O NaRota não vê dados do seu banco.</li>
           <li>

@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { Pagina } from "@/components/Pagina";
 import { Cartao, estiloBotao, estiloBotaoEscuro } from "@/components/ui";
+import { MAX_DESTAQUES } from "@/lib/destaque";
 import { pixAtivo } from "@/lib/pagamentos";
 
 export const metadata = { title: "Destaque · NaRota", description: "Apareça no topo da busca da sua região por alguns dias, pagando por Pix. Sem taxa por contato." };
 
 const planos = [
-  { id: "perfil_7d", nome: "Destaque 7 dias", preco: "R$ 4,90", para: "Profissionais", itens: ["Seu perfil no topo da sua categoria e cidades", "Marcado como Patrocinado", "Ideal para testar"] },
+  { id: "perfil_7d", nome: "Destaque 7 dias", preco: "R$ 4,90", para: "Profissionais", itens: ["Seu perfil no topo da sua profissão e regiões", `Só ${MAX_DESTAQUES} vagas por profissão em cada região`, "Marcado como Patrocinado", "Ideal para testar"] },
   { id: "perfil_30d", nome: "Destaque 30 dias", preco: "R$ 14,90", para: "Profissionais", itens: ["Tudo do plano de 7 dias", "Um mês inteiro em destaque", "Sai por menos de R$ 0,50 por dia"], melhor: true },
   { id: "vaga", nome: "Vaga em destaque", preco: "R$ 19,90", para: "Empresas e condomínios", itens: ["Vaga no topo de Procuro trabalho", "Fica em destaque até ser preenchida (máx. 15 dias)", "Mais candidatos, mais rápido"], ancora: "vaga" },
 ];
@@ -48,6 +49,8 @@ export default async function Destaque({ searchParams }: { searchParams: Promise
         <h2 className="titulo-cartao">Regras do destaque</h2>
         <ul className="mt-2 space-y-1 text-sm text-grafite/70">
           <li>• Todo destaque aparece marcado como Patrocinado.</li>
+          <li>• Cabem só {MAX_DESTAQUES} perfis em destaque por profissão em cada região. Antes de pagar, você vê onde ainda há vaga.</li>
+          <li>• Na busca sem profissão ou região escolhida, os destaques se revezam no topo a cada dia.</li>
           <li>• Destaque não muda avaliações nem esconde outros profissionais.</li>
           <li>• Pagamento avulso por Pix. Não é assinatura e não renova sozinho.</li>
           <li>• O destaque só começa depois que o pagamento é confirmado e termina sozinho no fim do prazo.</li>

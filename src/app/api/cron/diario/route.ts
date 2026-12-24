@@ -6,6 +6,7 @@ import { limparIndicacoesAntigas } from "@/lib/indicarProfissional";
 import { vencerVagas } from "@/lib/vagasVencidas";
 import { limparFotosOrfas } from "@/lib/limpeza";
 import { limparBloqueiosAntigos, limparSugestoesAntigas } from "@/lib/area";
+import { cuidarDasLojas } from "@/lib/lojasBanco";
 import { enviarFechouPorEmail } from "@/lib/fechouEmail";
 import { enviarPerguntasFechou, whatsappAtivo } from "@/lib/whatsapp";
 
@@ -24,7 +25,7 @@ async function fechouPorEmail() {
 /**
  * Rodado todo dia às 10h de Brasília pela Vercel (vercel.json). Só aceita a chamada com o CRON_SECRET.
  * Faz o "Fechou?" (WhatsApp, e e-mail para quem ele não alcança) e os lembretes (véspera, comparecimento, avaliar, destaque, anúncio parado, resumo semanal)
- * e apaga fotos órfãs do bucket público e indicações de profissionais com mais de 60 dias.
+ * cuida das lojas parceiras (aviso perto do fim) e apaga fotos órfãs do bucket público e indicações de profissionais com mais de 60 dias.
  */
 export async function GET(req: NextRequest) {
   if (!cronAutorizado(req.headers.get("authorization"))) return NextResponse.json({ erro: "Não autorizado." }, { status: 401 });
@@ -69,6 +70,12 @@ export async function GET(req: NextRequest) {
   } catch (e) {
     console.error("[cron aceites]", e);
     resultado.aceites = "falhou";
+  }
+  try {
+    resultado.lojas = await cuidarDasLojas();
+  } catch (e) {
+    console.error("[cron lojas]", e);
+    resultado.lojas = "falhou";
   }
   return NextResponse.json({ ok: true, ...resultado });
 }

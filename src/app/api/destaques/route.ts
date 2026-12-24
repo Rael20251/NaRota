@@ -3,7 +3,7 @@ import { z } from "zod";
 import { COOKIE_ORIGEM } from "@/proxy";
 import { falhaInterna, lerCorpo } from "@/lib/api";
 import { chaveIp, dentroDoLimite } from "@/lib/antispam";
-import { alvoDoDestaque, criarCobranca, pixAtivo, planos } from "@/lib/pagamentos";
+import { alvoDoDestaque, criarCobranca, DestaqueLotado, pixAtivo, planos } from "@/lib/pagamentos";
 
 const Esquema = z.object({
   produto: z.enum(["perfil_7d", "perfil_30d", "vaga"]),
@@ -25,6 +25,9 @@ export async function POST(req: NextRequest) {
     const id = await criarCobranca({ produto: c.dados.produto, alvo, email: c.dados.email, motorista: req.cookies.get(COOKIE_ORIGEM)?.value });
     return NextResponse.json({ id }, { status: 201 });
   } catch (e) {
+    if (e instanceof DestaqueLotado) {
+      return NextResponse.json({ erro: "As 3 vagas do topo já estão ocupadas nas suas regiões. Nada foi cobrado." }, { status: 409 });
+    }
     return falhaInterna("destaques", e);
   }
 }

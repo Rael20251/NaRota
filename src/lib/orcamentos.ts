@@ -39,10 +39,9 @@ export async function criarOrcamento(o: NovoOrcamento): Promise<Escolhido[]> {
       .slice(0, MAX_PROFISSIONAIS)
       .map((p) => ({ perfilId: p.id, nome: p.nome, pedidoId: null }));
   }
-  const hoje = new Date().toISOString().slice(0, 10);
   const { data: perfis, error } = await s
     .from("vw_perfis")
-    .select("id, usuario_id, nome, destaque_ate, nivel_verificacao, nota_media")
+    .select("id, usuario_id, nome, destaque_regioes, nivel_verificacao, nota_media")
     .eq("status", "publicado")
     .eq("pausado", false)
     .eq("categoria", o.categoria)
@@ -61,7 +60,7 @@ export async function criarOrcamento(o: NovoOrcamento): Promise<Escolhido[]> {
       id: p.id as string,
       usuario_id: p.usuario_id as string,
       nome: p.nome as string,
-      destaque: !!p.destaque_ate && (p.destaque_ate as string).slice(0, 10) >= hoje,
+      destaque: ((p.destaque_regioes as string[] | null) ?? []).includes(o.regiao),
       nivel: Number(p.nivel_verificacao ?? 0),
       nota: Number(p.nota_media ?? 0),
       recebidos: recebidos.get(p.id as string) ?? 0,

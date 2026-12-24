@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Check, ShieldCheck } from "lucide-react";
+import { ApoioLojas } from "@/components/ApoioLojas";
 import { ConviteProfissional } from "@/components/ConviteProfissional";
 import { DadosEstruturados } from "@/components/DadosEstruturados";
 import { Pagina } from "@/components/Pagina";
@@ -9,6 +10,7 @@ import { IconeProfissao } from "@/components/Profissao";
 import { Cartao, CartaoPerfil, estiloBotao, estiloBotaoClaro } from "@/components/ui";
 import { nomeCategoria } from "@/lib/catalogo";
 import { dicaDaProfissao, nomeCurtoProfissao, perguntasDoServico, profissoesComPagina } from "@/lib/paginaServico";
+import { lojasParaPagina } from "@/lib/lojasBanco";
 import { listarPerfis } from "@/lib/repo";
 import { servicosSugeridos } from "@/lib/servicos";
 import { SITE_URL } from "@/lib/site";
@@ -29,7 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function Servico({ params }: Props) {
   const { profissao } = await params;
   if (!existe(profissao)) notFound();
-  const perfis = await listarPerfis({ categoria: profissao });
+  const [perfis, lojas] = await Promise.all([listarPerfis({ categoria: profissao }), lojasParaPagina({ categoria: profissao })]);
   const nome = nomeCurtoProfissao(profissao);
   return (
     <Pagina titulo={nome} sub="No DF e no Entorno. Peça orçamento de graça e combine direto pelo WhatsApp.">
@@ -73,6 +75,8 @@ export default async function Servico({ params }: Props) {
               </div>
             </section>
           )}
+
+          <ApoioLojas lojas={lojas} />
 
           <Cartao>
             <h2 className="titulo-cartao">Dúvidas comuns</h2>

@@ -47,7 +47,7 @@ export async function POST(req: NextRequest) {
     if (!aprovar && motivo && (tipo === "perfil" || tipo === "edicao" || tipo === "vaga"))
       after(() => recusarComMotivo(tipo, id, motivo, podeCorrigir).catch((e) => console.error("[recusar com motivo]", e)));
     // E avisa o dono do anúncio, ou os profissionais da região quando é vaga.
-    // Os primeiros de cada profissão na cidade viram "Fundadores" (selo + 30 dias de destaque), antes do aviso.
+    // Os primeiros de cada profissão na cidade viram "Fundadores" (selo + 3 meses de Pro), antes do aviso.
     if (aprovar && tipo === "perfil")
       after(async () => {
         const fundador = await marcarFundador(id).catch((e) => (console.error("[fundador]", e), false));

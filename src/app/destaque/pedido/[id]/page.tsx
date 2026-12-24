@@ -23,7 +23,7 @@ export default async function PedidoDestaque({ params }: { params: Promise<{ id:
     <Pagina coluna="estreita" titulo={plano.nome} sub={(d.valorCentavos / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}>
       <Cartao>
         <StatusPix
-          id={d.id}
+          consulta={`/api/destaques/${d.id}`}
           inicial={{ pagamento: d.pagamento, inicio: d.inicio, fim: d.fim }}
           copiaCola={d.pixCopiaCola}
           qrBase64={d.pixQrBase64}
