@@ -172,16 +172,20 @@ html.rolou-longe .voltar-topo { opacity: 1; visibility: visible; transform: none
 /* Antes do JS medir as linhas, o título fica escondido (com garantia: aparece sozinho em 2,5s). */
 html.anima [data-revela-texto] { visibility: hidden; animation: aparece-tarde 0s 1.2s forwards; }
 @keyframes aparece-tarde { to { visibility: visible; } }
+/* Da segunda tela em diante o título já aparece pronto: esconder para animar daria sensação de espera. */
+html.navegou [data-revela-texto] { visibility: visible; animation: none; }
 
 /* Lista com preenchimento que "varre" da esquerda ao passar o mouse. */
 .varre { position: relative; overflow: hidden; isolation: isolate; }
 .varre::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #C6F432; transform: scaleX(0); transform-origin: right; transition: transform .6s cubic-bezier(.7,0,.2,1); }
 .varre:hover::before, .varre:focus-visible::before { transform: scaleX(1); transform-origin: left; }
 
-/* Cortina limão entre uma tela e outra. */
-.cortina { position: fixed; inset: 0; z-index: 75; pointer-events: none; background: #C6F432; transform-origin: top; animation: cortina .75s cubic-bezier(.7,0,.2,1) forwards; }
-.cortina::after { content: ""; position: absolute; inset: 0; background: #F6F8F1; transform-origin: top; animation: cortina .75s .08s cubic-bezier(.7,0,.2,1) both reverse; }
-@keyframes cortina { from { transform: scaleY(1); } to { transform: scaleY(0); } }
+/* Linha limão no topo enquanto a próxima página não chega. Só aparece se passar de 120ms (toque rápido não pisca). */
+#linha-carregando { position: fixed; inset: 0 0 auto 0; height: 3px; z-index: 80; pointer-events: none; background: linear-gradient(90deg,#C6F432,#7FA300); transform: scaleX(0); transform-origin: left; opacity: 0; }
+html.indo #linha-carregando { opacity: 1; transform: scaleX(.92); transition: transform 6s cubic-bezier(.05,.75,.2,1) .12s, opacity .1s .12s; }
+
+/* Trocou um filtro da busca: a lista antiga fica clara até a nova chegar. */
+[data-pendente="sim"] ~ * { opacity: .45; transition: opacity .15s .1s; }
 
 /* Abertura da primeira visita (some sozinha mesmo sem JS). */
 .abertura { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: #FFFFFF; color: #0E0F12; animation: abertura-sai .6s .9s cubic-bezier(.7,0,.2,1) forwards; }
@@ -191,7 +195,7 @@ html.anima [data-revela-texto] { visibility: hidden; animation: aparece-tarde 0s
 
 @media (prefers-reduced-motion: reduce) {
   .granulado, .aurora > i { animation: none !important; }
-  .abertura, .cortina { display: none !important; }
+  .abertura { display: none !important; }
   .rolo > span { animation: none !important; transform: none; }
   .rolo > span:not(:first-child) { display: none; }
   html.anima [data-revela-texto] { visibility: visible; animation: none; }

@@ -1,6 +1,7 @@
 import "server-only";
 import { after, NextResponse, type NextRequest } from "next/server";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { COOKIE_ORIGEM } from "@/middleware";
 import { sessaoAtual } from "./auth";
 import { db } from "./repo";
 
@@ -11,6 +12,8 @@ import { db } from "./repo";
  * A Vercel informa país e estado de cada acesso pelo IP (x-vercel-ip-country e x-vercel-ip-country-region).
  * O Entorno fica em Goiás, por isso GO também passa. Fora da Vercel (no computador) não há esses dados e nada é barrado.
  * Quem estiver no DF e for barrado por engano (4G ou VPN mostrando outro estado) é liberado no /admin, por conta.
+ * Quem chegou pelo QR de um motorista ativo pode chamar e pedir orçamento mesmo com o 4G mostrando outro estado
+ * (o passageiro está dentro do carro, aqui). Publicar anúncio e vaga continua só para o DF e Entorno.
  * Desligar tudo em emergência: TRAVA_AREA=desligada na Vercel.
  */
 export const UFS_ATENDIDAS = ["DF", "GO"] as const;
@@ -49,6 +52,17 @@ export function foraDaArea(l: Local) {
   return !!l.uf && !(UFS_ATENDIDAS as readonly string[]).includes(l.uf);
 }
 
+/** O que o passageiro que leu o QR pode fazer mesmo se a internet dele mostrar outro estado do Brasil. */
+const LIBERADO_PELO_QR: readonly AcaoArea[] = ["contato", "orcamento", "lembrete"];
+
+async function chegouPeloQr(acao: AcaoArea, l: Local, codigo: string | undefined) {
+  if (l.pais !== "BR" || !codigo || !LIBERADO_PELO_QR.includes(acao)) return false;
+  const s = db();
+  if (!s) return false;
+  const { data } = await s.from("motoristas").select("id").eq("codigo", codigo).eq("status", "ativo").eq("ativo", true).maybeSingle();
+  return !!data;
+}
+
 /** Conta de quem está logado (id e se foi liberada no /admin). */
 async function contaLogada(): Promise<{ id: string; liberado: boolean } | null> {
   const s = db();
@@ -73,6 +87,7 @@ async function registrarBloqueio(acao: AcaoArea, l: Local, usuarioId: string | n
 export async function barrarForaDaArea(req: NextRequest, acao: AcaoArea) {
   const l = localDoAcesso(req.headers);
   if (!foraDaArea(l)) return null;
+  if (await chegouPeloQr(acao, l, req.cookies.get(COOKIE_ORIGEM)?.value).catch(() => false)) return null;
   const conta = await contaLogada().catch(() => null);
   if (conta?.liberado) return null;
   after(() => registrarBloqueio(acao, l, conta?.id ?? null));
@@ -80,9 +95,10 @@ export async function barrarForaDaArea(req: NextRequest, acao: AcaoArea) {
 }
 
 /** Para as páginas: true se o formulário deve dar lugar ao aviso. */
-export async function paginaForaDaArea() {
+export async function paginaForaDaArea(acao: AcaoArea) {
   const l = localDoAcesso(await headers());
   if (!foraDaArea(l)) return false;
+  if (await chegouPeloQr(acao, l, (await cookies()).get(COOKIE_ORIGEM)?.value).catch(() => false)) return false;
   const conta = await contaLogada().catch(() => null);
   return !conta?.liberado;
 }

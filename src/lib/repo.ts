@@ -14,6 +14,7 @@ import { ordenarComDestaque } from "./destaque";
 import { categoriasDoTexto } from "./catalogo";
 import type { DadosMetas } from "./metas";
 import { urlFoto } from "./fotos";
+import { faltaMigracao, precisaRevisao, UNIDADES_PRECO } from "./edicao";
 
 /**
  * Acesso aos dados do site.
@@ -465,16 +466,92 @@ export type NovoPerfil = {
   usuarioId?: string;
   /** Editar este anúncio da conta em vez de criar outro. */
   editarId?: string;
+  /** Edição que não pode esperar com a versão antiga no ar (ex.: trocou o registro no conselho). */
+  tirarDoAr?: boolean;
 };
 
-/** Publica (ou edita) o perfil "em revisão": só aparece na busca depois de aprovado no /admin. */
-export async function publicarPerfil(p: NovoPerfil): Promise<{ id: string; usuarioId?: string } | null> {
+/** no_ar: a mudança já vale. mudanca_em_revisao: a versão aprovada segue no ar. em_revisao: só aparece depois de aprovado. */
+export type SituacaoPublicacao = "no_ar" | "mudanca_em_revisao" | "em_revisao";
+
+/** Tira a mudança que esperava aprovação (se a tabela ainda não existe, não há o que tirar). */
+async function descartarEdicao(s: SupabaseClient, perfilId: string) {
+  const { error } = await s.from("edicoes_perfil").delete().eq("perfil_id", perfilId);
+  if (error && !faltaMigracao(error)) falhou("descartarEdicao", error);
+}
+
+/**
+ * Edição de um anúncio publicado, sem tirá-lo do ar. Preço, dias e turnos mudam na hora;
+ * o resto fica em edicoes_perfil até a aprovação. Devolve null quando a edição precisa seguir o caminho antigo
+ * (anúncio ainda em revisão, ou banco sem a migração).
+ */
+async function editarSemTirarDoAr(s: SupabaseClient, usuarioId: string, categoriaId: number, p: NovoPerfil): Promise<SituacaoPublicacao | null> {
+  const { data, error } = await s
+    .from("perfis")
+    .select("tipo, titulo, descricao, servicos, unidade_preco, categorias(slug), perfil_regioes(regioes(slug))")
+    .eq("id", p.editarId!)
+    .eq("usuario_id", usuarioId)
+    .eq("status", "publicado")
+    .maybeSingle();
+  falhou("anuncio no ar", error);
+  if (!data) return null;
+  const a = data as unknown as {
+    tipo: string; titulo: string; descricao: string; servicos: string[] | null; unidade_preco: string;
+    categorias: { slug: string } | null; perfil_regioes: { regioes: { slug: string } | null }[];
+  };
+  const servicos = p.servicos.slice(0, 10);
+  const revisar = precisaRevisao(
+    {
+      tipo: a.tipo, categoria: a.categorias?.slug ?? "", titulo: a.titulo, descricao: a.descricao, servicos: a.servicos ?? [],
+      regioes: a.perfil_regioes.map((r) => r.regioes?.slug).filter((x): x is string => !!x), unidadePreco: a.unidade_preco,
+    },
+    { ...p, servicos },
+  );
+  if (revisar) {
+    const { data: rs, error: er } = await s.from("regioes").select("id").in("slug", p.regioes);
+    falhou("regioes da edição", er);
+    const { error: e } = await s.from("edicoes_perfil").upsert(
+      {
+        perfil_id: p.editarId, versao: crypto.randomUUID(), categoria_id: categoriaId, tipo: p.tipo, titulo: p.titulo, descricao: p.descricao,
+        servicos, unidade_preco: p.unidadePreco, regioes: (rs ?? []).map((r) => r.id), criado_em: new Date().toISOString(),
+      },
+      { onConflict: "perfil_id" },
+    );
+    if (faltaMigracao(e)) return null;
+    falhou("guardar edição", e);
+  }
+  const { error: eu } = await s
+    .from("perfis")
+    .update({
+      dias: p.dias,
+      turnos: p.turnos ?? [],
+      preco_min_centavos: p.precoMin == null ? null : p.precoMin * 100,
+      preco_max_centavos: p.precoMax == null ? null : p.precoMax * 100,
+      ...(UNIDADES_PRECO.includes(p.unidadePreco) ? { unidade_preco: p.unidadePreco } : {}),
+      atualizado_em: new Date().toISOString(),
+    })
+    .eq("id", p.editarId!)
+    .eq("usuario_id", usuarioId)
+    .eq("status", "publicado");
+  falhou("mudar preço e dias", eu);
+  if (revisar) return "mudanca_em_revisao";
+  // Voltou ao texto que está no ar: a mudança que esperava não vale mais.
+  await descartarEdicao(s, p.editarId!);
+  return "no_ar";
+}
+
+/** Publica o perfil "em revisão": só aparece na busca depois de aprovado no /admin. Na edição, veja editarSemTirarDoAr. */
+export async function publicarPerfil(p: NovoPerfil): Promise<{ id: string; usuarioId?: string; situacao: SituacaoPublicacao } | null> {
   const s = db();
-  if (!s) return { id: "demo" };
+  if (!s) return { id: "demo", situacao: "em_revisao" };
   const usuario = p.usuarioId ?? (await usuarioPorTelefone(s, p.telefone, p.nome, p.motorista));
+  const categoriaId = await idCategoria(s, p.categoria);
+  if (p.editarId && !p.tirarDoAr) {
+    const situacao = await editarSemTirarDoAr(s, usuario, categoriaId, p);
+    if (situacao) return { id: p.editarId, usuarioId: usuario, situacao };
+  }
   const campos = {
     usuario_id: usuario,
-    categoria_id: await idCategoria(s, p.categoria),
+    categoria_id: categoriaId,
     tipo: p.tipo,
     titulo: p.titulo,
     descricao: p.descricao,
@@ -488,7 +565,7 @@ export async function publicarPerfil(p: NovoPerfil): Promise<{ id: string; usuar
   };
   let id: string;
   if (p.editarId) {
-    // Editado volta para revisão. Anúncio escondido pela moderação não pode ser editado.
+    // Aqui a edição volta inteira para revisão. Anúncio escondido pela moderação não pode ser editado.
     const { data, error } = await s
       .from("perfis")
       .update({ ...campos, status: "em_revisao", atualizado_em: new Date().toISOString() })
@@ -500,6 +577,7 @@ export async function publicarPerfil(p: NovoPerfil): Promise<{ id: string; usuar
     erroDoBanco("editarPerfil", error);
     if (!data) return null;
     id = data.id as string;
+    await descartarEdicao(s, id);
     const del = await s.from("perfil_regioes").delete().eq("perfil_id", id);
     falhou("limpar regioes", del.error);
   } else {
@@ -512,7 +590,7 @@ export async function publicarPerfil(p: NovoPerfil): Promise<{ id: string; usuar
     const ins = await s.from("perfil_regioes").insert((rs ?? []).map((r) => ({ perfil_id: id, regiao_id: r.id })));
     falhou("regioes do perfil", ins.error);
   }
-  return { id, usuarioId: usuario };
+  return { id, usuarioId: usuario, situacao: "em_revisao" };
 }
 
 export type NovaVaga = {
@@ -581,14 +659,22 @@ export type NovaAvaliacao = {
 export async function enviarAvaliacao(a: NovaAvaliacao) {
   const s = db();
   if (!s) return true;
+  const criterios = a.criterios.slice(0, 8);
+  const comentario = a.comentario || null;
+  const { data: atual, error: e1 } = await s.from("avaliacoes").select("nota, criterios, comentario").eq("pedido_id", a.pedidoId).eq("papel", a.papel).maybeSingle();
+  falhou("avaliacao atual", e1);
+  // Reenvio igual (toque duplo, página aberta de novo): nada muda, nem a aprovação.
+  if (atual && atual.nota === a.nota && (atual.comentario ?? null) === comentario && JSON.stringify(atual.criterios ?? []) === JSON.stringify(criterios)) return true;
   const { error } = await s.from("avaliacoes").upsert(
     {
       pedido_id: a.pedidoId,
       papel: a.papel,
       autor_rotulo: a.autor,
       nota: a.nota,
-      criterios: a.criterios.slice(0, 8),
-      comentario: a.comentario || null,
+      criterios,
+      comentario,
+      // Avaliação mudada volta para a fila: o texto novo nunca aparece com a aprovação do antigo.
+      moderacao: "pendente",
     },
     { onConflict: "pedido_id,papel" },
   );
@@ -644,26 +730,109 @@ export type HabilitacaoFila = {
   atencao: string[];
   outros: boolean;
 };
+/** O que está sendo aprovado, por inteiro, com o WhatsApp para confirmar com a pessoa. */
+export type ConteudoFila = { nome: string; whatsapp: string | null; descricao: string; servicos: string[]; linhas: { rotulo: string; valor: string }[] };
+/** Edição de anúncio no ar: como está e como fica. */
+export type MudancaFila = { rotulo: string; antes: string; depois: string };
 export type ItemModeracao = {
   id: string;
-  tipo: "perfil" | "vaga" | "avaliacao" | "denuncia" | "motorista" | "foto";
+  tipo: "perfil" | "edicao" | "vaga" | "avaliacao" | "denuncia" | "motorista" | "foto";
   titulo: string;
   detalhe: string;
   imagem?: string;
   codigo?: string;
   habilitacao?: HabilitacaoFila;
+  conteudo?: ConteudoFila;
+  mudancas?: MudancaFila[];
+  /** Versão da edição que a equipe leu. */
+  versao?: string;
 };
+
+type LinhaFilaPerfil = {
+  id: string; usuario_id: string; nome: string; whatsapp: string | null; tipo: string; titulo: string; descricao: string; categoria: string; servicos: string[] | null;
+  regioes: string[] | null; dias: string[] | null; turnos: string[] | null; preco_min_centavos: number | null; preco_max_centavos: number | null;
+  unidade_preco: string; nivel_verificacao: number;
+};
+const COLUNAS_FILA = "id, usuario_id, nome, whatsapp, tipo, titulo, descricao, categoria, servicos, regioes, dias, turnos, preco_min_centavos, preco_max_centavos, unidade_preco, nivel_verificacao";
+const nomesRegioes = (r: string[] | null) => (r ?? []).map(demo.nomeRegiao).join(", ");
+const nomeTipoAnuncio = (t: string) => (t === "trabalho" ? "Procura diárias e freelas" : "Oferece serviços");
+
+function conteudoDoPerfil(x: LinhaFilaPerfil): ConteudoFila {
+  const dias = (x.dias ?? []).map((d) => demo.dias.find((y) => y.slug === d)?.nome ?? d).join(", ");
+  const turnos = demo.textoTurnos((x.turnos ?? []) as Turno[]);
+  return {
+    nome: x.nome,
+    whatsapp: x.whatsapp,
+    descricao: x.descricao,
+    servicos: x.servicos ?? [],
+    linhas: [
+      { rotulo: "Tipo", valor: nomeTipoAnuncio(x.tipo) },
+      { rotulo: "Profissão", valor: demo.nomeCategoria(x.categoria) },
+      { rotulo: "Preço", valor: demo.faixaPreco({ precoMin: reais(x.preco_min_centavos), precoMax: reais(x.preco_max_centavos), unidadePreco: x.unidade_preco }) },
+      { rotulo: "Atende", valor: [dias, turnos].filter(Boolean).join(" · ") || "Dias a combinar" },
+    ],
+  };
+}
+
+type LinhaEdicao = {
+  perfil_id: string; versao: string; tipo: string; titulo: string; descricao: string; servicos: string[] | null; unidade_preco: string; regioes: number[]; categorias: { slug: string } | null;
+};
+
+/** Edições de anúncios no ar que esperam aprovação, já com o anúncio atual. Sem a migração, nenhuma. */
+async function edicoesPendentes(s: SupabaseClient): Promise<{ antes: LinhaFilaPerfil; depois: LinhaFilaPerfil; versao: string }[]> {
+  const { data, error } = await s
+    .from("edicoes_perfil")
+    .select("perfil_id, versao, tipo, titulo, descricao, servicos, unidade_preco, regioes, categorias(slug)")
+    .order("criado_em")
+    .limit(100);
+  if (faltaMigracao(error)) return [];
+  falhou("fila edições", error);
+  const linhas = (data ?? []) as unknown as LinhaEdicao[];
+  if (!linhas.length) return [];
+  const [p, r] = await Promise.all([
+    s.from("vw_perfis").select(COLUNAS_FILA).eq("status", "publicado").in("id", linhas.map((l) => l.perfil_id)),
+    s.from("regioes").select("id, slug"),
+  ]);
+  falhou("anúncios das edições", p.error);
+  falhou("regiões das edições", r.error);
+  const slug = new Map((r.data ?? []).map((x) => [x.id as number, x.slug as string]));
+  const atuais = new Map(((p.data ?? []) as unknown as LinhaFilaPerfil[]).map((x) => [x.id, x]));
+  return linhas.flatMap((l) => {
+    const antes = atuais.get(l.perfil_id);
+    if (!antes) return [];
+    const depois = {
+      ...antes, tipo: l.tipo, titulo: l.titulo, descricao: l.descricao, servicos: l.servicos, unidade_preco: l.unidade_preco,
+      categoria: l.categorias?.slug ?? antes.categoria, regioes: l.regioes.map((x) => slug.get(x)).filter((x): x is string => !!x),
+    };
+    return [{ antes, depois, versao: l.versao }];
+  });
+}
+
+/** Só o que mudou, para a equipe não precisar comparar o anúncio inteiro. */
+export function mudancasDaEdicao(antes: LinhaFilaPerfil, depois: LinhaFilaPerfil): MudancaFila[] {
+  const partes: [string, (x: LinhaFilaPerfil) => string][] = [
+    ["Tipo", (x) => nomeTipoAnuncio(x.tipo)],
+    ["Profissão", (x) => demo.nomeCategoria(x.categoria)],
+    ["Título", (x) => x.titulo],
+    ["Descrição", (x) => x.descricao],
+    ["Serviços", (x) => [...(x.servicos ?? [])].sort().join(", ") || "Nenhum"],
+    ["Cidades", (x) => [...(x.regioes ?? [])].map(demo.nomeRegiao).sort().join(", ")],
+    ["Cobra", (x) => x.unidade_preco],
+  ];
+  return partes.map(([rotulo, f]) => ({ rotulo, antes: f(antes), depois: f(depois) })).filter((m) => m.antes !== m.depois);
+}
 
 export async function filaModeracao(): Promise<ItemModeracao[] | null> {
   const s = db();
   if (!s) return null;
-  const [p, o, a, d, m, f] = await Promise.all([
-    s.from("vw_perfis").select("id, usuario_id, nome, titulo, descricao, categoria, servicos, regioes, nivel_verificacao").eq("status", "em_revisao").limit(100),
-    s.from("vw_oportunidades").select("id, contratante_nome, titulo, regiao").eq("status", "em_revisao").limit(100),
+  const [p, o, a, d, m, f, edicoes] = await Promise.all([
+    s.from("vw_perfis").select(COLUNAS_FILA).eq("status", "em_revisao").limit(100),
+    s.from("vw_oportunidades").select("id, contratante_nome, whatsapp, titulo, descricao, categoria, regiao, quando, remuneracao_centavos, unidade, requisitos").eq("status", "em_revisao").limit(100),
     s.from("avaliacoes").select("id, papel, nota, comentario, criterios").eq("moderacao", "pendente").limit(100),
     s.from("denuncias").select("id, alvo_tipo, alvo_id, motivo, detalhe").eq("resolvida", false).limit(100),
     s.from("motoristas").select("id, codigo, nome, telefone, aplicativo, carro").eq("status", "pendente").limit(100),
     s.from("perfil_fotos").select("id, caminho, perfis(titulo, usuarios(nome_publico))").eq("status", "pendente").order("criado_em").limit(100),
+    edicoesPendentes(s),
   ]);
   falhou("fila fotos", f.error);
   falhou("fila motoristas", m.error);
@@ -671,11 +840,13 @@ export async function filaModeracao(): Promise<ItemModeracao[] | null> {
   falhou("fila perfis", p.error);
   falhou("fila vagas", o.error);
   falhou("fila denuncias", d.error);
+  const novos = (p.data ?? []) as unknown as LinhaFilaPerfil[];
+  const anuncios = [...novos, ...edicoes.map((e) => e.depois)];
   const [idents, habs] = await Promise.all([
-    identificacoesDasContas((p.data ?? []).map((x) => x.usuario_id as string).filter(Boolean)),
-    habilitacoesDosPerfis((p.data ?? []).map((x) => x.id as string)),
+    identificacoesDasContas(anuncios.map((x) => x.usuario_id).filter(Boolean)),
+    habilitacoesDosPerfis(anuncios.map((x) => x.id)),
   ]);
-  const habilitacaoFila = (x: { id: string; categoria: string; servicos: string[]; titulo: string; descricao: string }): HabilitacaoFila => {
+  const habilitacaoFila = (x: LinhaFilaPerfil): HabilitacaoFila => {
     const h = habs.get(x.id);
     const conselhos = conselhosExigidos({ categoria: x.categoria, servicos: x.servicos ?? [], texto: `${x.titulo} ${x.descricao}`, assistenteMei: h?.assistente_mei });
     return {
@@ -700,18 +871,41 @@ export async function filaModeracao(): Promise<ItemModeracao[] | null> {
     return ` · CNPJ ${formatarCnpj(l.cnpj!)} (${situacao}${l.razao_social ? `: ${l.razao_social}` : ""})`;
   };
   return [
-    ...(p.data ?? []).map((x) => ({
+    ...novos.map((x) => ({
       id: x.id,
       tipo: "perfil" as const,
       titulo: `${x.nome} · ${x.titulo}`,
-      detalhe: `${(x.regioes as string[]).map(demo.nomeRegiao).join(", ")} · verificação nível ${x.nivel_verificacao}${textoIdent(x.usuario_id as string)}`,
-      habilitacao: habilitacaoFila(x as { id: string; categoria: string; servicos: string[]; titulo: string; descricao: string }),
+      detalhe: `${nomesRegioes(x.regioes)} · verificação nível ${x.nivel_verificacao}${textoIdent(x.usuario_id)}`,
+      habilitacao: habilitacaoFila(x),
+      conteudo: conteudoDoPerfil(x),
+    })),
+    ...edicoes.map(({ antes, depois, versao }) => ({
+      id: depois.id,
+      tipo: "edicao" as const,
+      titulo: `${depois.nome} · ${depois.titulo}`,
+      detalhe: `A versão aprovada continua no ar · verificação nível ${depois.nivel_verificacao}${textoIdent(depois.usuario_id)}`,
+      habilitacao: habilitacaoFila(depois),
+      conteudo: conteudoDoPerfil(depois),
+      mudancas: mudancasDaEdicao(antes, depois),
+      versao,
     })),
     ...(o.data ?? []).map((x) => ({
       id: x.id,
       tipo: "vaga" as const,
       titulo: x.titulo,
       detalhe: `${x.contratante_nome} · ${demo.nomeRegiao(x.regiao)}`,
+      conteudo: {
+        nome: x.contratante_nome as string,
+        whatsapp: (x.whatsapp as string | null) ?? null,
+        descricao: x.descricao as string,
+        servicos: [],
+        linhas: [
+          { rotulo: "Profissão", valor: demo.nomeCategoria(x.categoria as string) },
+          { rotulo: "Quando", valor: x.quando as string },
+          { rotulo: "Paga", valor: demo.faixaPreco({ precoMin: reais(x.remuneracao_centavos as number | null), precoMax: undefined, unidadePreco: x.unidade as string }).replace("Preço a", "A") },
+          ...(x.requisitos ? [{ rotulo: "Requisitos", valor: x.requisitos as string }] : []),
+        ],
+      },
     })),
     ...(a.data ?? []).map((x) => ({
       id: x.id,
@@ -748,9 +942,18 @@ export async function filaModeracao(): Promise<ItemModeracao[] | null> {
 /** Código de motorista: só letras e números, 3 a 12 caracteres (é impresso no adesivo e falado na corrida). */
 export const CODIGO_MOTORISTA = /^[A-Z0-9]{3,12}$/;
 
-export async function moderar(tipo: ItemModeracao["tipo"], id: string, aprovar: boolean, codigo?: string) {
+export async function moderar(tipo: ItemModeracao["tipo"], id: string, aprovar: boolean, codigo?: string, versao?: string) {
   const s = db();
   if (!s) return true;
+  if (tipo === "edicao") {
+    const feito = versao
+      ? aprovar
+        ? await s.rpc("aplicar_edicao_perfil", { p_perfil: id, p_versao: versao }).then((x) => (falhou("aplicar edição", x.error), x.data === true))
+        : await s.from("edicoes_perfil").delete({ count: "exact" }).eq("perfil_id", id).eq("versao", versao).then((x) => (falhou("recusar edição", x.error), (x.count ?? 0) > 0))
+      : false;
+    if (!feito) throw new ErroCodigo("Esse anúncio mudou depois que a página abriu. Atualize a página e leia de novo.");
+    return true;
+  }
   const r =
     tipo === "perfil"
       ? await s.from("perfis").update({ status: aprovar ? "publicado" : "oculto" }).eq("id", id)

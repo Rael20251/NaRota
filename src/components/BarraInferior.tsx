@@ -31,6 +31,8 @@ export function BarraInferior({ logado }: { logado: boolean }) {
           <li key={t} className="relative">
             <Link
               href={href}
+              // A tela inicial não tem tela de espera: vem inteira antes do toque.
+              prefetch={href === "/" ? true : undefined}
               aria-current={ativo ? "page" : undefined}
               className={`toque flex flex-col items-center gap-0.5 py-2 text-[11px] font-semibold ${ativo ? "text-grafite" : "text-grafite/50"}`}
             >

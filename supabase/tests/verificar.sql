@@ -467,4 +467,37 @@ begin
   delete from usuarios where id = u;
 end $$;
 
+-- Edição sem tirar do ar (20261224): só a versão lida entra, tudo de uma vez, e só em anúncio publicado
+do $$
+declare u uuid; pf uuid; v1 uuid; v2 uuid := gen_random_uuid(); r record; n integer;
+begin
+  insert into usuarios (nome_publico, email, telefone) values ('Edição Teste', 'edicao@exemplo.com', '5561911130001') returning id into u;
+  insert into perfis (usuario_id, categoria_id, titulo, descricao, status) values (u, 1, 'Antes', 'Texto aprovado antes', 'publicado') returning id into pf;
+  insert into perfil_regioes select pf, id from regioes order by id limit 2;
+  insert into edicoes_perfil (perfil_id, categoria_id, tipo, titulo, descricao, servicos, unidade_preco, regioes)
+    values (pf, 2, 'trabalho', 'Depois', 'Texto novo', '{a,b}', 'por hora', array(select id from regioes order by id desc limit 1)) returning versao into v1;
+  -- A pessoa mudou de novo depois que a equipe leu.
+  update edicoes_perfil set versao = v2, titulo = 'Depois 2' where perfil_id = pf;
+  if aplicar_edicao_perfil(pf, v1) then raise exception 'aprovou uma versão que ninguém leu'; end if;
+  select titulo into r from perfis where id = pf;
+  if r.titulo <> 'Antes' then raise exception 'versão velha mexeu no anúncio'; end if;
+  update perfis set status = 'oculto' where id = pf;
+  if aplicar_edicao_perfil(pf, v2) then raise exception 'aplicou edição em anúncio fora do ar'; end if;
+  update perfis set status = 'publicado' where id = pf;
+  if not aplicar_edicao_perfil(pf, v2) then raise exception 'não aplicou a versão certa'; end if;
+  select titulo, tipo, categoria_id, status, unidade_preco into r from perfis where id = pf;
+  if r.titulo <> 'Depois 2' or r.tipo <> 'trabalho' or r.categoria_id <> 2 or r.status <> 'publicado' or r.unidade_preco <> 'por hora' then
+    raise exception 'edição aplicada pela metade: %', r;
+  end if;
+  select count(*) into n from perfil_regioes where perfil_id = pf;
+  if n <> 1 then raise exception 'cidades da edição erradas (%)', n; end if;
+  if exists (select 1 from edicoes_perfil where perfil_id = pf) then raise exception 'edição aprovada ficou na fila'; end if;
+  if has_table_privilege('anon', 'edicoes_perfil', 'select') or has_function_privilege('anon', 'aplicar_edicao_perfil(uuid, uuid)', 'execute')
+     or has_function_privilege('authenticated', 'aplicar_edicao_perfil(uuid, uuid)', 'execute') then
+    raise exception 'público alcança as edições';
+  end if;
+  if not has_function_privilege('service_role', 'aplicar_edicao_perfil(uuid, uuid)', 'execute') then raise exception 'o site não consegue aprovar edição'; end if;
+  delete from usuarios where id = u;
+end $$;
+
 \echo 'Banco OK: todas as verificações passaram.'

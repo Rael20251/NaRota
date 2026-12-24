@@ -61,7 +61,7 @@ export function MinhaConta({ conta, anuncios, vagas, motorista, extras, divulgar
           {anuncios.length ? (
             <ul className="mt-4 divide-y divide-linha">
               {anuncios.map((a) => (
-                <ItemLista key={a.id} titulo={a.titulo} detalhe={`${nomeCategoria(a.categoria)}${a.pausado ? " · em pausa" : ""}`} status={a.status}>
+                <ItemLista key={a.id} titulo={a.titulo} detalhe={`${nomeCategoria(a.categoria)}${a.pausado ? " · em pausa" : ""}${a.mudancaEmRevisao ? " · mudança em revisão, a versão de antes segue no ar" : ""}`} status={a.status}>
                   {a.status === "publicado" && <Link href={`/profissional/${a.id}`} className="underline">Ver</Link>}
                   {a.status !== "oculto" && (
                     <button

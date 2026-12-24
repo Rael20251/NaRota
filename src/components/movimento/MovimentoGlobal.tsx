@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
+import { usePathname } from "next/navigation";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
@@ -112,6 +113,39 @@ export function MovimentoGlobal() {
   return null;
 }
 
+/**
+ * Resposta ao toque: ao clicar num link do site, uma linha limão corre no topo até a página chegar.
+ * As telas com loading.tsx trocam na hora, então ali ela nem chega a aparecer.
+ */
+export function LinhaCarregando() {
+  const caminho = usePathname();
+  useEffect(() => {
+    document.documentElement.classList.remove("indo");
+  }, [caminho]);
+  useEffect(() => {
+    let limite: ReturnType<typeof setTimeout> | undefined;
+    const para = () => document.documentElement.classList.remove("indo");
+    const clique = (e: MouseEvent) => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const link = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!link || link.target === "_blank" || link.hasAttribute("download")) return;
+      const url = new URL(link.href, location.href);
+      if (url.origin !== location.origin || url.pathname === location.pathname) return;
+      document.documentElement.classList.add("indo");
+      clearTimeout(limite);
+      limite = setTimeout(para, 10000);
+    };
+    document.addEventListener("click", clique);
+    addEventListener("pageshow", para);
+    return () => {
+      clearTimeout(limite);
+      document.removeEventListener("click", clique);
+      removeEventListener("pageshow", para);
+    };
+  }, []);
+  return <div id="linha-carregando" aria-hidden="true" />;
+}
+
 /** Botão discreto de voltar ao topo: aparece depois de uma rolagem longa (classe "rolou-longe" no html). */
 export function VoltarTopo() {
   return (
@@ -134,6 +168,9 @@ export function VoltarTopo() {
  * para só mexer no HTML depois que a página inteira foi "hidratada" pelo React.
  */
 export function MovimentoPagina() {
+  // Ao sair da primeira tela, marca o html: as próximas mostram de cara o que está no alto, sem animação de entrada.
+  useLayoutEffect(() => () => document.documentElement.classList.add("navegou"), []);
+
   useEffect(() => {
     const mm = gsap.matchMedia();
     const limpezas: (() => void)[] = [];
@@ -143,6 +180,9 @@ export function MovimentoPagina() {
       (ctx) => {
         const { anima, fino } = ctx.conditions as { anima: boolean; fino: boolean };
         const todos = (s: string) => gsap.utils.toArray<HTMLElement>(s);
+        const navegou = document.documentElement.classList.contains("navegou");
+        /** Já está na tela numa troca de página: aparece pronto, na hora. */
+        const semEntrada = (el: Element) => navegou && el.getBoundingClientRect().top < innerHeight;
 
         if (!anima) {
           gsap.set("[data-revela], [data-revela-texto], [data-revela-grupo] > *", { clearProps: "all", autoAlpha: 1 });
@@ -152,12 +192,14 @@ export function MovimentoPagina() {
 
         // Entrada ao rolar.
         todos("[data-revela]").forEach((el) => {
+          if (semEntrada(el)) return;
           gsap.fromTo(el, { autoAlpha: 0, y: 14 }, {
             autoAlpha: 1, y: 0, duration: 0.5, ease: "power2.out", delay: Number(el.dataset.atraso ?? 0),
             scrollTrigger: { trigger: el, start: "top 92%", once: true },
           });
         });
         todos("[data-revela-grupo]").forEach((g) => {
+          if (semEntrada(g)) return;
           gsap.fromTo(g.children, { autoAlpha: 0, y: 14 }, {
             autoAlpha: 1, y: 0, duration: 0.5, ease: "power2.out", stagger: 0.05,
             scrollTrigger: { trigger: g, start: "top 90%", once: true },
@@ -165,7 +207,7 @@ export function MovimentoPagina() {
         });
 
         // Texto linha por linha (espera as fontes para medir as linhas certas).
-        const textos = todos("[data-revela-texto]");
+        const textos = todos("[data-revela-texto]").filter((el) => !semEntrada(el));
         document.fonts.ready.then(() => {
           textos.forEach((el) => {
             if (!el.isConnected) return;

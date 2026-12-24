@@ -3,19 +3,51 @@
 import { useState } from "react";
 import { enviar } from "@/lib/enviar";
 import { Cartao } from "./ui";
-import type { HabilitacaoFila } from "@/lib/repo";
+import type { ConteudoFila, HabilitacaoFila, ItemModeracao, MudancaFila } from "@/lib/repo";
 import { LINK_VALIDAR_PF } from "@/lib/regras";
 
 type Estado = "pendente" | "aprovado" | "oculto";
-type Item = { id: string; tipo: string; titulo: string; detalhe: string; estado: Estado; imagem?: string; codigo?: string; habilitacao?: HabilitacaoFila };
-export type ItemFila = { id: string; tipo: "perfil" | "vaga" | "avaliacao" | "denuncia" | "motorista" | "foto"; titulo: string; detalhe: string; imagem?: string; codigo?: string; habilitacao?: HabilitacaoFila };
+type Item = {
+  id: string; tipo: string; titulo: string; detalhe: string; estado: Estado; imagem?: string; codigo?: string; habilitacao?: HabilitacaoFila;
+  conteudo?: ConteudoFila; mudancas?: MudancaFila[]; versao?: string;
+};
+export type ItemFila = ItemModeracao;
 export type Numeros = { perfis: number; vagas: number; contatosSemana: number };
 
-const nomeTipo = { perfil: "Perfil novo", vaga: "Vaga nova", avaliacao: "Avaliação", denuncia: "Denúncia", motorista: "Motorista parceiro", foto: "Foto nova" } as const;
-const tipoApi: Record<string, ItemFila["tipo"] | undefined> = { "Perfil novo": "perfil", "Vaga nova": "vaga", "Avaliação": "avaliacao", "Denúncia": "denuncia", "Motorista parceiro": "motorista", "Foto nova": "foto" };
+const nomeTipo = { perfil: "Perfil novo", edicao: "Anúncio editado", vaga: "Vaga nova", avaliacao: "Avaliação", denuncia: "Denúncia", motorista: "Motorista parceiro", foto: "Foto nova" } as const;
+const tipoApi: Record<string, ItemFila["tipo"] | undefined> = { "Perfil novo": "perfil", "Anúncio editado": "edicao", "Vaga nova": "vaga", "Avaliação": "avaliacao", "Denúncia": "denuncia", "Motorista parceiro": "motorista", "Foto nova": "foto" };
 
 const inicial: Item[] = [
-  { id: "a1", tipo: "Perfil novo", titulo: "Joana R. · Diarista", detalhe: "Asa Sul e Asa Norte · telefone confirmado", estado: "pendente" },
+  {
+    id: "a1", tipo: "Perfil novo", titulo: "Joana R. · Diarista", detalhe: "Asa Sul e Asa Norte · telefone confirmado", estado: "pendente",
+    conteudo: {
+      nome: "Joana R.", whatsapp: "5561900000001",
+      descricao: "Faço faxina completa e passo roupa. Levo meus produtos se precisar. Tenho referências de clientes da Asa Sul.",
+      servicos: ["Faxina completa", "Passar roupa", "Limpeza pós-obra"],
+      linhas: [
+        { rotulo: "Tipo", valor: "Oferece serviços" },
+        { rotulo: "Profissão", valor: "Diarista" },
+        { rotulo: "Preço", valor: "R$ 160 a R$ 200 por diária" },
+        { rotulo: "Atende", valor: "Segunda, Terça, Quinta · Manhã" },
+      ],
+    },
+  },
+  {
+    id: "a6", tipo: "Anúncio editado", titulo: "Carlos M. · Eletricista residencial", detalhe: "A versão aprovada continua no ar · verificação nível 1", estado: "pendente",
+    conteudo: {
+      nome: "Carlos M.", whatsapp: "5561900000002",
+      descricao: "Instalo chuveiro, tomada e ventilador de teto. Atendo no mesmo dia.",
+      servicos: ["Chuveiro", "Tomadas", "Ventilador de teto"],
+      linhas: [
+        { rotulo: "Tipo", valor: "Oferece serviços" },
+        { rotulo: "Preço", valor: "R$ 80 por visita" },
+      ],
+    },
+    mudancas: [
+      { rotulo: "Descrição", antes: "Instalo chuveiro e tomada.", depois: "Instalo chuveiro, tomada e ventilador de teto. Atendo no mesmo dia." },
+      { rotulo: "Cidades", antes: "Taguatinga", depois: "Ceilândia, Taguatinga" },
+    ],
+  },
   { id: "a2", tipo: "Perfil novo", titulo: "Rafael T. · Garçom", detalhe: "Águas Claras · sem documento", estado: "pendente" },
   { id: "a3", tipo: "Vaga nova", titulo: "Ajudante de obra · Taguatinga", detalhe: "R$ 120 por dia · obra particular", estado: "pendente" },
   { id: "a4", tipo: "Denúncia", titulo: "Vaga “Trabalhe em casa R$ 500/dia”", detalhe: "Motivo: pede dinheiro adiantado (3 denúncias)", estado: "pendente" },
@@ -39,7 +71,7 @@ export function Admin({ fila, numeros }: { fila?: ItemFila[]; numeros?: Numeros 
       setErro("");
       // Denúncia: "Ocultar anúncio" oculta o perfil ou a vaga e encerra; "Arquivar" só encerra.
       const codigo = tipo === "motorista" && estado === "aprovado" && codigos[id] && codigos[id] !== item.codigo ? codigos[id] : undefined;
-      const r = await enviar("/api/admin/moderar", { tipo, id, aprovar: estado === "aprovado", codigo });
+      const r = await enviar("/api/admin/moderar", { tipo, id, aprovar: estado === "aprovado", codigo, versao: item.versao });
       if (!r.ok) return setErro(r.erro);
     }
     setItens((atual) => atual.map((i) => (i.id === id ? { ...i, estado } : i)));
@@ -72,15 +104,17 @@ export function Admin({ fila, numeros }: { fila?: ItemFila[]; numeros?: Numeros 
           .map((i) => (
             <li key={i.id}>
               <Cartao className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex items-start gap-3">
+                <div className="flex min-w-0 items-start gap-3">
                   {i.imagem && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <a href={i.imagem} target="_blank" rel="noopener noreferrer"><img src={i.imagem} alt="" className="h-24 w-24 shrink-0 rounded-xl object-cover" /></a>
                   )}
-                  <div>
+                  <div className="min-w-0 break-words">
                   <p className="text-xs font-bold uppercase tracking-wider text-grafite/50">{i.tipo}</p>
                   <p className="font-bold">{i.titulo}</p>
                   <p className="text-sm text-grafite/60">{i.detalhe}</p>
+                  {i.estado === "pendente" && i.mudancas && <Mudancas lista={i.mudancas} />}
+                  {i.estado === "pendente" && i.conteudo && <Conteudo c={i.conteudo} tipo={i.tipo} aberto={!i.mudancas} />}
                   {i.habilitacao && i.estado === "pendente" && (
                     <Habilitacao
                       h={i.habilitacao}
@@ -136,6 +170,66 @@ export function Admin({ fila, numeros }: { fila?: ItemFila[]; numeros?: Numeros 
           ))}
       </ul>
     </div>
+  );
+}
+
+const assuntoWhatsapp: Record<string, string> = {
+  "Perfil novo": "Recebemos seu anúncio e quero só confirmar que é você mesmo antes de publicar.",
+  "Anúncio editado": "Recebemos a mudança no seu anúncio e quero confirmar com você antes de publicar.",
+  "Vaga nova": "Recebemos sua vaga e quero só confirmar com você antes de publicar.",
+};
+
+/** O anúncio como o público vai ler, e o botão para confirmar com a pessoa antes de aprovar. */
+function Conteudo({ c, tipo, aberto }: { c: ConteudoFila; tipo: string; aberto: boolean }) {
+  const texto = `Oi, ${c.nome.split(" ")[0]}! Aqui é da equipe do NaRota. ${assuntoWhatsapp[tipo] ?? ""}`.trim();
+  return (
+    <>
+      <details open={aberto} className="mt-2 rounded-xl bg-nevoa p-3 text-sm">
+        <summary className="cursor-pointer font-bold">Anúncio completo</summary>
+        <p className="mt-2 whitespace-pre-line">{c.descricao}</p>
+        {c.servicos.length > 0 && (
+          <ul className="mt-2 flex flex-wrap gap-1.5" aria-label="Serviços">
+            {c.servicos.map((x) => <li key={x} className="rounded-full bg-white px-2.5 py-1 text-xs font-semibold ring-1 ring-linha">{x}</li>)}
+          </ul>
+        )}
+        <dl className="mt-2 space-y-0.5">
+          {c.linhas.map((l) => (
+            <div key={l.rotulo} className="flex flex-wrap gap-x-1.5">
+              <dt className="font-semibold">{l.rotulo}:</dt>
+              <dd className="text-grafite/70">{l.valor}</dd>
+            </div>
+          ))}
+        </dl>
+      </details>
+      {c.whatsapp ? (
+        <a
+          href={`https://wa.me/${c.whatsapp}?text=${encodeURIComponent(texto)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-2 inline-flex rounded-full bg-white px-4 py-2 text-sm font-bold ring-1 ring-linha"
+        >
+          Confirmar no WhatsApp
+        </a>
+      ) : (
+        <p className="mt-2 text-sm font-semibold text-red-700">Sem número de WhatsApp.</p>
+      )}
+    </>
+  );
+}
+
+/** O que mudou em um anúncio que já está no ar. */
+function Mudancas({ lista }: { lista: MudancaFila[] }) {
+  if (!lista.length) return <p className="mt-2 text-sm">A mudança ficou igual ao que já está no ar. Pode aprovar.</p>;
+  return (
+    <dl className="mt-2 space-y-2 rounded-xl bg-amber-50 p-3 text-sm ring-1 ring-amber-200">
+      {lista.map((m) => (
+        <div key={m.rotulo}>
+          <dt className="font-bold">{m.rotulo}</dt>
+          <dd className="whitespace-pre-line text-grafite/60"><span className="font-semibold">No ar:</span> {m.antes}</dd>
+          <dd className="whitespace-pre-line"><span className="font-semibold">Vai ficar:</span> {m.depois}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
