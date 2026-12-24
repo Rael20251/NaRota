@@ -4,7 +4,6 @@ import { GerarPix } from "@/components/PagarPix";
 import { Pagina } from "@/components/Pagina";
 import { Cartao, estiloBotaoEscuro, estiloCampo } from "@/components/ui";
 import { nomeRegiao } from "@/lib/catalogo";
-import { reais } from "@/lib/dados";
 import { alvoDoDestaque, ehProduto, pixAtivo, planos, vagasDoDestaque } from "@/lib/pagamentos";
 
 export const metadata: Metadata = { title: "Pagar destaque · NaRota", robots: { index: false } };
@@ -22,16 +21,17 @@ export default async function PagarDestaque({ searchParams }: { searchParams: Pr
   const b = await searchParams;
   const produto = ehProduto(b.plano) ? b.plano : "perfil_30d";
   const plano = planos[produto];
+  const valor = (plano.valorCentavos / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
   const id = (plano.alvo === "perfil" ? b.perfil : b.vaga) ?? idDoLink(b.link);
   const alvo = id ? await alvoDoDestaque(plano.alvo, id) : null;
   const vagas = alvo?.tipo === "perfil" ? await vagasDoDestaque(alvo.id) : null;
   const lotado = !!vagas && !vagas.livres.length;
 
   return (
-    <Pagina coluna="estreita" titulo={plano.nome} sub={`${reais(plano.valorCentavos / 100)} · ${plano.detalhe}`}>
+    <Pagina coluna="estreita" titulo={plano.nome} sub={`${valor} · ${plano.detalhe}`}>
       <Cartao>
         <p className="text-sm font-semibold text-grafite/60">Valor</p>
-        <p className="text-4xl font-extrabold">{(plano.valorCentavos / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</p>
+        <p className="text-4xl font-extrabold">{valor}</p>
         <p className="mt-1 text-sm text-grafite/60">Pagamento avulso por Pix. Não renova sozinho. Aparece marcado como Patrocinado.</p>
 
         {!pixAtivo() ? (
