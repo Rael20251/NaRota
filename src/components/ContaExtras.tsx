@@ -48,7 +48,7 @@ export function MeuDesempenho({ d }: { d: Desempenho }) {
         <Numero v={d.fecharam} t="serviços fechados" />
         <Numero v={d.nota == null ? "–" : d.nota.toFixed(1)} t={`nota (${d.avaliacoes} avaliações)`} />
       </div>
-      <p className="mt-2 text-xs text-grafite/50">
+      <p className="mt-2 text-xs text-grafite/60">
         {d.visitas30} visitas e {d.orcamentos30} pedidos de orçamento nos últimos 30 dias.
       </p>
       {d.dicas.length > 0 && (
@@ -83,7 +83,7 @@ export function PedidosParaVoce({ pedidos }: { pedidos: PedidoRecebido[] }) {
                 <p className="font-bold">
                   {p.nome.split(" ")[0]} · {nomeRegiao(p.regiao)}
                 </p>
-                <span className="text-xs text-grafite/50">{dataBr(p.em)}</span>
+                <span className="text-xs text-grafite/60">{dataBr(p.em)}</span>
               </div>
               <p className="text-sm">{p.descricao}</p>
               {p.quando && <p className="text-sm text-grafite/60">Para quando: {p.quando}</p>}
@@ -171,7 +171,7 @@ export function Avisos({ inicial, ligados }: { inicial: boolean; ligados: boolea
           <span className="sr-only">Receber avisos</span>
         </button>
       </div>
-      {!ligados && <p className="mt-2 text-xs text-grafite/50">Os avisos começam a sair em breve.</p>}
+      {!ligados && <p className="mt-2 text-xs text-grafite/60">Os avisos começam a sair em breve.</p>}
       {erro && <p role="alert" className="mt-2 text-sm font-semibold text-red-700">{erro}</p>}
     </Cartao>
   );

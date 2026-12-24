@@ -49,7 +49,7 @@ export default async function OportunidadePage({ params }: Props) {
             )}
           </dl>
           <p className="mt-5 whitespace-pre-line">{o.descricao}</p>
-          <p className="mt-5 text-xs text-grafite/50">Publicada em {dataCurta(o.publicadaEm)}</p>
+          <p className="mt-5 text-xs text-grafite/60">Publicada em {dataCurta(o.publicadaEm)}</p>
         </Cartao>
         <aside className="space-y-4">
           <Cartao>

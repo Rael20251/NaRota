@@ -25,7 +25,7 @@ export function QuadroOrigens({ linhas, nomes, site, demonstracao }: { linhas: L
       ) : (
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[560px] text-left text-sm">
-            <thead className="text-xs uppercase tracking-wider text-grafite/50">
+            <thead className="text-xs uppercase tracking-wider text-grafite/60">
               <tr>
                 <th className="py-2 pr-3 font-bold">Origem</th>
                 <th className="py-2 pr-3 text-right font-bold">Pessoas 7 dias</th>

@@ -28,7 +28,7 @@ input[type="checkbox"], input[type="radio"] { flex-shrink: 0; width: 1.25rem; he
   /* Título de um cartão ou bloco dentro da página. */
   .titulo-cartao { @apply font-titulo text-lg font-extrabold leading-snug; }
   /* Rótulo pequeno em maiúsculas acima de um grupo ("ÁGUAS CLARAS", "PROFISSIONAIS"). */
-  .sobretitulo { @apply text-xs font-bold uppercase tracking-wider text-grafite/50; }
+  .sobretitulo { @apply text-xs font-bold uppercase tracking-wider text-grafite/60; }
   /* Texto de apoio logo abaixo de um título. */
   .texto-apoio { @apply text-sm leading-relaxed text-grafite/60; }
   /* Toque com "mola": o elemento afunda um pouco e volta. */

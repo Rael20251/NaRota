@@ -68,7 +68,7 @@ export default async function PagarDestaque({ searchParams }: { searchParams: Pr
               Link do seu {plano.alvo === "perfil" ? "perfil" : "anúncio de vaga"}
               <input name="link" required placeholder={plano.alvo === "perfil" ? "link do seu perfil (…/profissional/…)" : "link da sua vaga (…/oportunidade/…)"} className={`${estiloCampo} mt-1`} />
             </label>
-            <p className="mt-1 text-xs text-grafite/50">
+            <p className="mt-1 text-xs text-grafite/60">
               Dica: abra seu {plano.alvo === "perfil" ? "perfil" : "anúncio"} e toque em “Destacar”, que já traz tudo preenchido.
             </p>
             <button className={`${estiloBotaoEscuro} mt-4 w-full`}>Continuar</button>

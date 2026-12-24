@@ -104,7 +104,7 @@ export default async function Profissionais() {
                         <IconeProfissao slug={v.categoria} tamanho="sm" />
                         <span className="min-w-0 leading-tight">
                           <span className="block truncate text-[13px] font-semibold">{nomeCurto(v.categoria)}</span>
-                          <span className={`block text-xs ${v.restantes ? "font-bold text-verde" : "text-grafite/50"}`}>
+                          <span className={`block text-xs ${v.restantes ? "font-bold text-verde" : "text-grafite/60"}`}>
                             {v.restantes ? `${v.restantes} ${v.restantes === 1 ? "vaga" : "vagas"}` : "esgotado"}
                           </span>
                         </span>
@@ -115,7 +115,7 @@ export default async function Profissionais() {
               </div>
             );
           })}
-          <p className="relative mt-4 flex items-start gap-2 text-xs text-grafite/55">
+          <p className="relative mt-4 flex items-start gap-2 text-xs text-grafite/60">
             <Star aria-hidden="true" className="mt-0.5 h-3.5 w-3.5 shrink-0" />
             Vale para todas as profissões e cidades do DF e do Entorno. O selo entra sozinho na aprovação.
           </p>

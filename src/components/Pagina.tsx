@@ -116,7 +116,7 @@ export function Rodape() {
           <p className="font-titulo text-2xl font-extrabold leading-tight sm:text-3xl">
             Quem resolve aí <span className="text-limao">na sua região.</span>
           </p>
-          <p className="mt-2 text-sm text-white/50">Brasília, DF e Entorno · sem taxa por contato</p>
+          <p className="mt-2 text-sm text-white/60">Brasília, DF e Entorno · sem taxa por contato</p>
         </div>
         <nav className="grid grid-cols-2 gap-x-8 gap-y-2 text-sm text-white/60" data-revela-grupo>
           {links.map((l) => (
@@ -127,7 +127,7 @@ export function Rodape() {
           ))}
         </nav>
       </div>
-      <p className="mx-auto max-w-5xl px-4 pt-8 text-xs text-white/40">O NaRota não intermedeia pagamentos e não cobra por contato.</p>
+      <p className="mx-auto max-w-5xl px-4 pt-8 text-xs text-white/60">O NaRota não intermedeia pagamentos e não cobra por contato.</p>
       {/* Nome gigante, vazado e inteiro, de ponta a ponta da coluna (sem corte nas bordas). */}
       <div className="pointer-events-none mx-auto max-w-5xl select-none px-4 pb-6 pt-8 sm:pb-10" aria-hidden="true">
         <p data-revela className="text-center font-titulo text-[24vw] font-extrabold leading-[.9] tracking-tighter sm:text-[13.5rem]">

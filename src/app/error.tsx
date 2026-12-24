@@ -21,7 +21,7 @@ export default function Erro({ error, reset }: { error: Error & { digest?: strin
           <button type="button" onClick={reset} className={estiloBotao}>Tentar de novo</button>
           <Link href="/" className="text-sm font-semibold underline">Voltar ao início</Link>
         </div>
-        {error.digest && <p className="mt-4 text-xs text-grafite/40">Código do erro: {error.digest}</p>}
+        {error.digest && <p className="mt-4 text-xs text-grafite/60">Código do erro: {error.digest}</p>}
       </div>
     </main>
   );

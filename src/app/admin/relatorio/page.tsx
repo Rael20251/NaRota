@@ -26,7 +26,7 @@ function Numero({ v, t, ajuda }: { v: string; t: string; ajuda?: string }) {
     <div className="rounded-2xl bg-nevoa p-3 print:border print:border-linha">
       <p className="font-titulo text-2xl font-extrabold leading-none">{v}</p>
       <p className="mt-1 text-xs font-semibold text-grafite/60">{t}</p>
-      {ajuda && <p className="mt-0.5 text-[11px] text-grafite/50">{ajuda}</p>}
+      {ajuda && <p className="mt-0.5 text-[11px] text-grafite/60">{ajuda}</p>}
     </div>
   );
 }
@@ -75,7 +75,7 @@ export default async function RelatorioPage({ searchParams }: { searchParams: Pr
               {m.indicadores.map((i) => (
                 <tr key={i.chave}>
                   <td className="py-2">{i.nome}</td>
-                  <td className="whitespace-nowrap py-2 text-right font-bold">{num(i.valor)} <span className="font-normal text-grafite/50">de {num(i.meta)}</span></td>
+                  <td className="whitespace-nowrap py-2 text-right font-bold">{num(i.valor)} <span className="font-normal text-grafite/60">de {num(i.meta)}</span></td>
                   <td className="w-16 py-2 text-right">{i.valor >= i.meta ? "✓" : `${Math.round((i.valor / i.meta) * 100)}%`}</td>
                 </tr>
               ))}
@@ -114,13 +114,13 @@ export default async function RelatorioPage({ searchParams }: { searchParams: Pr
           {r.motoristas.length ? (
             <div className="mt-3 overflow-x-auto">
               <table className="w-full min-w-[520px] text-sm">
-                <thead className="text-left text-xs uppercase tracking-wider text-grafite/50">
+                <thead className="text-left text-xs uppercase tracking-wider text-grafite/60">
                   <tr><th className="py-2">Motorista</th><th className="text-right">Acessos</th><th className="text-right">Contas</th><th className="text-right">Contatos</th><th className="text-right">Pagos</th><th className="text-right">Receita</th></tr>
                 </thead>
                 <tbody className="divide-y divide-linha">
                   {r.motoristas.map((x) => (
                     <tr key={x.codigo}>
-                      <td className="py-2"><b>{x.nome}</b> <span className="text-grafite/50">{x.codigo}{x.status !== "ativo" ? ` · ${x.status}` : ""}</span></td>
+                      <td className="py-2"><b>{x.nome}</b> <span className="text-grafite/60">{x.codigo}{x.status !== "ativo" ? ` · ${x.status}` : ""}</span></td>
                       <td className="text-right">{num(x.acessos)}</td>
                       <td className="text-right">{num(x.contas)}</td>
                       <td className="text-right">{num(x.contatos)}</td>

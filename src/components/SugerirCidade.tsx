@@ -58,21 +58,21 @@ export function SugerirCidade({ cidadeInicial = "", ufInicial = "" }: { cidadeIn
         </label>
       </div>
       <label className="block text-sm font-semibold">
-        Seu nome <span className="font-normal text-grafite/50">(opcional)</span>
+        Seu nome <span className="font-normal text-grafite/60">(opcional)</span>
         <input maxLength={60} value={f.nome} onChange={muda("nome")} className={`${estiloCampo} mt-1`} />
       </label>
       <label className="block text-sm font-semibold">
-        WhatsApp ou e-mail para avisarmos <span className="font-normal text-grafite/50">(opcional)</span>
+        WhatsApp ou e-mail para avisarmos <span className="font-normal text-grafite/60">(opcional)</span>
         <input maxLength={80} value={f.contato} onChange={muda("contato")} className={`${estiloCampo} mt-1`} />
       </label>
       <label className="block text-sm font-semibold">
-        Recado <span className="font-normal text-grafite/50">(opcional)</span>
+        Recado <span className="font-normal text-grafite/60">(opcional)</span>
         <textarea maxLength={400} rows={2} value={f.recado} onChange={muda("recado")} className={`${estiloCampo} mt-1`} placeholder="Ex.: aqui falta diarista de confiança" />
       </label>
       <CampoIsca ref={isca} />
       {erro && <p role="alert" className="text-sm font-semibold text-red-700">{erro}</p>}
       <button type="submit" disabled={enviando} className={`${estiloBotao} w-full`}>{enviando ? "Enviando…" : "Sugerir minha cidade"}</button>
-      <p className="text-xs text-grafite/50">Usamos o contato só para avisar quando o NaRota chegar aí. A sugestão é apagada depois de 1 ano.</p>
+      <p className="text-xs text-grafite/60">Usamos o contato só para avisar quando o NaRota chegar aí. A sugestão é apagada depois de 1 ano.</p>
     </form>
   );
 }

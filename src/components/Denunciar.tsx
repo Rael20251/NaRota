@@ -52,7 +52,7 @@ export function Denunciar({ alvo, alvoTipo, alvoId }: { alvo: string; alvoTipo: 
         ))}
       </fieldset>
       <label className="mt-4 block text-sm font-semibold">
-        O que aconteceu? <span className="font-normal text-grafite/50">(opcional)</span>
+        O que aconteceu? <span className="font-normal text-grafite/60">(opcional)</span>
         <textarea value={detalhe} onChange={(e) => setDetalhe(e.target.value)} rows={3} className={`${estiloCampo} mt-1`} />
       </label>
       <button disabled={!motivo || enviando} onClick={enviarDenuncia} className={`${estiloBotao} mt-5 w-full`}>

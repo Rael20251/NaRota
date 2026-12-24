@@ -27,7 +27,7 @@ export function Estrelas({ nota, tamanho = "text-base" }: { nota: number; tamanh
 /** Selo de verificação: um só estilo, texto verde com ícone. Sem verificação, não mostra nada chamativo. */
 export function Selo({ nivel }: { nivel: number }) {
   const n = niveisVerificacao[nivel];
-  if (nivel === 0) return <span className="text-xs text-grafite/50">{n.nome}</span>;
+  if (nivel === 0) return <span className="text-xs text-grafite/60">{n.nome}</span>;
   const Icone = nivel >= 2 ? BadgeCheck : Phone;
   return (
     <span title={n.texto} className="inline-flex items-center gap-1 text-xs font-semibold text-verde">
@@ -63,7 +63,7 @@ export function CartaoPerfil({ p }: { p: Perfil }) {
           <span className="font-titulo text-base font-bold">{p.nome}</span>
           {emDestaque(p) && <Etiqueta>Destaque</Etiqueta>}
           {p.fundador && <Etiqueta escura>Fundador</Etiqueta>}
-          {p.pausado && <span className="text-xs font-semibold text-grafite/50">Em pausa</span>}
+          {p.pausado && <span className="text-xs font-semibold text-grafite/60">Em pausa</span>}
         </div>
         <p className="truncate text-sm text-grafite/60">{p.titulo}</p>
         <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
@@ -71,14 +71,14 @@ export function CartaoPerfil({ p }: { p: Perfil }) {
             <span className="flex items-center gap-1">
               <span className="text-amber-500" aria-hidden="true">★</span>
               <b>{media.toFixed(1).replace(".", ",")}</b>
-              <span className="text-grafite/50">({p.avaliacoes.length})</span>
+              <span className="text-grafite/60">({p.avaliacoes.length})</span>
             </span>
           ) : (
-            <span className="text-grafite/50">Novo no NaRota</span>
+            <span className="text-grafite/60">Novo no NaRota</span>
           )}
           <Selo nivel={p.verificacao} />
         </div>
-        <p className="mt-1 truncate text-xs text-grafite/50">{p.regioes.map(nomeRegiao).join(", ")}</p>
+        <p className="mt-1 truncate text-xs text-grafite/60">{p.regioes.map(nomeRegiao).join(", ")}</p>
         <p className="mt-1.5 font-semibold">{faixaPreco(p)}</p>
       </div>
       <ChevronRight aria-hidden="true" className="mt-1 hidden h-5 w-5 shrink-0 text-grafite/30 transition group-hover:translate-x-0.5 sm:block" />
@@ -102,14 +102,14 @@ export function CartaoOportunidade({ o }: { o: Oportunidade }) {
           {o.contratante} · {nomeRegiao(o.regiao)}
         </p>
         <p className="mt-1.5 text-sm">{o.quando}</p>
-        <p className="mt-1 text-xs text-grafite/50">
+        <p className="mt-1 text-xs text-grafite/60">
           {nomeTipo(o.tipo)} · {nomeCategoria(o.categoria)}
         </p>
       </div>
       {o.remuneracao && (
         <div className="shrink-0 text-right">
           <p className="font-titulo text-lg font-extrabold">{reais(o.remuneracao)}</p>
-          <p className="text-xs text-grafite/50">{o.unidade}</p>
+          <p className="text-xs text-grafite/60">{o.unidade}</p>
         </div>
       )}
     </Link>
@@ -175,4 +175,12 @@ export function CampoIsca({ ref }: { ref: React.Ref<HTMLInputElement> }) {
       className="pointer-events-none absolute -left-[9999px] h-px w-px opacity-0"
     />
   );
+}
+
+/** Ao lado de um botão que ainda não libera: diz o que falta preencher. Some quando está tudo certo. */
+export function Falta({ itens }: { itens: (string | false)[] }) {
+  const falta = itens.filter(Boolean) as string[];
+  if (!falta.length) return null;
+  const lista = falta.length > 1 ? `${falta.slice(0, -1).join(", ")} e ${falta.at(-1)}` : falta[0];
+  return <p className="mt-2 text-sm text-grafite/60">Falta: {lista}.</p>;
 }

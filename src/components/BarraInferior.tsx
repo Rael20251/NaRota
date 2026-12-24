@@ -34,7 +34,7 @@ export function BarraInferior({ logado }: { logado: boolean }) {
               // A tela inicial não tem tela de espera: vem inteira antes do toque.
               prefetch={href === "/" ? true : undefined}
               aria-current={ativo ? "page" : undefined}
-              className={`toque flex flex-col items-center gap-0.5 py-2 text-[11px] font-semibold ${ativo ? "text-grafite" : "text-grafite/50"}`}
+              className={`toque flex flex-col items-center gap-0.5 py-2 text-[11px] font-semibold ${ativo ? "text-grafite" : "text-grafite/60"}`}
             >
               <span className="grid h-7 w-14 place-items-center">
                 <Icone aria-hidden="true" className="h-5 w-5" strokeWidth={ativo ? 2.4 : 2} />

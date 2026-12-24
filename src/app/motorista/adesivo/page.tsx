@@ -38,9 +38,9 @@ export default async function Adesivo({ searchParams }: { searchParams: Promise<
         <div className="relative mt-[0.55cm] flex items-end justify-between gap-2">
           <div>
             <p className="text-[11px] font-bold">Faz algum serviço? <span className="text-limao">Anuncie grátis.</span></p>
-            <p className="mt-0.5 text-[9px] text-white/50">Sem taxa. Fale direto com o profissional.</p>
+            <p className="mt-0.5 text-[9px] text-white/60">Sem taxa. Fale direto com o profissional.</p>
           </div>
-          <p className="shrink-0 text-[8px] tracking-widest text-white/40">PARCEIRO {codigo}</p>
+          <p className="shrink-0 text-[8px] tracking-widest text-white/60">PARCEIRO {codigo}</p>
         </div>
       </section>
     </main>

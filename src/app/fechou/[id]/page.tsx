@@ -19,7 +19,7 @@ export default async function FechouPage({
   return (
     <Pagina coluna="estreita">
       <Fechou id={id} token={pedido.token} nome={pedido.nomeProfissional ?? pedido.tituloVaga ?? "o profissional"} papel={pedido.papel} />
-      <p className="mx-auto mt-6 max-w-md text-center text-xs text-grafite/50">
+      <p className="mx-auto mt-6 max-w-md text-center text-xs text-grafite/60">
         Guarde este link: é por ele que você conta se fechou e avalia depois.
       </p>
     </Pagina>

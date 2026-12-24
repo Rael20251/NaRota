@@ -151,7 +151,7 @@ export function MinhaConta({ conta, anuncios, vagas, motorista, extras, divulgar
 
       <div className="space-y-4">
         <Cartao>
-          <p className="text-xs font-bold uppercase tracking-wider text-grafite/50">Seu plano</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-grafite/60">Seu plano</p>
           <p className="mt-1 text-2xl font-extrabold">{conta.plano === "pro" ? "Pro" : "Grátis"}</p>
           {conta.proAte && <p className="text-sm text-grafite/60">Prêmio de Fundador, até {new Date(conta.proAte).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}</p>}
           <ul className="mt-3 space-y-1 text-sm text-grafite/70">
@@ -450,7 +450,7 @@ function Motorista({ motorista, temTelefone, aoPedir }: { motorista: MotoristaDa
   if (motorista?.status === "ativo") {
     return (
       <Cartao>
-        <p className="text-xs font-bold uppercase tracking-wider text-grafite/50">Motorista parceiro</p>
+        <p className="text-xs font-bold uppercase tracking-wider text-grafite/60">Motorista parceiro</p>
         <p className="mt-1 text-2xl font-extrabold tracking-wider">{motorista.codigo}</p>
         <p className="mt-1 text-sm text-grafite/60">Seu código está ativo. Veja quantas pessoas vieram pelo seu QR e imprima o adesivo.</p>
         <Link href="/indicacoes" className={`${estiloBotao} mt-4 w-full`}>Minhas indicações</Link>
@@ -461,7 +461,7 @@ function Motorista({ motorista, temTelefone, aoPedir }: { motorista: MotoristaDa
   if (motorista) {
     return (
       <Cartao>
-        <p className="text-xs font-bold uppercase tracking-wider text-grafite/50">Motorista parceiro</p>
+        <p className="text-xs font-bold uppercase tracking-wider text-grafite/60">Motorista parceiro</p>
         <p className="mt-2 text-sm text-grafite/70">
           {motorista.status === "pendente"
             ? `Pedido recebido. Vamos conferir e falar com você pelo WhatsApp. Seu código será ${motorista.codigo}.`
