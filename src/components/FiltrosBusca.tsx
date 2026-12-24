@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { CalendarDays, ChevronDown, MapPin, Search, X } from "lucide-react";
 import { Gaveta } from "./Gaveta";
@@ -24,6 +24,7 @@ export function FiltrosBusca({
   dias: Opcao[];
 }) {
   const router = useRouter();
+  const [buscando, comecar] = useTransition();
   const caminho = usePathname();
   const [aberta, setAberta] = useState<"" | "regiao" | "dia" | "categoria">("");
   const [busca, setBusca] = useState(f.q ?? "");
@@ -34,7 +35,7 @@ export function FiltrosBusca({
     const novo = { ...f, ...mudar };
     const qs = new URLSearchParams(Object.entries(novo).filter(([, v]) => v) as [string, string][]).toString();
     setAberta("");
-    router.push(`${caminho}${qs ? `?${qs}` : ""}`, { scroll: false });
+    comecar(() => router.push(`${caminho}${qs ? `?${qs}` : ""}`, { scroll: false }));
   }
 
   const nomeCidade = grupos.flatMap((g) => g.regioes).find((r) => r.slug === f.regiao)?.nome;
@@ -43,7 +44,7 @@ export function FiltrosBusca({
   const semAcento = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
   return (
-    <div className="grid min-w-0 grid-cols-1 gap-3">
+    <div className="grid min-w-0 grid-cols-1 gap-3" data-pendente={buscando ? "sim" : undefined} aria-busy={buscando}>
       <form
         role="search"
         onSubmit={(e) => {
@@ -66,7 +67,7 @@ export function FiltrosBusca({
             <X aria-hidden="true" className="h-4 w-4" />
           </button>
         )}
-        <button className="toque rounded-2xl bg-grafite px-4 py-2.5 font-bold text-white">Buscar</button>
+        <button className="toque rounded-2xl bg-grafite px-4 py-2.5 font-bold text-white">{buscando ? "Buscando…" : "Buscar"}</button>
       </form>
 
       <div className="-mx-4 -my-1 flex gap-2 overflow-x-auto px-4 py-1.5 [scrollbar-width:none]">
@@ -86,7 +87,7 @@ export function FiltrosBusca({
           <ChevronDown aria-hidden="true" className="h-4 w-4 opacity-60" />
         </button>
         {(f.categoria || f.regiao || f.dia || f.q) && (
-          <button type="button" onClick={() => { setBusca(""); router.push(caminho, { scroll: false }); }} className="toque inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-2 text-sm font-semibold text-grafite/60 hover:text-grafite">
+          <button type="button" onClick={() => { setBusca(""); comecar(() => router.push(caminho, { scroll: false })); }} className="toque inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-2 text-sm font-semibold text-grafite/60 hover:text-grafite">
             <X aria-hidden="true" className="h-4 w-4" />
             Limpar
           </button>

@@ -70,16 +70,17 @@ export async function vagasFundador(categorias: string[], regioes: string[]): Pr
   ]);
   const idCat = new Map((cats ?? []).map((c) => [c.slug as string, c.id as number]));
   const idReg = new Map((regs ?? []).map((r) => [r.slug as string, r.id as number]));
-  const resultado: VagaFundador[] = [];
-  for (const categoria of categorias) {
-    const cid = idCat.get(categoria);
-    if (cid === undefined) continue;
-    const conta = await fundadoresPorRegiao(s, cid, regioes.map((r) => idReg.get(r)).filter((x): x is number => x !== undefined));
-    for (const regiao of regioes) {
-      const rid = idReg.get(regiao);
-      if (rid === undefined) continue;
-      resultado.push({ categoria, regiao, restantes: Math.max(0, FUNDADORES_POR_CIDADE - (conta.get(rid) ?? 0)) });
-    }
-  }
-  return resultado;
+  // Uma consulta por profissão, todas ao mesmo tempo.
+  const porCategoria = await Promise.all(
+    categorias.map(async (categoria) => {
+      const cid = idCat.get(categoria);
+      if (cid === undefined) return [];
+      const conta = await fundadoresPorRegiao(s, cid, regioes.map((r) => idReg.get(r)).filter((x): x is number => x !== undefined));
+      return regioes.flatMap((regiao) => {
+        const rid = idReg.get(regiao);
+        return rid === undefined ? [] : [{ categoria, regiao, restantes: Math.max(0, FUNDADORES_POR_CIDADE - (conta.get(rid) ?? 0)) }];
+      });
+    }),
+  );
+  return porCategoria.flat();
 }
