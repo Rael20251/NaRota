@@ -5,7 +5,7 @@ import { bloqueioAdmin } from "@/lib/adminServidor";
 import { mudarBloqueio } from "@/lib/moderacao";
 import { ErroCodigo } from "@/lib/repo";
 
-// Protegida pela senha do /admin no middleware e conferida de novo aqui.
+// Protegida pela senha do /admin no proxy e conferida de novo aqui.
 const Esquema = z
   .object({ usuarioId: z.string().uuid(), bloquear: z.boolean(), motivo: z.string().trim().max(300).default("") })
   .refine((d) => !d.bloquear || d.motivo.length >= 3, { message: "Escreva o motivo do bloqueio.", path: ["motivo"] });

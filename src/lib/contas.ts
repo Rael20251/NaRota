@@ -1,6 +1,6 @@
 import "server-only";
 import { cookies, headers } from "next/headers";
-import { COOKIE_CONVITE, COOKIE_FONTE, COOKIE_ORIGEM } from "@/middleware";
+import { COOKIE_CONVITE, COOKIE_FONTE, COOKIE_ORIGEM } from "@/proxy";
 import { limparEtiqueta } from "./origem";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { db } from "./repo";

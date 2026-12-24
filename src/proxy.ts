@@ -20,7 +20,7 @@ export const COOKIE_FONTE = "narota_fonte";
 const TRINTA_DIAS = 60 * 60 * 24 * 30;
 const CODIGO_VALIDO = /^[A-Za-z0-9_-]{2,32}$/;
 
-export async function middleware(req: NextRequest, evento: NextFetchEvent) {
+export async function proxy(req: NextRequest, evento: NextFetchEvent) {
   const caminho = req.nextUrl.pathname;
   if (caminho === "/admin" || caminho.startsWith("/admin/") || caminho.startsWith("/api/admin/")) {
     return protegerAdmin(req);

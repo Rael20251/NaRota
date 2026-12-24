@@ -70,7 +70,7 @@ src/app/            páginas e rotas de API (/api/perfis, /api/vagas, /api/pedid
 src/components/     componentes de tela
 src/lib/repo.ts     acesso aos dados: Supabase quando configurado, demonstração quando não
 src/lib/            dados de demonstração, IA do cadastro, QR
-src/middleware.ts   código do motorista no QR (?m=CODIGO) e senha do /admin
+src/proxy.ts        código do motorista no QR (?m=CODIGO) e senha do /admin
 supabase/           migração, dados de exemplo e verificações do banco
 tests/              testes automáticos (Vitest)
 docs/ brand/        proposta, logos e prints

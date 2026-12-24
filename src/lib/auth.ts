@@ -21,7 +21,7 @@ export async function clienteAuth() {
         try {
           for (const { name, value, options } of lista) jar.set(name, value, options);
         } catch {
-          // Em páginas (Server Components) não dá para gravar cookie; o middleware renova a sessão.
+          // Em páginas (Server Components) não dá para gravar cookie; o proxy renova a sessão.
         }
       },
     },

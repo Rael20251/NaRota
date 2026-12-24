@@ -1,6 +1,6 @@
 /**
  * De onde a pessoa chegou: etiqueta do link (/?o=instagram) ou o site que mandou a visita (Google, Instagram...).
- * Roda no middleware (sem nada de servidor), por isso fica sem "server-only".
+ * Roda no proxy (sem nada de servidor), por isso fica sem "server-only".
  */
 export const ETIQUETA_VALIDA = /^[a-z0-9-]{2,40}$/;
 

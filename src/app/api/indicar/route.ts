@@ -10,7 +10,7 @@ import { categorias, nomeCategoria, nomeRegiao, regioes } from "@/lib/catalogo";
 import { contaDaSessao } from "@/lib/contas";
 import { criarIndicacao } from "@/lib/indicarProfissional";
 import { normalizarTelefone } from "@/lib/repo";
-import { COOKIE_ORIGEM } from "@/middleware";
+import { COOKIE_ORIGEM } from "@/proxy";
 
 const Esquema = z.object({
   nome: z.string().trim().min(2, "Escreva o nome do profissional.").max(60),

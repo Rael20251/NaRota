@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { barrarForaDaArea } from "@/lib/area";
-import { COOKIE_ORIGEM } from "@/middleware";
+import { COOKIE_ORIGEM } from "@/proxy";
 import { chaveIp, dentroDoLimite } from "@/lib/antispam";
 import { falhaInterna, lerCorpo } from "@/lib/api";
 import { sessaoAtual } from "@/lib/auth";

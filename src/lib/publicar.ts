@@ -1,6 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
-import { COOKIE_CONVITE, COOKIE_ORIGEM } from "@/middleware";
+import { COOKIE_CONVITE, COOKIE_ORIGEM } from "@/proxy";
 import { authAtiva, sessaoAtual } from "./auth";
 import { contaDaSessao, resumoDaConta } from "./contas";
 

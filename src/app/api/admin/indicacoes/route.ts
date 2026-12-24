@@ -4,7 +4,7 @@ import { falhaInterna, lerCorpo } from "@/lib/api";
 import { bloqueioAdmin } from "@/lib/adminServidor";
 import { marcarConvidado } from "@/lib/indicarProfissional";
 
-// Protegida pela senha do /admin no middleware e conferida de novo aqui.
+// Protegida pela senha do /admin no proxy e conferida de novo aqui.
 const Esquema = z.object({ id: z.string().uuid() });
 
 /** Marca um profissional indicado como já convidado. */

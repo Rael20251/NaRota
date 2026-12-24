@@ -4,7 +4,7 @@ import { falhaInterna, lerCorpo } from "@/lib/api";
 import { bloqueioAdmin } from "@/lib/adminServidor";
 import { liberarConta } from "@/lib/area";
 
-// Protegida pela senha do /admin no middleware e conferida de novo aqui.
+// Protegida pela senha do /admin no proxy e conferida de novo aqui.
 const Esquema = z.object({ usuarioId: z.string().uuid(), liberado: z.boolean() });
 
 /** Libera (ou tira a liberação de) uma conta barrada por estar fora do DF e Entorno. */
