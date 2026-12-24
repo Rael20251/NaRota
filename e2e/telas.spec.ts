@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-const telas = ["/", "/buscar", "/profissional/p1", "/ofereco", "/pedir", "/contratar", "/procuro-trabalho", "/oportunidade/o1", "/entrar", "/meus", "/indicar", "/profissionais", "/destaque", "/servicos", "/servicos/eletricista", "/ajuda", "/admin"];
+const telas = ["/", "/buscar", "/profissional/p1", "/ofereco", "/pedir", "/contratar", "/procuro-trabalho", "/oportunidade/o1", "/entrar", "/meus", "/indicar", "/profissionais", "/destaque", "/servicos", "/servicos/eletricista", "/ajuda", "/admin", "/lojas", "/admin?aba=lojas", "/admin/cartaz?o=teste"];
 
 for (const tela of telas)
   test(`${tela}: cabe no celular, tem um título e passa na acessibilidade`, async ({ page }) => {
