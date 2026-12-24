@@ -11,6 +11,8 @@ import { lojasParaPagina } from "@/lib/lojasBanco";
 import { AlertaBusca } from "@/components/AlertaBusca";
 import { alertasDisponiveis, descreverAlerta } from "@/lib/alertas";
 import { after } from "next/server";
+import { redirect } from "next/navigation";
+import { entenderBusca } from "@/lib/busca";
 import { listarPerfis, registrarBusca } from "@/lib/repo";
 
 export const metadata = { title: "Buscar profissional · NaRota", description: "Diarista, eletricista, encanador e outros profissionais perto de você no DF e no Entorno. Fale direto pelo WhatsApp." };
@@ -30,15 +32,20 @@ export default async function Buscar({ searchParams }: { searchParams: Promise<B
   const bruto = (await searchParams) as Record<string, string | string[] | undefined>;
   const um = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
   const f: Busca = { categoria: um(bruto.categoria), regiao: um(bruto.regiao), dia: um(bruto.dia), q: um(bruto.q) };
+  // "Eletricista em Águas Claras": a cidade sai do texto e vira o filtro, que a pessoa vê e pode trocar.
+  const busca = f.q?.trim() ? entenderBusca(f.q) : null;
+  if (busca?.regiao)
+    redirect(`/buscar?${new URLSearchParams(Object.entries({ ...f, q: busca.resto, regiao: busca.regiao }).filter(([, v]) => v) as [string, string][])}`);
   // Conta a busca para o painel do admin, depois de responder (não atrasa a página).
-  const cat = categorias.some((c) => c.slug === f.categoria) ? f.categoria : undefined;
+  // Sem profissão escolhida, vale a que o texto disse, se for uma só.
+  const cat = categorias.some((c) => c.slug === f.categoria) ? f.categoria : busca?.categorias.length === 1 ? busca.categorias[0] : undefined;
   const reg = regioesPorGrupo.some((g) => g.regioes.some((r) => r.slug === f.regiao)) ? f.regiao : undefined;
   const [resultado, lojas] = await Promise.all([listarPerfis(f), lojasParaPagina({ categoria: cat, regiao: reg })]);
   after(() => registrarBusca(cat, reg, !!f.q?.trim()));
   const temFiltro = !!(f.categoria || f.regiao || f.dia || f.q);
   // Leva o que a pessoa buscou para o formulário de vaga.
   const paraPublicar = new URLSearchParams(
-    Object.entries({ categoria: f.categoria, regiao: f.regiao, dia: f.dia, q: f.q }).filter(([, v]) => v) as [string, string][],
+    Object.entries({ categoria: cat, regiao: f.regiao, dia: f.dia, q: f.q }).filter(([, v]) => v) as [string, string][],
   ).toString();
   const linkPublicar = `/contratar${paraPublicar ? `?${paraPublicar}` : ""}`;
 
@@ -47,7 +54,12 @@ export default async function Buscar({ searchParams }: { searchParams: Promise<B
 
   return (
     <Pagina titulo="Buscar profissional">
-      <FiltrosBusca f={f} categorias={listaCategorias} grupos={listaGrupos} dias={dias.map((d) => ({ slug: d.slug, nome: d.nome }))} />
+      <FiltrosBusca key={f.q ?? ""} f={f} categorias={listaCategorias} grupos={listaGrupos} dias={dias.map((d) => ({ slug: d.slug, nome: d.nome }))} />
+      {busca?.corrigido && (
+        <p className="mt-4 text-sm text-grafite/60">
+          Procurando por <b className="text-grafite">{busca.categorias.map((c) => nomeCategoria(c).split(/ e | \(/)[0].toLowerCase()).join(", ")}</b>.
+        </p>
+      )}
 
       {resultado.length > 0 && <div className="mt-5 flex items-baseline justify-between">
         <p className="text-sm font-semibold text-grafite/60">
@@ -70,7 +82,7 @@ export default async function Buscar({ searchParams }: { searchParams: Promise<B
             <BellRing aria-hidden="true" className="h-8 w-8 text-[#9A3B22]" />
           </span>
           <p className="font-titulo text-lg font-bold">
-            {f.categoria ? `Ainda não tem ${nomeCategoria(f.categoria).split(/ e | \(/)[0].toLowerCase()}` : "Ainda não tem ninguém"}
+            {cat ? `Ainda não tem ${nomeCategoria(cat).split(/ e | \(/)[0].toLowerCase()}` : "Ainda não tem ninguém"}
             {f.regiao ? ` em ${nomeRegiao(f.regiao)}` : " com esses filtros"}
           </p>
           <p className="max-w-md text-grafite/60">

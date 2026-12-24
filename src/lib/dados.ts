@@ -5,7 +5,8 @@
  */
 
 import { ordenarComDestaque } from "./destaque";
-import { categorias, categoriasDoTexto, nomeCategoria, nomeRegiao, regioes } from "./catalogo";
+import { combinaComBusca, entenderBusca } from "./busca";
+import { categorias, nomeCategoria, nomeRegiao, regioes } from "./catalogo";
 import { jaPassou, noPeriodo, type Periodo, type TipoOportunidade } from "./quando";
 
 export { categorias, nomeCategoria, nomeRegiao, regioes };
@@ -336,18 +337,13 @@ export const oportunidades: Oportunidade[] = [
 export type FiltroPerfis = { categoria?: string; regiao?: string; dia?: string; q?: string };
 
 export function buscarPerfis(f: FiltroPerfis): Perfil[] {
-  const q = f.q?.trim().toLowerCase();
-  const cats = q ? categoriasDoTexto(q) : [];
+  const busca = f.q?.trim() ? entenderBusca(f.q) : null;
+  f = { ...f, regiao: f.regiao || busca?.regiao };
   const achados = perfis
     .filter((p) => !f.categoria || p.categoria === f.categoria)
     .filter((p) => !f.regiao || p.regioes.includes(f.regiao))
     .filter((p) => !f.dia || p.dias.includes(f.dia as Dia))
-    .filter(
-      (p) =>
-        !q ||
-        cats.includes(p.categoria) ||
-        [p.titulo, p.descricao, p.nome, ...p.servicos].some((t) => t.toLowerCase().includes(q)),
-    );
+    .filter((p) => !busca || combinaComBusca(p, busca));
   return ordenarComDestaque(achados, f, (a, b) => pontuacao(b) - pontuacao(a), new Date().toISOString().slice(0, 10));
 }
 
