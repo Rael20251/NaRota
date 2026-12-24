@@ -82,6 +82,22 @@ export async function avisarAnuncioAprovado(perfilId: string, fundador = false) 
   });
 }
 
+/** A equipe olhou a mudança de um anúncio que já estava no ar. */
+export async function avisarEdicaoRevisada(perfilId: string, versao: string, aprovada: boolean) {
+  const s = db();
+  if (!s) return;
+  const { data } = await s.from("perfis").select("usuario_id, titulo").eq("id", perfilId).maybeSingle();
+  if (!data) return;
+  await avisarUsuario(data.usuario_id as string, {
+    chave: `edicao:${versao}`,
+    assunto: aprovada ? "sua mudança está no ar" : "sua mudança não foi aprovada",
+    texto: aprovada
+      ? `A mudança no anúncio "${data.titulo}" foi aprovada e já aparece na busca do NaRota.`
+      : `A mudança no anúncio "${data.titulo}" não foi aprovada. A versão de antes continua no ar. Se tiver dúvida, fale com a gente pela página de Ajuda.`,
+    caminho: aprovada ? `/profissional/${perfilId}` : "/conta",
+  });
+}
+
 /** Vaga aprovada: avisa até 50 profissionais com anúncio na mesma categoria e região. */
 export async function avisarVagaNova(vagaId: string) {
   const s = db();

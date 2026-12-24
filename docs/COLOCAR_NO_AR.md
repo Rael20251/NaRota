@@ -129,7 +129,7 @@ Como funciona: o site cria a cobrança Pix (vale 60 minutos) e só liga o destaq
 
 ## 8. WhatsApp automático (código e "Fechou?")
 
-Com isso ligado, quem publica confirma o número por código (e ganha o selo "Telefone confirmado"), e as duas partes de um contato recebem o "Fechou?" pelo WhatsApp.
+Com isso ligado, quem publica confirma o número por código (e ganha o selo "Telefone confirmado"), e as duas partes de um contato recebem o "Fechou?" pelo WhatsApp. Enquanto não estiver ligado, o "Fechou?" sai por e-mail para quem tem conta (seção 9).
 
 1. Em developers.facebook.com, crie um app do tipo **Empresa** e adicione o produto **WhatsApp**. Use um número que **não** esteja no WhatsApp do celular (pode ser um chip novo).
 2. Em **WhatsApp > Configuração da API**, copie o **ID do número de telefone** para `WHATSAPP_PHONE_NUMBER_ID`.
@@ -148,7 +148,7 @@ Se mudar o domínio (narota.com.br), edite a URL do botão do modelo `narota_fec
 
 ## 9. Avisos e lembretes (e-mail e WhatsApp)
 
-O site avisa as pessoas sozinho: anúncio aprovado, pedido de orçamento recebido, vaga nova na área do profissional, lembrete da véspera do serviço com "vou / não vou", "o profissional compareceu?", segundo lembrete para avaliar, destaque acabando, anúncio parado há 30 dias e um resumo toda segunda. Cada aviso sai uma vez só, e a pessoa pode desligar em **Minha conta > Avisos**.
+O site avisa as pessoas sozinho: anúncio aprovado, pedido de orçamento recebido, vaga nova na área do profissional, "Fechou?" dois dias depois do contato, lembrete da véspera do serviço com "vou / não vou", "o profissional compareceu?", segundo lembrete para avaliar, destaque acabando, anúncio parado há 30 dias e um resumo toda segunda. Cada aviso sai uma vez só, e a pessoa pode desligar em **Minha conta > Avisos**.
 
 Os avisos saem por **e-mail** e/ou **WhatsApp**. Sem nenhum dos dois configurado, nada é enviado.
 
@@ -176,14 +176,15 @@ A migração `20261201000000_ideias_concorrentes.sql` cria o espaço `fotos` no 
 
 ## Como funciona a moderação
 
-- Todo perfil e toda vaga nova entram **em revisão** e só aparecem depois de aprovados em `/admin`.
+- Todo perfil e toda vaga nova entram **em revisão** e só aparecem depois de aprovados em `/admin`. A fila mostra o anúncio completo e o botão "Confirmar no WhatsApp".
+- **Anúncio editado**: a versão aprovada continua no ar enquanto a mudança espera na fila, com o que muda lado a lado. Preço, dias e turnos mudam na hora. Precisa da migração `20261224000000_edicoes_perfil.sql`; sem ela, editar tira o anúncio do ar até aprovar de novo.
 - Com o WhatsApp automático ligado (seção 8), só publica quem confirmou o número por código; na fila aparece "verificação nível 1". Sem ele, mande uma mensagem no WhatsApp para o número cadastrado antes de aprovar.
-- Avaliações também passam pela fila. Elas só ficam visíveis quando as duas partes avaliaram, ou depois de 14 dias.
+- Avaliações também passam pela fila. Elas só ficam visíveis quando as duas partes avaliaram, ou depois de 14 dias. Avaliação alterada volta para a fila.
 - Em denúncias, "Ocultar anúncio" tira o perfil ou a vaga do ar; "Arquivar" só encerra a denúncia.
 - **Fotos** dos trabalhos chegam na fila com a imagem. Aprovar mostra no perfil; recusar esconde.
 - Pedidos de **motorista parceiro** chegam na fila. Ao aprovar, o código passa a contar os acessos do QR e a pessoa vê o painel em "Minha conta".
 
 ## O que ainda não está ligado
 
-- **Mensagem automática "Fechou?"**: pronta, liga com a seção 8.
+- **"Fechou?" pelo WhatsApp**: pronto, liga com a seção 8. Por e-mail já funciona com a seção 9.
 - **Pagamento do destaque**: pronto, mas só aparece depois de configurar o Mercado Pago (seção 7).

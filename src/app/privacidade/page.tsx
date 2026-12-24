@@ -73,8 +73,8 @@ export default function Privacidade() {
             NaRota (código e “Fechou?”) ficam registradas para conferir falhas.
           </li>
           <li>
-            “Fechou?” pelo WhatsApp: quem publicou recebe a pergunta no número do anúncio. Quem chamou só recebe se deixar o número e
-            aceitar; esse número não aparece para ninguém.
+            “Fechou?”: quem publicou recebe a pergunta no WhatsApp do anúncio ou no e-mail da conta. Quem chamou recebe no e-mail se estava
+            na conta, ou no WhatsApp se deixar o número e aceitar; esse número não aparece para ninguém. O e-mail pode ser desligado em Minha conta.
           </li>
           <li>Avaliações e denúncias que você envia ou recebe.</li>
           <li>Fotos dos trabalhos que você põe no anúncio (públicas depois da revisão; você pode apagar quando quiser).</li>
@@ -125,7 +125,7 @@ export default function Privacidade() {
           <li>Legítimo interesse: segurança, prevenção de golpes e robôs, moderação, números agregados do QR e convite a profissionais indicados por clientes. Você pode se opor pelos canais de contato.</li>
           <li>Cumprimento de obrigação legal: registros de acesso (Marco Civil, art. 15) e dados fiscais do pagamento do destaque.</li>
           <li>Exercício de direitos: guardar a prova do aceite e registros para nos defender em processos.</li>
-          <li>Consentimento: selo de identidade (documento e selfie), alertas de busca, “Fechou?” para quem só clicou e mensagens opcionais. Você pode retirar quando quiser.</li>
+          <li>Consentimento: selo de identidade (documento e selfie), alertas de busca, “Fechou?” no WhatsApp de quem só clicou e mensagens opcionais. Você pode retirar quando quiser.</li>
         </ul>
         <h2>WhatsApp</h2>
         <p>

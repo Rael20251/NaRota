@@ -5,19 +5,31 @@ import { limparAceitesAntigos } from "@/lib/aceites";
 import { limparIndicacoesAntigas } from "@/lib/indicarProfissional";
 import { limparFotosOrfas } from "@/lib/limpeza";
 import { limparBloqueiosAntigos, limparSugestoesAntigas } from "@/lib/area";
+import { enviarFechouPorEmail } from "@/lib/fechouEmail";
 import { enviarPerguntasFechou, whatsappAtivo } from "@/lib/whatsapp";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
+async function fechouPorEmail() {
+  try {
+    return await enviarFechouPorEmail();
+  } catch (e) {
+    console.error("[cron fechou e-mail]", e);
+    return "falhou";
+  }
+}
+
 /**
  * Rodado todo dia às 10h de Brasília pela Vercel (vercel.json). Só aceita a chamada com o CRON_SECRET.
- * Faz o "Fechou?" pelo WhatsApp e os lembretes (véspera, comparecimento, avaliar, destaque, anúncio parado, resumo semanal)
+ * Faz o "Fechou?" (WhatsApp, e e-mail para quem ele não alcança) e os lembretes (véspera, comparecimento, avaliar, destaque, anúncio parado, resumo semanal)
  * e apaga fotos órfãs do bucket público e indicações de profissionais com mais de 60 dias.
  */
 export async function GET(req: NextRequest) {
   if (!cronAutorizado(req.headers.get("authorization"))) return NextResponse.json({ erro: "Não autorizado." }, { status: 401 });
   const resultado: Record<string, unknown> = {};
+  // Com o WhatsApp ligado, o e-mail vem antes: a rodada do WhatsApp encerra quem não tem número.
+  if (whatsappAtivo()) resultado.fechou_email = await fechouPorEmail();
   try {
     resultado.fechou = whatsappAtivo() ? await enviarPerguntasFechou() : "WhatsApp não configurado";
   } catch (e) {
@@ -25,6 +37,7 @@ export async function GET(req: NextRequest) {
     resultado.fechou = "falhou";
   }
   resultado.lembretes = await rodarLembretes();
+  if (!whatsappAtivo()) resultado.fechou_email = await fechouPorEmail();
   try {
     resultado.fotos_orfas = await limparFotosOrfas();
   } catch (e) {

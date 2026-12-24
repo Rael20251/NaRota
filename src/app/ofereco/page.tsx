@@ -34,7 +34,7 @@ export default async function Ofereco({ searchParams }: { searchParams: Promise<
     </Pagina>
   );
 
-  if (await paginaForaDaArea()) return moldura(<ForaDaArea oQue="publicar um anúncio" voltar="/ofereco" />);
+  if (await paginaForaDaArea("anuncio")) return moldura(<ForaDaArea oQue="publicar um anúncio" voltar="/ofereco" />);
   if (s.tipo === "livre") return moldura(<CadastroProfissional exigirCodigo={whatsappAtivo()} tipoInicial={tipoInicial} retomar={retomar === "1"} sugestao={sugestao} />);
   // Sem conta, a pessoa preenche tudo primeiro e só entra na hora de publicar.
   if (s.tipo === "entrar") return moldura(<CadastroProfissional exigirCodigo={whatsappAtivo()} tipoInicial={tipoInicial} entrarAntes="/ofereco?retomar=1" sugestao={sugestao} />);

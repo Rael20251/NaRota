@@ -131,12 +131,18 @@ type LinhaPedido = {
 };
 
 // Só pergunta a quem ainda não respondeu, ou respondeu "ainda não".
-const perguntavel = (estado: string) => estado === "aberto" || estado === "ainda_nao";
+export const perguntavel = (estado: string) => estado === "aberto" || estado === "ainda_nao";
 
 const curto = (t: string, n = 60) => (t.length > n ? `${t.slice(0, n - 1)}…` : t);
 
 /** Texto da variável {{1}} do modelo: o que foi combinado, sem dados pessoais de quem clicou. */
-export function assuntoDoPedido(p: Pick<LinhaPedido, "perfis" | "oportunidades">, para: "dono" | "clicou") {
+export function assuntoDoPedido(
+  p: {
+    perfis: { titulo: string; categorias: { slug: string } | null; usuarios: { nome_publico: string } | null } | null;
+    oportunidades: { titulo: string } | null;
+  },
+  para: "dono" | "clicou",
+) {
   if (p.perfis) {
     const servico = p.perfis.categorias ? nomeCategoria(p.perfis.categorias.slug).toLowerCase() : curto(p.perfis.titulo, 40);
     return para === "dono"

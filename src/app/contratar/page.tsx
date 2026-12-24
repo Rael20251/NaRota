@@ -43,7 +43,7 @@ export default async function Contratar({ searchParams }: { searchParams: Promis
         <PublicarVaga exigirCodigo={whatsappAtivo()} sugestao={sugestao} inicial={{ quem: s.conta.contratanteNome ?? "", zap: formatarTelefone(s.conta.telefone) }} />
       );
   }
-  if (await paginaForaDaArea()) conteudo = <ForaDaArea oQue="publicar uma vaga" voltar="/contratar" />;
+  if (await paginaForaDaArea("vaga")) conteudo = <ForaDaArea oQue="publicar uma vaga" voltar="/contratar" />;
   return (
     <Pagina coluna="media" titulo="Publique uma diária ou vaga" sub="Grátis. Os interessados te chamam direto no WhatsApp.">
       {sugestao && (

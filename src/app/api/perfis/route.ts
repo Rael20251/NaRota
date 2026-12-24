@@ -10,7 +10,7 @@ import { avisarEquipe } from "@/lib/avisar";
 import { salvarConta } from "@/lib/contas";
 import { categorias, dias, nomeCategoria, regioes, turnos } from "@/lib/dados";
 import { documentoEmOutraConta, gravarIdentificacao, prepararIdentificacao } from "@/lib/identificacao";
-import { gravarHabilitacao } from "@/lib/habilitacoes";
+import { gravarHabilitacao, trocaRegistro } from "@/lib/habilitacoes";
 import { normalizarTelefone, publicarPerfil } from "@/lib/repo";
 import { CODIGO_CERTIDAO, conferirTexto, conselhosExigidos, mensagemProibida, REGISTRO_VALIDO, servicosForaDoAssistente, type Conselho } from "@/lib/regras";
 import { telefoneConfirmado, whatsappAtivo } from "@/lib/whatsapp";
@@ -99,7 +99,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ erro: "Muitos cadastros deste aparelho. Tente mais tarde." }, { status: 429 });
     }
     await documentoEmOutraConta(usuarioId, ident);
-    const r = await publicarPerfil({ ...resto, telefone, usuarioId, motorista: req.cookies.get(COOKIE_ORIGEM)?.value });
+    const tirarDoAr = resto.editarId ? await trocaRegistro(resto.editarId, exigidos ? registro : undefined) : false;
+    const r = await publicarPerfil({ ...resto, tirarDoAr, telefone, usuarioId, motorista: req.cookies.get(COOKIE_ORIGEM)?.value });
     if (r && r.id !== "demo") after(() => registrarAceite(req.headers, { contexto: "perfil", usuarioId, telefone }));
     if (!r) return NextResponse.json({ erro: "Esse anúncio não pode ser editado." }, { status: 404 });
     if (r.usuarioId && ident !== undefined) await gravarIdentificacao(r.usuarioId, ident);
@@ -111,7 +112,8 @@ export async function POST(req: NextRequest) {
         certidaoEstadual: certidao(h.certidaoEstadual),
         atencao: texto.atencao,
       });
-    if (r.id !== "demo") {
+    // Só preço, dias ou turnos: já está no ar, não há o que revisar.
+    if (r.id !== "demo" && r.situacao !== "no_ar") {
       after(() =>
         avisarEquipe(resto.editarId ? "anúncio editado" : "novo anúncio", [
           `${resto.nome} · ${nomeCategoria(resto.categoria)}`,
@@ -120,7 +122,7 @@ export async function POST(req: NextRequest) {
         ]),
       );
     }
-    return NextResponse.json({ id: r.id }, { status: resto.editarId ? 200 : 201 });
+    return NextResponse.json({ id: r.id, situacao: r.situacao }, { status: resto.editarId ? 200 : 201 });
   } catch (e) {
     return responderErro("perfis", e);
   }
