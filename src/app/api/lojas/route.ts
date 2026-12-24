@@ -7,7 +7,7 @@ import { regioes } from "@/lib/catalogo";
 import { OFERTA_LOJA, ramoValido } from "@/lib/lojas";
 import { registrarInteresse } from "@/lib/lojasBanco";
 import { normalizarTelefone } from "@/lib/repo";
-import { COOKIE_FONTE } from "@/middleware";
+import { COOKIE_FONTE } from "@/proxy";
 
 const Esquema = z.object({
   nome: z.string().trim().min(2).max(60),
