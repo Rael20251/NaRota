@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CadastroProfissional } from "@/components/CadastroProfissional";
 import { Pagina } from "@/components/Pagina";
-import { LimiteGratis } from "@/components/PrecisaEntrar";
+import { ContaSuspensa, LimiteGratis } from "@/components/PrecisaEntrar";
 import { anuncioParaEditar } from "@/lib/contas";
 import { identificacaoDaConta } from "@/lib/identificacao";
 import { categorias, regioes } from "@/lib/catalogo";
@@ -38,6 +38,8 @@ export default async function Ofereco({ searchParams }: { searchParams: Promise<
   if (s.tipo === "livre") return moldura(<CadastroProfissional exigirCodigo={whatsappAtivo()} tipoInicial={tipoInicial} retomar={retomar === "1"} sugestao={sugestao} />);
   // Sem conta, a pessoa preenche tudo primeiro e só entra na hora de publicar.
   if (s.tipo === "entrar") return moldura(<CadastroProfissional exigirCodigo={whatsappAtivo()} tipoInicial={tipoInicial} entrarAntes="/ofereco?retomar=1" sugestao={sugestao} />);
+
+  if (s.tipo === "bloqueada") return moldura(<ContaSuspensa />);
 
   const inicial = { nome: s.conta.nome, zap: formatarTelefone(s.conta.telefone) };
   const [atual, identificacaoAtual] = await Promise.all([anuncioParaEditar(s.conta.id, editar && /^[0-9a-f-]{36}$/i.test(editar) ? editar : undefined), identificacaoDaConta(s.conta.id).catch(() => null)]);

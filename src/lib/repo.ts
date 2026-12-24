@@ -473,6 +473,19 @@ export type NovoPerfil = {
 /** no_ar: a mudança já vale. mudanca_em_revisao: a versão aprovada segue no ar. em_revisao: só aparece depois de aprovado. */
 export type SituacaoPublicacao = "no_ar" | "mudanca_em_revisao" | "em_revisao";
 
+/** Anúncio recusado com "pedir ajuste": a pessoa pode corrigir e mandar de novo. */
+async function podeCorrigir(s: SupabaseClient, perfilId: string) {
+  const { data, error } = await s.from("recados_moderacao").select("pode_corrigir").eq("perfil_id", perfilId).maybeSingle();
+  if (error && !faltaMigracao(error)) falhou("recado", error);
+  return data?.pode_corrigir === true;
+}
+
+/** Mandou de novo ou foi aprovado: o recado antigo não vale mais. */
+async function limparRecado(s: SupabaseClient, coluna: "perfil_id" | "oportunidade_id", id: string) {
+  const { error } = await s.from("recados_moderacao").delete().eq(coluna, id);
+  if (error && !faltaMigracao(error)) falhou("limpar recado", error);
+}
+
 /** Tira a mudança que esperava aprovação (se a tabela ainda não existe, não há o que tirar). */
 async function descartarEdicao(s: SupabaseClient, perfilId: string) {
   const { error } = await s.from("edicoes_perfil").delete().eq("perfil_id", perfilId);
@@ -533,6 +546,7 @@ async function editarSemTirarDoAr(s: SupabaseClient, usuarioId: string, categori
     .eq("usuario_id", usuarioId)
     .eq("status", "publicado");
   falhou("mudar preço e dias", eu);
+  await limparRecado(s, "perfil_id", p.editarId!);
   if (revisar) return "mudanca_em_revisao";
   // Voltou ao texto que está no ar: a mudança que esperava não vale mais.
   await descartarEdicao(s, p.editarId!);
@@ -571,13 +585,13 @@ export async function publicarPerfil(p: NovoPerfil): Promise<{ id: string; usuar
       .update({ ...campos, status: "em_revisao", atualizado_em: new Date().toISOString() })
       .eq("id", p.editarId)
       .eq("usuario_id", usuario)
-      .in("status", ["em_revisao", "publicado"])
+      .in("status", (await podeCorrigir(s, p.editarId)) ? ["em_revisao", "publicado", "oculto"] : ["em_revisao", "publicado"])
       .select("id")
       .maybeSingle();
     erroDoBanco("editarPerfil", error);
     if (!data) return null;
     id = data.id as string;
-    await descartarEdicao(s, id);
+    await Promise.all([descartarEdicao(s, id), limparRecado(s, "perfil_id", id)]);
     const del = await s.from("perfil_regioes").delete().eq("perfil_id", id);
     falhou("limpar regioes", del.error);
   } else {
@@ -746,6 +760,8 @@ export type ItemModeracao = {
   mudancas?: MudancaFila[];
   /** Versão da edição que a equipe leu. */
   versao?: string;
+  /** Conta por trás do item, para bloquear quem age de má-fé. */
+  conta?: { id: string; nome: string };
 };
 
 type LinhaFilaPerfil = {
@@ -834,6 +850,20 @@ export async function filaModeracao(): Promise<ItemModeracao[] | null> {
     s.from("perfil_fotos").select("id, caminho, perfis(titulo, usuarios(nome_publico))").eq("status", "pendente").order("criado_em").limit(100),
     edicoesPendentes(s),
   ]);
+  const denunciados = (d.data ?? []).filter((x) => x.alvo_id);
+  const alvos = (tipo: string) => denunciados.filter((x) => x.alvo_tipo === tipo).map((x) => x.alvo_id as string);
+  const [donosPerfis, donosVagas] = await Promise.all([
+    s.from("perfis").select("id, titulo, descricao, usuarios(id, nome_publico, telefone)").in("id", alvos("perfil")),
+    s.from("oportunidades").select("id, titulo, descricao, usuarios(id, nome_publico, telefone)").in("id", [...alvos("oportunidade"), ...(o.data ?? []).map((x) => x.id as string)]),
+  ]);
+  falhou("donos dos anúncios denunciados", donosPerfis.error);
+  falhou("donos das vagas", donosVagas.error);
+  type Alvo = { id: string; titulo: string; descricao: string; usuarios: { id: string; nome_publico: string; telefone: string | null } | null };
+  const alvo = new Map([...(donosPerfis.data ?? []), ...(donosVagas.data ?? [])].map((x) => [x.id as string, x as unknown as Alvo]));
+  const contaDoAlvo = (id: string | null) => {
+    const u = id ? alvo.get(id)?.usuarios : null;
+    return u ? { id: u.id, nome: u.nome_publico } : undefined;
+  };
   falhou("fila fotos", f.error);
   falhou("fila motoristas", m.error);
   falhou("fila avaliacoes", a.error);
@@ -878,6 +908,7 @@ export async function filaModeracao(): Promise<ItemModeracao[] | null> {
       detalhe: `${nomesRegioes(x.regioes)} · verificação nível ${x.nivel_verificacao}${textoIdent(x.usuario_id)}`,
       habilitacao: habilitacaoFila(x),
       conteudo: conteudoDoPerfil(x),
+      conta: { id: x.usuario_id, nome: x.nome },
     })),
     ...edicoes.map(({ antes, depois, versao }) => ({
       id: depois.id,
@@ -888,12 +919,14 @@ export async function filaModeracao(): Promise<ItemModeracao[] | null> {
       conteudo: conteudoDoPerfil(depois),
       mudancas: mudancasDaEdicao(antes, depois),
       versao,
+      conta: { id: depois.usuario_id, nome: depois.nome },
     })),
     ...(o.data ?? []).map((x) => ({
       id: x.id,
       tipo: "vaga" as const,
       titulo: x.titulo,
       detalhe: `${x.contratante_nome} · ${demo.nomeRegiao(x.regiao)}`,
+      conta: contaDoAlvo(x.id as string),
       conteudo: {
         nome: x.contratante_nome as string,
         whatsapp: (x.whatsapp as string | null) ?? null,
@@ -918,6 +951,11 @@ export async function filaModeracao(): Promise<ItemModeracao[] | null> {
       tipo: "denuncia" as const,
       titulo: `${x.motivo}`,
       detalhe: `${x.alvo_tipo}${x.alvo_id ? ` ${x.alvo_id.slice(0, 8)}` : ""}${x.detalhe ? ` · ${x.detalhe}` : ""}`,
+      conta: contaDoAlvo(x.alvo_id),
+      // O anúncio denunciado, para decidir sem precisar procurar.
+      conteudo: alvo.has(x.alvo_id ?? "")
+        ? (({ titulo, descricao, usuarios }) => ({ nome: usuarios?.nome_publico ?? "", whatsapp: usuarios?.telefone ?? null, descricao, servicos: [], linhas: [{ rotulo: "Anúncio", valor: titulo }, { rotulo: "Conta", valor: usuarios?.nome_publico ?? "?" }] }))(alvo.get(x.alvo_id!)!)
+        : undefined,
     })),
     ...(m.data ?? []).map((x) => ({
       id: x.id,
@@ -967,6 +1005,7 @@ export async function moderar(tipo: ItemModeracao["tipo"], id: string, aprovar: 
               ? await moderarFoto(s, id, aprovar)
               : await resolverDenuncia(s, id, aprovar);
   falhou("moderar", r.error);
+  if (aprovar && (tipo === "perfil" || tipo === "vaga")) await limparRecado(s, tipo === "perfil" ? "perfil_id" : "oportunidade_id", id);
   return true;
 }
 

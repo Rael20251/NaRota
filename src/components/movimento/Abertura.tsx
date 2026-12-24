@@ -25,7 +25,7 @@ export function Abertura() {
       </div>
       <script
         dangerouslySetInnerHTML={{
-          __html: `try{var a=document.getElementById("abertura");if(sessionStorage.getItem("narota:abriu"))a.style.display="none";else sessionStorage.setItem("narota:abriu","1")}catch(e){}`,
+          __html: `try{var a=document.getElementById("abertura");if(sessionStorage.getItem("narota:abriu"))a.style.display="none";else{sessionStorage.setItem("narota:abriu","1");document.documentElement.classList.add("abrindo")}}catch(e){}`,
         }}
       />
     </>

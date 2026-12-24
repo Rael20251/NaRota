@@ -10,6 +10,8 @@ import type { Sessao } from "./auth";
 import { erroDoBanco as falhou } from "./erros";
 import { MAX_FOTOS, urlFoto } from "./fotos";
 import { faltaMigracao } from "./edicao";
+import { DIAS_PERGUNTAR } from "./vagasVencidas";
+import { recadosDe, type Recado } from "./moderacao";
 
 /** Dados da conta de quem está logado (a linha de `usuarios` ligada ao login). */
 export type Conta = {
@@ -27,11 +29,13 @@ export type Conta = {
   avisos: boolean;
   /** Código do link "indique um colega". */
   codigoConvite: string | null;
+  /** Bloqueada pela equipe: não publica nem muda nada. */
+  bloqueada?: boolean;
 };
 
 export type FotoDaConta = { id: string; url: string; status: "pendente" | "aprovada" | "recusada" };
-export type AnuncioDaConta = { id: string; titulo: string; status: string; categoria: string; regioes: string[]; pausado: boolean; fotos: FotoDaConta[]; mudancaEmRevisao?: boolean };
-export type VagaDaConta = { id: string; titulo: string; status: string; quando: string };
+export type AnuncioDaConta = { id: string; titulo: string; status: string; categoria: string; regioes: string[]; pausado: boolean; fotos: FotoDaConta[]; mudancaEmRevisao?: boolean; recado?: Recado };
+export type VagaDaConta = { id: string; titulo: string; status: string; quando: string; recado?: Recado; /** Vaga sem data perto de vencer: mostra "Renovar". */ renovar?: boolean };
 export type MotoristaDaConta = { codigo: string; status: "pendente" | "ativo" | "recusado"; aplicativo: string | null; carro: string | null };
 
 function linhaParaConta(l: Record<string, unknown>, regiao: string | null): Conta {
@@ -49,6 +53,7 @@ function linhaParaConta(l: Record<string, unknown>, regiao: string | null): Cont
     proAte: pro ? proAte : null,
     avisos: l.avisos !== false,
     codigoConvite: (l.codigo_convite as string) ?? null,
+    bloqueada: l.ativo === false,
   };
 }
 
@@ -59,7 +64,7 @@ function linhaParaConta(l: Record<string, unknown>, regiao: string | null): Cont
 export async function contaDaSessao(sessao: Sessao, motorista?: string, convite?: string): Promise<Conta | null> {
   const s = db();
   if (!s) return null;
-  const sel = "id, nome_publico, email, telefone, contratante_nome, contratante_tipo, plano, pro_ate, avisos, codigo_convite, regioes(slug)";
+  const sel = "id, nome_publico, email, telefone, contratante_nome, contratante_tipo, plano, pro_ate, avisos, codigo_convite, ativo, regioes(slug)";
   const atual = await s.from("usuarios").select(sel).eq("auth_id", sessao.authId).maybeSingle();
   falhou("conta", atual.error);
   if (atual.data) {
@@ -150,7 +155,7 @@ export async function resumoDaConta(id: string) {
   if (!s) return { anuncios: [], vagas: [], motorista: null };
   const [a, v, m] = await Promise.all([
     s.from("perfis").select("id, titulo, status, pausado, categorias(slug), perfil_regioes(regioes(slug)), perfil_fotos(id, caminho, status, criado_em)").eq("usuario_id", id).order("criado_em", { ascending: false }),
-    s.from("oportunidades").select("id, titulo, status, quando").eq("contratante_id", id).order("criado_em", { ascending: false }).limit(20),
+    s.from("oportunidades").select("id, titulo, status, quando, criado_em, data_inicio, data_flexivel").eq("contratante_id", id).order("criado_em", { ascending: false }).limit(20),
     s.from("motoristas").select("codigo, status, aplicativo, carro").eq("usuario_id", id).maybeSingle(),
   ]);
   falhou("anuncios", a.error);
@@ -159,6 +164,10 @@ export async function resumoDaConta(id: string) {
   const noAr = (a.data ?? []).filter((x) => x.status === "publicado").map((x) => x.id as string);
   const e = noAr.length ? await s.from("edicoes_perfil").select("perfil_id").in("perfil_id", noAr) : null;
   if (e?.error && !faltaMigracao(e.error)) falhou("edições", e.error);
+  const [recados, recadosVagas] = await Promise.all([
+    recadosDe(s, "perfil_id", (a.data ?? []).map((x) => x.id as string)),
+    recadosDe(s, "oportunidade_id", (v.data ?? []).filter((x) => x.status === "oculta").map((x) => x.id as string)),
+  ]);
   const comMudanca = new Set((e?.data ?? []).map((x) => x.perfil_id as string));
   return {
     anuncios: (a.data ?? []).map((x) => ({
@@ -169,12 +178,20 @@ export async function resumoDaConta(id: string) {
       regioes: ((x.perfil_regioes as unknown as { regioes: { slug: string } | null }[]) ?? []).map((r) => r.regioes?.slug).filter((r): r is string => !!r),
       pausado: !!x.pausado,
       mudancaEmRevisao: comMudanca.has(x.id as string),
+      recado: recados.get(x.id as string),
       fotos: ((x.perfil_fotos as unknown as { id: string; caminho: string; status: FotoDaConta["status"]; criado_em: string }[]) ?? [])
         .filter((f) => f.status !== "recusada")
         .sort((a, b) => a.criado_em.localeCompare(b.criado_em))
         .map((f) => ({ id: f.id, url: urlFoto(f.caminho), status: f.status })),
     })) as AnuncioDaConta[],
-    vagas: (v.data ?? []) as VagaDaConta[],
+    vagas: (v.data ?? []).map((x) => ({
+      id: x.id as string,
+      titulo: x.titulo as string,
+      status: x.status as string,
+      quando: x.quando as string,
+      recado: recadosVagas.get(x.id as string),
+      renovar: x.status === "aberta" && (!!x.data_flexivel || !x.data_inicio) && Date.parse(x.criado_em as string) < Date.now() - (DIAS_PERGUNTAR - 5) * 86400000,
+    })) as VagaDaConta[],
     motorista: (m.data as MotoristaDaConta | null) ?? null,
   };
 }
@@ -186,11 +203,16 @@ export async function anuncioParaEditar(usuarioId: string, id?: string) {
   let q = s
     .from("perfis")
     .select("id, tipo, titulo, descricao, servicos, dias, turnos, preco_min_centavos, preco_max_centavos, unidade_preco, status, categorias(slug), perfil_regioes(regioes(slug))")
-    .eq("usuario_id", usuarioId)
-    .in("status", ["em_revisao", "publicado"]);
+    .eq("usuario_id", usuarioId);
   if (id) q = q.eq("id", id);
-  const { data, error } = await q.order("criado_em", { ascending: false }).limit(1).maybeSingle();
+  const { data: todos, error } = await q.order("criado_em", { ascending: false }).limit(20);
   falhou("anuncioParaEditar", error);
+  // O que está valendo; sem nenhum, o que a equipe devolveu pedindo ajuste.
+  let data = todos?.find((x) => x.status === "em_revisao" || x.status === "publicado");
+  if (!data && todos?.length) {
+    const recados = await recadosDe(s, "perfil_id", todos.map((x) => x.id as string));
+    data = todos.find((x) => recados.get(x.id as string)?.podeCorrigir);
+  }
   if (!data) return null;
   const d = data as unknown as {
     id: string;

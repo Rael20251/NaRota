@@ -37,5 +37,6 @@ export async function exigirConta(req: NextRequest) {
   if (!sessao) return { erro: NextResponse.json({ erro: "Entre na sua conta para continuar." }, { status: 401 }) } as const;
   const conta = await contaDaSessao(sessao, req.cookies.get(COOKIE_ORIGEM)?.value, req.cookies.get(COOKIE_CONVITE)?.value);
   if (!conta) return { erro: NextResponse.json({ erro: "Contas não estão disponíveis na demonstração." }, { status: 503 }) } as const;
+  if (conta.bloqueada) return { erro: NextResponse.json({ erro: "Sua conta está suspensa. Fale com a gente pela página de Ajuda." }, { status: 403 }) } as const;
   return { conta } as const;
 }
