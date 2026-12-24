@@ -115,7 +115,7 @@ export default async function Home() {
         <section aria-labelledby="t-profissoes" className="text-center">
           <p data-revela className="sobretitulo">Profissões</p>
           <h2 id="t-profissoes" data-revela-texto className="mt-2 titulo-secao">O que você precisa?</h2>
-          <p data-revela className="mx-auto mt-3 max-w-md texto-apoio">Toque no serviço e veja quem atende perto de você.</p>
+          <p data-revela className="mx-auto mt-3 max-w-md texto-apoio">Toque no serviço e fale com quem atende perto de você.</p>
           <div data-revela-grupo data-holofote className="mt-8 grid grid-cols-2 gap-3 text-left sm:grid-cols-4 sm:gap-4">
             {grade.map((slug) => {
               const { Icone, tom } = visual(slug);
@@ -123,7 +123,7 @@ export default async function Home() {
               return (
                 <Link
                   key={slug}
-                  href={`/buscar?categoria=${slug}`}
+                  href={n > 0 ? `/buscar?categoria=${slug}` : `/pedir?categoria=${slug}`}
                   className="cartao-profissao toque group relative flex min-h-[8.5rem] flex-col justify-between rounded-[24px] bg-white p-4 shadow-leve ring-1 ring-linha transition-[box-shadow,transform] duration-300 hover:-translate-y-1 hover:shadow-flutua sm:min-h-[10rem] sm:p-5"
                 >
                   <span className="grid h-12 w-12 place-items-center rounded-2xl transition-transform duration-500 ease-mola group-hover:-rotate-6 group-hover:scale-110 sm:h-14 sm:w-14" style={{ background: tom }}>
@@ -131,7 +131,7 @@ export default async function Home() {
                   </span>
                   <span>
                     <span className="block titulo-cartao">{nomeCategoria(slug).split(/ e | \(/)[0]}</span>
-                    <span className="text-xs text-grafite/50">{n > 0 ? `${n} ${n === 1 ? "profissional" : "profissionais"}` : "Ver quem atende"}</span>
+                    <span className="text-xs text-grafite/50">{n > 0 ? `${n} ${n === 1 ? "profissional" : "profissionais"}` : "Pedir orçamento"}</span>
                   </span>
                   <ArrowUpRight aria-hidden="true" className="absolute right-4 top-4 h-5 w-5 text-grafite/25 transition-all duration-300 group-hover:rotate-45 group-hover:text-grafite/70" />
                 </Link>
@@ -139,12 +139,12 @@ export default async function Home() {
             })}
           </div>
           <Link
-            href="/buscar"
+            href="/servicos"
             data-revela
             className="toque group mt-8 inline-flex items-center gap-3 rounded-full bg-grafite py-2 pl-5 pr-2 font-bold text-white transition-colors hover:bg-grafite-800"
           >
             <visualTodas.Icone aria-hidden="true" className="h-5 w-5 text-limao" strokeWidth={1.8} />
-            Ver todas as {categorias.length} profissões
+            Ver todos os serviços
             <span className="grid h-9 w-9 place-items-center rounded-full bg-limao text-grafite transition-transform duration-500 ease-mola group-hover:rotate-45">
               <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
             </span>
