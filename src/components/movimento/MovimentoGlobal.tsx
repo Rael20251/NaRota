@@ -14,6 +14,7 @@ import { usePathname } from "next/navigation";
  *   data-inclina         o cartão inclina no máximo 3° (só UM cartão de destaque)
  *   data-holofote        grade de cartões: a borda do cartão acende em limão perto do mouse
  *   data-letreiro        faixa que corre sem parar e acelera com a rolagem
+ *   data-cena            ganha a classe "viva" ao entrar na tela e roda a cena dela uma vez (.cena-* e .letreiro-acende no CSS)
  *   data-traco           linha que se desenha conforme a rolagem
  * Quem pede "reduzir movimento" vê tudo parado e no lugar. No celular (toque), nada de ímã, holofote ou inclinação.
  * Sem JavaScript, nada fica escondido: só o motor esconde, e só o que ainda está fora da tela.
@@ -172,7 +173,7 @@ export function MovimentoPagina() {
 
   useEffect(() => {
     if (!matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
-    const limpezas = [revelar(), rolagem(), letreiros()];
+    const limpezas = [revelar(), cenas(), rolagem(), letreiros()];
     if (matchMedia("(hover: hover) and (pointer: fine)").matches) limpezas.push(mouse());
     return () => limpezas.forEach((f) => f());
   }, []);
@@ -212,6 +213,20 @@ function revelar() {
     io.disconnect();
     itens.forEach((el) => el.classList.remove("espera", "entra"));
   };
+}
+
+/** Cenas em miniatura: começam quando uma boa parte já está à vista, para a pessoa ver o movimento desde o início. */
+function cenas() {
+  const io = new IntersectionObserver(
+    (es) => es.forEach((e) => {
+      if (!e.isIntersecting) return;
+      io.unobserve(e.target);
+      e.target.classList.add("viva");
+    }),
+    { threshold: 0.35 },
+  );
+  todos("[data-cena]").forEach((el) => io.observe(el));
+  return () => io.disconnect();
 }
 
 /** Paralaxe e linha que se desenha: uma conta só por quadro, e só com o elemento na tela. */

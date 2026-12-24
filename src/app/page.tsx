@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { DadosEstruturados, dadosDoSite } from "@/components/DadosEstruturados";
-import { ArrowUpRight, MessageCircle, Search, Star } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { OpcoesRegiao } from "@/components/OpcoesCatalogo";
 import { AvisoDemo, Cabecalho, Rodape, estaLogado } from "@/components/Pagina";
 import { BarraInferior } from "@/components/BarraInferior";
-import { IconeProfissao, visual, visualTodas } from "@/components/Profissao";
+import { visual, visualTodas } from "@/components/Profissao";
 import { ID_SUGESTOES, SugestoesBusca } from "@/components/SugestoesBusca";
+import { CenaBusca, CenaConversa, CenaPerfil, Palco } from "@/components/Cenas";
 import { CartaoPerfil } from "@/components/ui";
 import { categorias, nomeCategoria, regioes } from "@/lib/catalogo";
 import { Abertura } from "@/components/movimento/Abertura";
@@ -27,9 +28,9 @@ const atalhos = [
 const letreiro = ["eletricista", "diarista", "encanador", "pintor", "montador", "pedreiro"];
 
 const passos = [
-  { Icone: Search, t: "Escolha o serviço e a cidade", d: "Veja quem atende perto de você." },
-  { Icone: Star, t: "Compare os perfis", d: "Notas de quem já contratou e selos que dizem o que foi conferido." },
-  { Icone: MessageCircle, t: "Chame no WhatsApp", d: "Combine direto com o profissional. Sem taxa por contato." },
+  { Cena: CenaBusca, t: "Escreva o que precisa", d: "Do seu jeito. O site entende e mostra quem atende na sua cidade." },
+  { Cena: CenaPerfil, t: "Compare os perfis", d: "Notas de quem já contratou e selos que dizem o que foi conferido." },
+  { Cena: CenaConversa, t: "Chame no WhatsApp", d: "Combine direto com o profissional. Sem taxa por contato." },
 ];
 
 // Profissões da grade (todas do mesmo tamanho). O botão embaixo leva a todas.
@@ -174,26 +175,23 @@ export default async function Home() {
           </section>
         )}
 
-        <section aria-labelledby="t-como" className="mt-24 grid grid-cols-1 gap-8 md:grid-cols-[1fr_1.2fr]">
-          {/* O título fica parado enquanto os passos passam (no computador). */}
-          <div className="md:sticky md:top-28 md:self-start">
+        <section aria-labelledby="t-como" className="mt-24">
+          <div className="text-center">
             <p data-revela className="sobretitulo">Como funciona</p>
-            <h2 id="t-como" data-revela-texto className="mt-2 titulo-secao"><Palavras>Três toques e você está falando com quem resolve.</Palavras></h2>
+            <h2 id="t-como" data-revela-texto className="mx-auto mt-2 max-w-3xl titulo-secao"><Palavras>Três toques e você está falando com quem resolve.</Palavras></h2>
           </div>
-          <ol className="relative grid gap-10 pl-10 sm:gap-16">
-            <span className="absolute bottom-2 left-[15px] top-2 w-[2px] rounded bg-linha" aria-hidden="true" />
-            <span data-traco className="absolute bottom-2 left-[15px] top-2 w-[2px] origin-top rounded bg-limao-escuro" aria-hidden="true" />
-            {passos.map(({ Icone, t, d }, i) => (
-              <li key={t} data-revela className="relative">
-                <span className="absolute -left-10 top-0 grid h-8 w-8 place-items-center rounded-full bg-limao font-titulo text-xs font-extrabold ring-4 ring-white">{i + 1}</span>
-                <span className="font-titulo text-6xl font-extrabold leading-none text-grafite/[.035] sm:text-7xl" aria-hidden="true">0{i + 1}</span>
-                <span className="-mt-6 flex items-center gap-3 sm:-mt-10">
-                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-grafite text-limao shadow-flutua">
-                    <Icone aria-hidden="true" className="h-6 w-6" />
-                  </span>
-                  <span className="font-titulo text-xl font-bold sm:text-2xl">{t}</span>
-                </span>
-                <span className="mt-2 block max-w-sm text-grafite/60">{d}</span>
+          {/* Cada passo mostra o próprio site em miniatura, no lugar de um ícone. */}
+          <ol data-revela-grupo className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-5">
+            {passos.map(({ Cena, t, d }, i) => (
+              <li key={t}>
+                <Palco className="min-h-[15.5rem] md:h-[18rem]"><Cena /></Palco>
+                <div className="mt-4 flex gap-3">
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-limao font-titulo text-sm font-extrabold">{i + 1}</span>
+                  <div>
+                    <h3 className="font-titulo text-xl font-extrabold leading-snug tracking-tight">{t}</h3>
+                    <p className="mt-1 text-grafite/65">{d}</p>
+                  </div>
+                </div>
               </li>
             ))}
           </ol>
@@ -209,15 +207,10 @@ export default async function Home() {
                 href={e.href}
                 className="varre group flex items-center justify-between gap-4 border-b border-grafite/10 px-2 py-5 sm:px-4 sm:py-7"
               >
-                <span className="flex items-baseline gap-4 sm:gap-8">
+                <span className="grid min-w-0 grid-cols-[1.5rem_1fr] items-baseline gap-x-3 sm:grid-cols-[2rem_1fr] sm:gap-x-6">
                   <span className="font-titulo text-xs font-bold text-grafite/60 sm:text-sm">0{i + 1}</span>
-                  <span>
-                    <span className="flex flex-wrap items-center gap-2 font-titulo text-xl font-extrabold tracking-tight transition-transform duration-500 ease-mola group-hover:translate-x-2 sm:text-4xl">
-                      {e.titulo}
-                      <span className="rounded-full bg-limao-claro px-2 py-0.5 font-sans text-[11px] font-bold tracking-normal text-verde group-hover:bg-grafite group-hover:text-limao">{e.tag}</span>
-                    </span>
-                    <span className="block text-sm text-grafite/60 group-hover:text-grafite/80">{e.sub}</span>
-                  </span>
+                  <span className="font-titulo text-xl font-extrabold tracking-tight transition-transform duration-500 ease-mola group-hover:translate-x-2 sm:text-4xl">{e.titulo}</span>
+                  <span className="col-start-2 mt-1 text-sm text-grafite/60 group-hover:text-grafite/80"><b className="font-bold text-verde group-hover:text-grafite">{e.tag}</b> · {e.sub}</span>
                 </span>
                 <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full ring-1 ring-grafite/15 transition-all duration-500 ease-mola group-hover:rotate-45 group-hover:bg-grafite group-hover:text-limao sm:h-14 sm:w-14">
                   <ArrowUpRight aria-hidden="true" className="h-5 w-5" />
@@ -233,21 +226,28 @@ export default async function Home() {
           className="relative mt-24 overflow-hidden rounded-[36px] p-7 ring-1 ring-linha sm:p-12"
           style={{ background: "radial-gradient(80% 120% at 100% 0%, #E6FB9E 0%, #F6F8F1 55%, #FFFFFF 100%)" }}
         >
-          <div className="relative flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+          <div className="relative grid items-center gap-8 md:grid-cols-[1.1fr_1fr] md:gap-12">
             <div>
-              <IconeProfissao slug="diarista" tamanho="lg" />
-              <h2 data-revela-texto className="mt-5 max-w-md titulo-secao"><Palavras>Faz algum serviço?</Palavras></h2>
+              <h2 data-revela-texto className="max-w-md titulo-secao"><Palavras>Faz algum serviço?</Palavras></h2>
               <p data-revela className="mt-3 max-w-md text-grafite/65">Toque na sua profissão, marque o que faz e onde atende. Em 5 minutos seu anúncio fica pronto, de graça. Os 10 primeiros de cada região viram <b className="text-verde">Fundadores</b>.</p>
-              <Link href="/profissionais" className="mt-3 inline-block text-sm font-semibold text-grafite/70 underline underline-offset-4 hover:text-grafite">Como funciona para profissionais</Link>
+              <Link
+                href="/ofereco"
+                data-magnetico="5"
+                className="toque group mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-grafite px-7 py-4 font-bold text-limao transition-colors hover:bg-limao hover:text-grafite sm:w-auto"
+              >
+                Divulgar meu trabalho
+                <ArrowUpRight aria-hidden="true" className="h-5 w-5 transition-transform duration-500 ease-mola group-hover:rotate-45" />
+              </Link>
+              <Link href="/profissionais" className="mt-4 block text-center text-sm font-semibold text-grafite/70 underline underline-offset-4 hover:text-grafite sm:text-left">Como funciona para profissionais</Link>
             </div>
-            <Link
-              href="/ofereco"
-              data-magnetico="5"
-              className="toque group inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-grafite px-7 py-4 font-bold text-limao transition-colors hover:bg-limao hover:text-grafite"
-            >
-              Divulgar meu trabalho
-              <ArrowUpRight aria-hidden="true" className="h-5 w-5 transition-transform duration-500 ease-mola group-hover:rotate-45" />
-            </Link>
+            {/* O anúncio pronto, para a pessoa ver o que ganha. */}
+            <div data-cena aria-hidden="true" className="mx-auto w-full max-w-sm">
+              <div className="relative">
+                <div className="absolute inset-x-2 -bottom-3 top-4 rotate-[4deg] rounded-3xl bg-limao" />
+                <div className="relative -rotate-1"><CenaPerfil fundador /></div>
+              </div>
+              <p className="mt-8 text-center text-xs font-semibold text-grafite/60">Exemplo de anúncio pronto</p>
+            </div>
           </div>
         </section>
       </main>

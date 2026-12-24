@@ -190,6 +190,43 @@ html.rolou-longe .voltar-topo { opacity: 1; visibility: visible; transform: none
   html.navegou [data-agora], html.navegou [data-agora] .palavra > span { animation: none; }
 }
 
+/* ───── Letreiro de pontos ───── */
+/* Acende da esquerda para a direita, em degraus, como o painel ligando. */
+@keyframes letreiro-acende { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 -1% 0 0); } }
+/* Quatro textos se revezam: cada um sobe linha por linha, fica 2,4 s e sai por cima. */
+@keyframes letreiro-troca {
+  0% { transform: translateY(8px); animation-timing-function: steps(8); }
+  3.5% { transform: translateY(0); }
+  25% { transform: translateY(0); animation-timing-function: steps(8); }
+  28.5%, 100% { transform: translateY(-8px); }
+}
+.letreiro-troca:not(:first-child) { transform: translateY(8px); }
+
+/* ───── Cenas: pedaços do site em miniatura (Cenas.tsx). Rodam uma vez, ao entrar na tela (classe "viva"). ───── */
+@keyframes cena-surge { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes cena-carimbo { 0% { opacity: 0; transform: scale(1.7) rotate(-6deg); } 60% { opacity: 1; transform: scale(.94); } 100% { opacity: 1; transform: none; } }
+@keyframes cena-digita { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 -2% 0 0); } }
+@keyframes cena-digitando { 0%, 100% { opacity: 0; } 15%, 85% { opacity: 1; } }
+@keyframes cena-ponto { 0%, 60%, 100% { transform: none; opacity: .35; } 30% { transform: translateY(-3px); opacity: 1; } }
+@keyframes cena-cresce { from { transform: scaleX(0); } to { transform: none; } }
+.cena-digita { display: inline-block; white-space: nowrap; }
+.cena-digitando { opacity: 0; display: inline-flex; align-items: center; gap: 4px; height: 36px; padding: 0 14px; border-radius: 16px; background: #fff; justify-self: start; }
+.cena-digitando > i { width: 6px; height: 6px; border-radius: 50%; background: #0E0F12; opacity: .35; }
+.cena-cresce { transform-origin: left; }
+@media (prefers-reduced-motion: no-preference) {
+  .letreiro-troca { animation: letreiro-troca 11.2s linear infinite; animation-delay: calc(var(--i) * 2.8s); }
+  .viva .letreiro-acende { animation: letreiro-acende 1.3s steps(39) .15s both; }
+  .viva .cena-surge { animation: cena-surge .5s cubic-bezier(.22,1,.36,1) calc(.3s + var(--i, 0) * 160ms) both; }
+  .viva .cena-carimbo { animation: cena-carimbo .45s cubic-bezier(.34,1.4,.64,1) calc(.3s + var(--i, 0) * 160ms) both; display: inline-flex; }
+  .viva .cena-estrela { animation: cena-carimbo .4s cubic-bezier(.34,1.56,.64,1) calc(.4s + var(--i, 0) * 110ms) both; }
+  .viva .cena-digita { animation: cena-digita .8s steps(16) .25s both; }
+  .viva .cena-digitando { animation: cena-digitando 1.5s .7s both; }
+  .viva .cena-digitando > i { animation: cena-ponto .9s infinite; }
+  .viva .cena-digitando > i:nth-child(2) { animation-delay: .12s; }
+  .viva .cena-digitando > i:nth-child(3) { animation-delay: .24s; }
+  .viva .cena-cresce { animation: cena-cresce .8s cubic-bezier(.22,1,.36,1) calc(.3s + var(--i, 0) * 160ms) both; }
+}
+
 /* Lista com preenchimento que "varre" da esquerda ao passar o mouse. */
 .varre { position: relative; overflow: hidden; isolation: isolate; }
 .varre::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #C6F432; transform: scaleX(0); transform-origin: right; transition: transform .6s cubic-bezier(.7,0,.2,1); }
