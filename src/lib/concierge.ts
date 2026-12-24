@@ -1,6 +1,6 @@
 import "server-only";
 import { avisarUsuario } from "./avisos";
-import { nomeCategoria, nomeRegiao } from "./catalogo";
+import { nomeCategoria, naRegiao, nomeRegiao } from "./catalogo";
 import { MAX_PROFISSIONAIS } from "./orcamentos";
 import { db } from "./repo";
 
@@ -71,7 +71,7 @@ export async function entregarPedidosParados(perfilId: string, agora = Date.now(
       await avisarUsuario(p.usuario_id, {
         chave: `concierge:${p.id}:${perfilId}`,
         assunto: "achamos um profissional para você",
-        texto: `${(a.nome as string).split(" ")[0]} acabou de entrar no NaRota e atende ${nomeCategoria(a.categoria as string).toLowerCase()} em ${nomeRegiao(p.regioes!.slug)}. Mandamos seu pedido, e você também pode chamar pelo WhatsApp.`,
+        texto: `${(a.nome as string).split(" ")[0]} acabou de entrar no NaRota e atende ${nomeCategoria(a.categoria as string).toLowerCase()} ${naRegiao(p.regioes!.slug)}. Mandamos seu pedido, e você também pode chamar pelo WhatsApp.`,
         caminho: `/profissional/${perfilId}`,
       });
   }

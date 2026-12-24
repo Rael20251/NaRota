@@ -2,7 +2,7 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import { emailPublicoAtivo, enviarEmail, urlDoSite } from "./avisar";
 import { combinaComBusca, entenderBusca } from "./busca";
-import { nomeCategoria, nomeRegiao } from "./catalogo";
+import { nomeCategoria, naRegiao } from "./catalogo";
 import { db } from "./repo";
 
 /** Critérios salvos de uma busca. Só o que a pessoa escolheu nos filtros. */
@@ -20,7 +20,7 @@ export const alertasDisponiveis = () => emailPublicoAtivo() && !!db();
 /** Texto curto do que o alerta procura ("Eletricista em Asa Norte"). */
 export function descreverAlerta(c: CriteriosAlerta) {
   const oque = c.categoria ? nomeCategoria(c.categoria) : c.termo ? `“${c.termo}”` : c.tipo === "perfil" ? "Profissionais" : "Vagas";
-  return `${oque}${c.regiao ? ` em ${nomeRegiao(c.regiao)}` : ""}`;
+  return `${oque}${c.regiao ? ` ${naRegiao(c.regiao)}` : ""}`;
 }
 
 /**

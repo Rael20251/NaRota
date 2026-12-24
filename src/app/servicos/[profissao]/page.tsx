@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Check, ShieldCheck } from "lucide-react";
+import { ArrowRight, ShieldCheck } from "lucide-react";
 import { ApoioLojas } from "@/components/ApoioLojas";
 import { ConviteProfissional } from "@/components/ConviteProfissional";
 import { DadosEstruturados } from "@/components/DadosEstruturados";
+import { Letreiro } from "@/components/Letreiro";
 import { Pagina } from "@/components/Pagina";
+import { Perguntas } from "@/components/Perguntas";
 import { IconeProfissao } from "@/components/Profissao";
 import { Cartao, CartaoPerfil, estiloBotao, estiloBotaoClaro } from "@/components/ui";
+import { colunasProfissao } from "@/lib/letreiro";
 import { nomeCategoria } from "@/lib/catalogo";
 import { dicaDaProfissao, nomeCurtoProfissao, perguntasDoServico, profissoesComPagina } from "@/lib/paginaServico";
 import { lojasParaPagina } from "@/lib/lojasBanco";
@@ -34,7 +37,11 @@ export default async function Servico({ params }: Props) {
   const [perfis, lojas] = await Promise.all([listarPerfis({ categoria: profissao }), lojasParaPagina({ categoria: profissao })]);
   const nome = nomeCurtoProfissao(profissao);
   return (
-    <Pagina titulo={nome} sub="No DF e no Entorno. Peça orçamento de graça e combine direto pelo WhatsApp.">
+    <Pagina
+      titulo={`${nome} no DF e Entorno`}
+      sub="Peça orçamento de graça e combine direto pelo WhatsApp."
+      placa={<Letreiro colunas={colunasProfissao(nome)} acende className="mx-auto block max-h-20 w-full drop-shadow-xl" />}
+    >
       <DadosEstruturados
         dados={{
           "@context": "https://schema.org",
@@ -50,12 +57,15 @@ export default async function Servico({ params }: Props) {
           <Cartao>
             <div className="flex items-center gap-3">
               <IconeProfissao slug={profissao} />
-              <h2 className="titulo-cartao">O que dá para pedir</h2>
+              <h2 className="titulo-cartao">Do que você precisa?</h2>
             </div>
-            <ul className="mt-4 grid grid-cols-1 gap-2 min-[420px]:grid-cols-2">
+            <p className="mt-3 text-sm text-grafite/70">Toque no serviço para começar o pedido.</p>
+            <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
               {(servicosSugeridos[profissao] ?? []).map((s) => (
-                <li key={s} className="flex items-center gap-2 text-[15px]">
-                  <Check aria-hidden="true" className="h-4 w-4 shrink-0 text-verde" /> {s}
+                <li key={s}>
+                  <Link href={`/pedir?${new URLSearchParams({ categoria: profissao, servico: s })}`} className="toque group flex items-center justify-between gap-3 rounded-2xl bg-nevoa px-4 py-3 font-semibold transition-colors hover:bg-limao-claro">
+                    {s} <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0 text-grafite/40 transition-transform group-hover:translate-x-0.5" />
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -80,14 +90,7 @@ export default async function Servico({ params }: Props) {
 
           <Cartao>
             <h2 className="titulo-cartao">Dúvidas comuns</h2>
-            <dl className="mt-4 space-y-4">
-              {perguntasDoServico(profissao).map(({ p, r }) => (
-                <div key={p}>
-                  <dt className="font-bold">{p}</dt>
-                  <dd className="mt-0.5 text-sm text-grafite/70">{r}</dd>
-                </div>
-              ))}
-            </dl>
+            <div className="mt-2"><Perguntas itens={perguntasDoServico(profissao).map(({ p, r }) => [p, r] as const)} /></div>
           </Cartao>
         </div>
 

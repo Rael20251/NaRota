@@ -19,7 +19,7 @@ describe("alertas de busca", () => {
     expect(combina({ ...alerta, tipo: "vaga", tipo_vaga: "fixa" } as never, vaga)).toBe(false);
   });
   it("descreve o alerta em português", () => {
-    expect(descreverAlerta({ tipo: "perfil", categoria: "eletricista", regiao: "asa-norte" })).toBe("Eletricista em Asa Norte");
+    expect(descreverAlerta({ tipo: "perfil", categoria: "eletricista", regiao: "asa-norte" })).toBe("Eletricista na Asa Norte");
     expect(descreverAlerta({ tipo: "vaga" })).toBe("Vagas");
   });
 });

@@ -112,6 +112,10 @@ export const regioesComPiloto = [
 ];
 
 export const nomeCategoria = (slug: string) => categorias.find((c) => c.slug === slug)?.nome ?? slug;
+/** Como se fala no DF: "na Asa Sul", "no Gama", "em Taguatinga". O que não está aqui usa "em". */
+const COM_NO = ["noroeste", "sudoeste-octogonal", "cruzeiro", "lago-sul", "lago-norte", "varjao", "park-way", "jardim-botanico", "guara", "nucleo-bandeirante", "sia", "estrutural", "sol-nascente", "recanto-das-emas", "riacho-fundo", "riacho-fundo-ii", "gama", "arapoanga", "paranoa", "itapoa", "novo-gama"];
+const COM_NA = ["asa-sul", "asa-norte", "candangolandia", "ceilandia", "fercal", "cidade-ocidental"];
+export const naRegiao = (slug: string) => `${COM_NO.includes(slug) ? "no" : COM_NA.includes(slug) ? "na" : "em"} ${nomeRegiao(slug)}`;
 export const nomeRegiao = (slug: string) => regioes.find((r) => r.slug === slug)?.nome ?? slug;
 
 /** Texto sem acento e em minúsculas, para comparar o que a pessoa escreveu. */

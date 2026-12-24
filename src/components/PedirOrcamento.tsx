@@ -11,8 +11,8 @@ import { CampoIsca, Cartao, estiloBotao, estiloBotaoClaro, estiloCampo, Falta } 
 type Escolhido = { perfilId: string; nome: string; pedidoId: string | null };
 
 /** Formulário "Pedir orçamento para vários". */
-export function PedirOrcamento({ categoriaInicial = "", regiaoInicial = "" }: { categoriaInicial?: string; regiaoInicial?: string }) {
-  const [f, setF] = useState({ categoria: categoriaInicial, regiao: regiaoInicial, descricao: "", quando: "", nome: "", telefone: "" });
+export function PedirOrcamento({ categoriaInicial = "", regiaoInicial = "", descricaoInicial = "" }: { categoriaInicial?: string; regiaoInicial?: string; descricaoInicial?: string }) {
+  const [f, setF] = useState({ categoria: categoriaInicial, regiao: regiaoInicial, descricao: descricaoInicial, quando: "", nome: "", telefone: "" });
   const [aceite, setAceite] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState("");

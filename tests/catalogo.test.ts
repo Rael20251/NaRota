@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { categorias, regioes, regioesNoTexto } from "@/lib/catalogo";
+import { categorias, naRegiao, regioes, regioesNoTexto } from "@/lib/catalogo";
 
 describe("catálogo", () => {
   it("tem as 35 regiões administrativas do DF e o Entorno", () => {
@@ -28,5 +28,9 @@ describe("regioesNoTexto", () => {
   });
   it("entende sem acento e apelidos", () => {
     expect(regioesNoTexto("ceilandia, aguas lindas e sudoeste")).toEqual(["sudoeste-octogonal", "ceilandia", "aguas-lindas"]);
+  });
+
+  it("usa a preposição que se fala no DF", () => {
+    expect([naRegiao("gama"), naRegiao("asa-sul"), naRegiao("taguatinga")]).toEqual(["no Gama", "na Asa Sul", "em Taguatinga"]);
   });
 });

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Check } from "lucide-react";
 import { Pagina } from "@/components/Pagina";
 import { Cartao, estiloBotao } from "@/components/ui";
 
@@ -44,10 +45,10 @@ export default function Dicas() {
         </Cartao>
         <Cartao>
           <h2 className="titulo-cartao">Dicas que fazem diferença</h2>
-          <ul className="mt-3 space-y-2 text-sm">
+          <ul className="mt-3 space-y-3 text-sm">
             {dicas.map((d) => (
               <li key={d} className="flex gap-2">
-                <span aria-hidden="true">✓</span>
+                <Check aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-verde" strokeWidth={2.6} />
                 <span>{d}</span>
               </li>
             ))}

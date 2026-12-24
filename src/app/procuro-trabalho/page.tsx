@@ -1,7 +1,9 @@
+import { BriefcaseBusiness } from "lucide-react";
+import { Vazio } from "@/components/Vazio";
 import Link from "next/link";
 import { OpcoesCategoria, OpcoesRegiao } from "@/components/OpcoesCatalogo";
 import { Pagina } from "@/components/Pagina";
-import { CartaoOportunidade, estiloBotaoEscuro, estiloCampo } from "@/components/ui";
+import { CartaoOportunidade, estiloBotao, estiloBotaoEscuro, estiloCampo } from "@/components/ui";
 import { periodos, tiposOportunidade } from "@/lib/quando";
 import { AlertaBusca } from "@/components/AlertaBusca";
 import { alertasDisponiveis, descreverAlerta } from "@/lib/alertas";
@@ -84,15 +86,15 @@ export default async function ProcuroTrabalho({ searchParams }: { searchParams: 
               <CartaoOportunidade key={o.id} o={o} />
             ))}
             {!lista.length && (
-              <div className="rounded-2xl bg-white p-6 text-center ring-1 ring-linha">
-                <p className="text-grafite/60">Nenhuma vaga com esses filtros agora.</p>
+              <Vazio Icone={BriefcaseBusiness} titulo={temFiltro ? "Nenhuma vaga com esses filtros agora" : "Nenhuma vaga aberta agora"} texto="As vagas novas aparecem aqui. Enquanto isso, crie seu perfil para quem contrata achar você.">
+                <Link href="/ofereco?tipo=trabalho" className={estiloBotao}>Criar meu perfil grátis</Link>
                 {alertasDisponiveis() && (
                   <AlertaBusca
                     criterios={{ tipo: "vaga", categoria: f.categoria, regiao: f.regiao, tipoVaga: f.tipo }}
                     descricao={descreverAlerta({ tipo: "vaga", categoria: f.categoria, regiao: f.regiao })}
                   />
                 )}
-              </div>
+              </Vazio>
             )}
           </div>
         </div>

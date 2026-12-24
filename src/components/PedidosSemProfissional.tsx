@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { nomeCategoria, nomeRegiao } from "@/lib/catalogo";
+import { nomeCategoria, naRegiao, nomeRegiao } from "@/lib/catalogo";
 import { enviar } from "@/lib/enviar";
 import { Cartao } from "./ui";
 
@@ -28,7 +28,7 @@ export function PedidosSemProfissional({ pedidos }: { pedidos: PedidoSemProfissi
         <ul className="mt-3 space-y-3">
           {lista.map((p) => {
             const primeiro = p.nome.split(" ")[0];
-            const msg = `Oi, ${primeiro}! Aqui é do NaRota. Vi seu pedido de ${nomeCategoria(p.categoria).toLowerCase()} em ${nomeRegiao(p.regiao)}. Estou procurando alguém de confiança para você.`;
+            const msg = `Oi, ${primeiro}! Aqui é do NaRota. Vi seu pedido de ${nomeCategoria(p.categoria).toLowerCase()} ${naRegiao(p.regiao)}. Estou procurando alguém de confiança para você.`;
             return (
               <li key={p.id} className="rounded-2xl bg-nevoa p-3">
                 <p className="font-bold">

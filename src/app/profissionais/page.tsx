@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { unstable_cache } from "next/cache";
 import { BadgeCheck, HeartHandshake, MessageCircle, Sparkles, Star, Wallet } from "lucide-react";
+import { CenaPerfil } from "@/components/Cenas";
 import { Pagina } from "@/components/Pagina";
 import { IconeProfissao } from "@/components/Profissao";
 import { Cartao, estiloBotao, estiloBotaoClaro } from "@/components/ui";
@@ -83,6 +84,7 @@ export default async function Profissionais() {
           <p className="relative inline-flex items-center gap-1.5 rounded-full bg-limao-claro px-2.5 py-1 text-xs font-bold text-verde">
             <Sparkles aria-hidden="true" className="h-3.5 w-3.5" /> Fundadores da região
           </p>
+          <div data-cena aria-hidden="true" className="relative mb-5 mt-4"><div className="absolute inset-x-1 bottom-7 top-3 rotate-[3deg] rounded-3xl bg-limao" /><div className="relative -rotate-1"><CenaPerfil fundador /></div><p className="relative mt-5 text-center text-xs font-semibold text-grafite/60">Exemplo de anúncio com o selo</p></div>
           <h2 className="relative mt-3 titulo-cartao">Seja um dos {FUNDADORES_POR_CIDADE} primeiros</h2>
           <p className="relative mt-1.5 text-sm text-grafite/70">
             Os {FUNDADORES_POR_CIDADE} primeiros aprovados de cada profissão em cada cidade ganham o selo <b className="text-verde">Fundador</b> e{" "}

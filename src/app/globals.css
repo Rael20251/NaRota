@@ -209,6 +209,9 @@ html.rolou-longe .voltar-topo { opacity: 1; visibility: visible; transform: none
 @keyframes cena-digitando { 0%, 100% { opacity: 0; } 15%, 85% { opacity: 1; } }
 @keyframes cena-ponto { 0%, 60%, 100% { transform: none; opacity: .35; } 30% { transform: translateY(-3px); opacity: 1; } }
 @keyframes cena-cresce { from { transform: scaleX(0); } to { transform: none; } }
+/* O cartão começa em 4º lugar (3 posições de 4,5rem abaixo) e sobe; os outros descem uma posição. */
+@keyframes cena-sobe-topo { 0%, 25% { transform: translateY(13.5rem); } 40% { transform: translateY(13.5rem) scale(1.04); } 100% { transform: none; } }
+@keyframes cena-desce { 0%, 45% { transform: translateY(-4.5rem); } 100% { transform: none; } }
 .cena-digita { display: inline-block; white-space: nowrap; }
 .cena-digitando { opacity: 0; display: inline-flex; align-items: center; gap: 4px; height: 36px; padding: 0 14px; border-radius: 16px; background: #fff; justify-self: start; }
 .cena-digitando > i { width: 6px; height: 6px; border-radius: 50%; background: #0E0F12; opacity: .35; }
@@ -216,6 +219,8 @@ html.rolou-longe .voltar-topo { opacity: 1; visibility: visible; transform: none
 @media (prefers-reduced-motion: no-preference) {
   .letreiro-troca { animation: letreiro-troca 11.2s linear infinite; animation-delay: calc(var(--i) * 2.8s); }
   .viva .letreiro-acende { animation: letreiro-acende 1.3s steps(39) .15s both; }
+  .viva .cena-sobe-topo { animation: cena-sobe-topo 1.9s cubic-bezier(.5,0,.15,1) .3s both; }
+  .viva .cena-desce { animation: cena-desce 1.7s cubic-bezier(.5,0,.15,1) .4s both; }
   .viva .cena-surge { animation: cena-surge .5s cubic-bezier(.22,1,.36,1) calc(.3s + var(--i, 0) * 160ms) both; }
   .viva .cena-carimbo { animation: cena-carimbo .45s cubic-bezier(.34,1.4,.64,1) calc(.3s + var(--i, 0) * 160ms) both; display: inline-flex; }
   .viva .cena-estrela { animation: cena-carimbo .4s cubic-bezier(.34,1.56,.64,1) calc(.4s + var(--i, 0) * 110ms) both; }

@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Check } from "lucide-react";
+import { CenaDestaque } from "@/components/CenaDestaque";
 import { Pagina } from "@/components/Pagina";
 import { Cartao, estiloBotao, estiloBotaoEscuro } from "@/components/ui";
 import { MAX_DESTAQUES } from "@/lib/destaque";
@@ -23,18 +25,19 @@ export default async function Destaque({ searchParams }: { searchParams: Promise
   };
   return (
     <Pagina titulo="Apareça primeiro" sub="Perfil e contato são sempre grátis. O destaque é para quem quer mais visibilidade.">
-      <div className="grid gap-4 md:grid-cols-3">
+      <CenaDestaque />
+      <div className="mt-8 grid gap-4 md:grid-cols-3">
         {planos.map((p) => (
           <Cartao key={p.id} className={p.melhor ? "ring-2 ring-limao" : ""}>
             <div id={p.ancora} className="flex items-center justify-between">
               <p className="text-sm font-semibold text-grafite/60">{p.para}</p>
-              {p.melhor && <span className="rounded-full bg-limao px-2.5 py-1 text-xs font-bold">Mais escolhido</span>}
+              {p.melhor && <span className="rounded-full bg-limao px-2.5 py-1 text-xs font-bold">Melhor valor</span>}
             </div>
             <h2 className="mt-1 titulo-cartao">{p.nome}</h2>
-            <p className="mt-2 text-4xl font-extrabold tracking-tight">{p.preco}</p>
+            <p className="mt-2 font-titulo text-4xl font-extrabold tracking-tight">{p.preco}</p>
             <ul className="mt-4 space-y-2 text-sm">
               {p.itens.map((i) => (
-                <li key={i} className="flex gap-2"><span className="text-limao-escuro">✓</span>{i}</li>
+                <li key={i} className="flex gap-2"><Check aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-verde" strokeWidth={2.6} />{i}</li>
               ))}
             </ul>
             {pix ? (
@@ -47,14 +50,14 @@ export default async function Destaque({ searchParams }: { searchParams: Promise
       </div>
       <Cartao className="mt-6">
         <h2 className="titulo-cartao">Regras do destaque</h2>
-        <ul className="mt-2 space-y-1 text-sm text-grafite/70">
-          <li>• Todo destaque aparece marcado como Patrocinado.</li>
-          <li>• Cabem só {MAX_DESTAQUES} perfis em destaque por profissão em cada região. Antes de pagar, você vê onde ainda há vaga.</li>
-          <li>• Na busca sem profissão ou região escolhida, os destaques se revezam no topo a cada dia.</li>
-          <li>• Destaque não muda avaliações nem esconde outros profissionais.</li>
-          <li>• Pagamento avulso por Pix. Não é assinatura e não renova sozinho.</li>
-          <li>• O destaque só começa depois que o pagamento é confirmado e termina sozinho no fim do prazo.</li>
-          <li>• O NaRota nunca cobra para alguém ser encontrado ou chamado.</li>
+        <ul className="mt-4 grid gap-x-8 gap-y-3 text-sm text-grafite/75 md:grid-cols-2 [&>li]:relative [&>li]:pl-5 [&>li]:before:absolute [&>li]:before:left-0 [&>li]:before:top-1.5 [&>li]:before:h-2 [&>li]:before:w-2 [&>li]:before:rounded-full [&>li]:before:bg-limao-escuro">
+          <li>Todo destaque aparece marcado como Patrocinado.</li>
+          <li>Cabem só {MAX_DESTAQUES} perfis em destaque por profissão em cada região. Antes de pagar, você vê onde ainda há vaga.</li>
+          <li>Na busca sem profissão ou região escolhida, os destaques se revezam no topo a cada dia.</li>
+          <li>Destaque não muda avaliações nem esconde outros profissionais.</li>
+          <li>Pagamento avulso por Pix. Não é assinatura e não renova sozinho.</li>
+          <li>O destaque só começa depois que o pagamento é confirmado e termina sozinho no fim do prazo.</li>
+          <li>O NaRota nunca cobra para alguém ser encontrado ou chamado.</li>
         </ul>
         <Link href="/ofereco" className="mt-4 inline-block font-semibold underline underline-offset-4">Ainda não tem perfil? Crie grátis</Link>
       </Cartao>
