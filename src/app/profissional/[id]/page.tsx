@@ -1,3 +1,4 @@
+import { Palavras } from "@/components/movimento/Palavras";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { after } from "next/server";
@@ -94,7 +95,7 @@ export default async function PerfilPage({ params }: Props) {
                 <Favoritar perfilId={p.id} />
               </div>
               <div className="mt-3 flex flex-wrap items-center gap-2">
-                <h1 data-revela-texto className="text-2xl font-extrabold tracking-tight sm:text-4xl">{p.nome}</h1>
+                <h1 data-revela-texto data-agora className="text-2xl font-extrabold tracking-tight sm:text-4xl"><Palavras>{p.nome}</Palavras></h1>
                 {emDestaque(p) && <Etiqueta>Destaque</Etiqueta>}
                 {p.fundador && (
                   <span title="Um dos primeiros profissionais da sua profissão na região, desde o lançamento do NaRota">

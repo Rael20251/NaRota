@@ -9,6 +9,7 @@ import { CartaoPerfil } from "@/components/ui";
 import { categorias, nomeCategoria, regioes } from "@/lib/catalogo";
 import { Abertura } from "@/components/movimento/Abertura";
 import { LetreiroTresD } from "@/components/LetreiroTresD";
+import { Palavras } from "@/components/movimento/Palavras";
 import { MovimentoPagina } from "@/components/movimento/MovimentoGlobal";
 import { mediaNotas } from "@/lib/dados";
 import { listarPerfis } from "@/lib/repo";
@@ -57,13 +58,15 @@ export default async function Home() {
         className="relative isolate flex outline-none min-h-[calc(100svh-8rem)] flex-col sm:min-h-[calc(100svh-6rem)] overflow-hidden px-4 pb-24 pt-8 text-center sm:pb-12 sm:pt-14"
         style={{ background: "radial-gradient(60% 45% at 50% 58%, #F4FBE0 0%, #FFFFFF 70%)" }}
       >
-        <p data-revela className="mx-auto inline-flex items-center gap-2 rounded-full bg-white/80 px-3 py-1.5 text-xs font-semibold text-grafite/60 ring-1 ring-linha">
+        <p data-revela data-agora className="mx-auto inline-flex items-center gap-2 rounded-full bg-white/80 px-3 py-1.5 text-xs font-semibold text-grafite/60 ring-1 ring-linha">
           <span className="h-2 w-2 rounded-full bg-limao" aria-hidden="true" />
           DF e Entorno · grátis
         </p>
-        <h1 data-revela-texto className="mx-auto mt-4 max-w-6xl font-titulo text-[2.7rem] font-extrabold leading-[1.06] tracking-[-.045em] sm:text-7xl sm:leading-[1.04] lg:text-[6.5rem]">
-          Quem resolve aí <br />
-          na sua <span className="text-limao-escuro">região.</span>
+        <h1 data-revela-texto data-agora className="mx-auto mt-4 max-w-6xl font-titulo text-[2.7rem] font-extrabold leading-[1.06] tracking-[-.045em] sm:text-7xl sm:leading-[1.04] lg:text-[6.5rem]">
+          <Palavras>
+            Quem resolve aí <br />
+            na sua <span className="text-limao-escuro">região.</span>
+          </Palavras>
         </h1>
         <LetreiroTresD profissoes={letreiro} className="-mx-4 min-h-[240px] flex-1 sm:min-h-[250px]" />
         {/* Embaixo, tudo numa coluna central: frase, busca e o atalho para profissionais. */}
@@ -114,7 +117,7 @@ export default async function Home() {
       <main className="mx-auto max-w-5xl px-4 pb-16 pt-10">
         <section aria-labelledby="t-profissoes" className="text-center">
           <p data-revela className="sobretitulo">Profissões</p>
-          <h2 id="t-profissoes" data-revela-texto className="mt-2 titulo-secao">O que você precisa?</h2>
+          <h2 id="t-profissoes" data-revela-texto className="mt-2 titulo-secao"><Palavras>O que você precisa?</Palavras></h2>
           <p data-revela className="mx-auto mt-3 max-w-md texto-apoio">Toque no serviço e fale com quem atende perto de você.</p>
           <div data-revela-grupo data-holofote className="mt-8 grid grid-cols-2 gap-3 text-left sm:grid-cols-4 sm:gap-4">
             {grade.map((slug) => {
@@ -154,7 +157,7 @@ export default async function Home() {
         {bemAvaliados.length > 0 && (
           <section aria-labelledby="t-avaliados" className="mt-24 text-center">
             <p data-revela className="sobretitulo">Perfis</p>
-            <h2 id="t-avaliados" data-revela-texto className="mt-2 titulo-secao">Bem avaliados</h2>
+            <h2 id="t-avaliados" data-revela-texto className="mt-2 titulo-secao"><Palavras>Bem avaliados</Palavras></h2>
             <Link href="/buscar" className="group mt-3 inline-flex items-center gap-1 text-sm font-bold text-verde">
               Ver todos <ArrowUpRight aria-hidden="true" className="h-4 w-4 transition-transform group-hover:rotate-45" />
             </Link>
@@ -170,7 +173,7 @@ export default async function Home() {
           {/* O título fica parado enquanto os passos passam (no computador). */}
           <div className="md:sticky md:top-28 md:self-start">
             <p data-revela className="sobretitulo">Como funciona</p>
-            <h2 id="t-como" data-revela-texto className="mt-2 titulo-secao">Três toques e você está falando com quem resolve.</h2>
+            <h2 id="t-como" data-revela-texto className="mt-2 titulo-secao"><Palavras>Três toques e você está falando com quem resolve.</Palavras></h2>
           </div>
           <ol className="relative grid gap-10 pl-10 sm:gap-16">
             <span className="absolute bottom-2 left-[15px] top-2 w-[2px] rounded bg-linha" aria-hidden="true" />
@@ -193,7 +196,7 @@ export default async function Home() {
 
         <section aria-labelledby="t-fazer" className="mt-24">
           <p data-revela className="sobretitulo text-center">Atalhos</p>
-          <h2 id="t-fazer" data-revela-texto className="mt-2 text-center titulo-secao">O que você quer fazer?</h2>
+          <h2 id="t-fazer" data-revela-texto className="mt-2 text-center titulo-secao"><Palavras>O que você quer fazer?</Palavras></h2>
           <nav data-revela-grupo className="mt-8 border-t border-grafite/10">
             {atalhos.map((e, i) => (
               <Link
@@ -228,7 +231,7 @@ export default async function Home() {
           <div className="relative flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <IconeProfissao slug="diarista" tamanho="lg" />
-              <h2 data-revela-texto className="mt-5 max-w-md titulo-secao">Faz algum serviço?</h2>
+              <h2 data-revela-texto className="mt-5 max-w-md titulo-secao"><Palavras>Faz algum serviço?</Palavras></h2>
               <p data-revela className="mt-3 max-w-md text-grafite/65">Toque na sua profissão, marque o que faz e onde atende. Em 5 minutos seu anúncio fica pronto, de graça. Os 10 primeiros de cada região viram <b className="text-verde">Fundadores</b>.</p>
               <Link href="/profissionais" className="mt-3 inline-block text-sm font-semibold text-grafite/70 underline underline-offset-4 hover:text-grafite">Como funciona para profissionais</Link>
             </div>

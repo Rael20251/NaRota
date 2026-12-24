@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect } from "react";
-import * as Sentry from "@sentry/nextjs";
+import { avisarErro } from "@/lib/vigiaErros";
 
 /** Erro no próprio layout (o site inteiro caiu): página mínima, sem depender de nada do site. */
 export default function ErroGeral({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
-    Sentry.captureException(error);
+    avisarErro(error);
   }, [error]);
 
   return (

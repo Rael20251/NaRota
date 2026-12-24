@@ -115,8 +115,9 @@ html.rolou .cabecalho-logo { transform: scale(.9); }
   .holofote-ativo .cartao-profissao::before { opacity: 1; }
 }
 
-/* Cartão de destaque que inclina: prepara a camada (o movimento vem do GSAP). */
-[data-inclina] { transform-style: preserve-3d; will-change: transform; }
+/* Cartão de destaque que inclina e botão com ímã: o motor diz para onde, a transição deixa macio. */
+[data-inclina] { transition: transform .6s cubic-bezier(.22,1,.36,1); }
+@media (hover: hover) and (pointer: fine) { [data-magnetico] { transition: transform .4s cubic-bezier(.22,1,.36,1), background-color .15s, color .15s; } }
 
 /* ───── Voltar ao topo: discreto, aparece só depois de uma rolagem longa ───── */
 .voltar-topo {
@@ -164,16 +165,23 @@ html.rolou-longe .voltar-topo { opacity: 1; visibility: visible; transform: none
 .vazado { color: transparent; -webkit-text-stroke: 1.5px currentColor; }
 .vazado-limao { color: transparent; -webkit-text-stroke: 1.5px #C6F432; }
 
-/* Linhas do SplitText: a máscara corta o que passa da linha, então ela ganha folga em cima (acentos: ã, í),
-   embaixo (pernas: g, p, ç) e dos lados. As margens e o "top" devolvem o espaço: a distância entre as linhas não muda.
-   (Margem só embaixo de propósito: margens de cima e de baixo negativas se juntariam e afastariam as linhas.) */
-.linha-dividida-mask { position: relative; top: -.2em; padding: .2em .12em; margin: 0 -.12em -.4em; }
-
-/* Antes do JS medir as linhas, o título fica escondido (com garantia: aparece sozinho em 2,5s). */
-html.anima [data-revela-texto] { visibility: hidden; animation: aparece-tarde 0s 1.2s forwards; }
-@keyframes aparece-tarde { to { visibility: visible; } }
-/* Da segunda tela em diante o título já aparece pronto: esconder para animar daria sensação de espera. */
-html.navegou [data-revela-texto] { visibility: visible; animation: none; }
+/* ───── Entradas ───── */
+/* Título que sobe palavra por palavra (<Palavras>). O recorte tem folga para acentos (ã, í) e pernas (g, p, ç) e não muda o espaço do texto. */
+.palavra { display: inline-block; clip-path: inset(-.2em -.15em); }
+.palavra > span { display: inline-block; }
+@keyframes palavra-sobe { from { transform: translateY(130%); } to { transform: none; } }
+@keyframes revela { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+/* "espera" é posta pelo motor (MovimentoGlobal) só no que está fora da tela; "entra" quando chega. */
+.espera:not([data-revela-texto]) { opacity: 0; }
+.espera .palavra > span { transform: translateY(130%); }
+@media (prefers-reduced-motion: no-preference) {
+  .entra:not([data-revela-texto]), [data-revela][data-agora] { animation: revela .5s cubic-bezier(.33,1,.68,1) var(--atraso, 0s) both; }
+  .entra .palavra > span, [data-agora] .palavra > span { animation: palavra-sobe .6s cubic-bezier(.22,1,.36,1) calc(var(--atraso, 0s) + var(--i, 0) * 30ms) both; }
+  /* Na primeira visita, o topo da tela inicial espera a abertura sair. */
+  html.abrindo [data-agora] { --atraso: .95s; }
+  /* Da segunda tela em diante o título já aparece pronto: animar daria sensação de espera. */
+  html.navegou [data-agora], html.navegou [data-agora] .palavra > span { animation: none; }
+}
 
 /* Lista com preenchimento que "varre" da esquerda ao passar o mouse. */
 .varre { position: relative; overflow: hidden; isolation: isolate; }
@@ -198,7 +206,6 @@ html.indo #linha-carregando { opacity: 1; transform: scaleX(.92); transition: tr
   .abertura { display: none !important; }
   .rolo > span { animation: none !important; transform: none; }
   .rolo > span:not(:first-child) { display: none; }
-  html.anima [data-revela-texto] { visibility: visible; animation: none; }
 }
 
 /* Minha conta: barrinhas que crescem e blocos que surgem ao trocar de aba. */

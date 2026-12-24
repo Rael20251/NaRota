@@ -28,10 +28,6 @@ export const viewport: Viewport = { themeColor: "#FFFFFF" };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="pt-BR" className={`${texto.variable} ${titulo.variable}`} suppressHydrationWarning>
-      <head>
-        {/* Marca, antes de pintar a tela, se a pessoa aceita animações. Assim os títulos não "piscam". */}
-        <script dangerouslySetInnerHTML={{ __html: `if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("anima")` }} />
-      </head>
       <body className="min-h-screen font-sans">
         {/* Primeiro item do Tab: pula o cabeçalho e vai direto ao conteúdo. Só aparece ao receber foco. */}
         <a href="#conteudo" className="pular-para-conteudo">Ir para o conteúdo</a>

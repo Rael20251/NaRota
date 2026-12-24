@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect } from "react";
-import * as Sentry from "@sentry/nextjs";
+import { avisarErro } from "@/lib/vigiaErros";
 import Link from "next/link";
 import { estiloBotao } from "@/components/ui";
 
 /** Erro dentro de uma página: mostra uma tela amigável e avisa o Sentry (se estiver ligado). */
 export default function Erro({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
-    Sentry.captureException(error);
+    avisarErro(error);
   }, [error]);
 
   return (
