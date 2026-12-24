@@ -9,6 +9,13 @@ html, body { overflow-x: clip; }
 [id] { scroll-margin-top: 5.5rem; }
 body { @apply bg-fundo text-grafite antialiased; }
 h1, h2, h3 { @apply font-titulo; text-wrap: balance; }
+/* Caixinhas de marcar: 20px e sem espremer quando o texto ao lado é comprido. */
+input[type="checkbox"], input[type="radio"] { flex-shrink: 0; width: 1.25rem; height: 1.25rem; }
+/* No toque, os links de texto sozinhos ganham área maior que as letras (o dedo cobre uns 40px), sem mudar o desenho. */
+@media (pointer: coarse) {
+  :where(a, button):where(.underline.font-semibold) { position: relative; }
+  :where(a, button).underline.font-semibold::after { content: ""; position: absolute; inset: -10px -4px; }
+}
 
 @layer components {
   /* ───── Escala de texto: use SEMPRE estas classes nos títulos, para todas as telas terem o mesmo tamanho. ───── */

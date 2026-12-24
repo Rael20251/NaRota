@@ -43,6 +43,7 @@ function consulta(tabela: string) {
   const q = {
     select: () => q,
     insert: (l: Linha | Linha[]) => ((acao = { tipo: "criar", linhas: Array.isArray(l) ? l : [l] }), q),
+    upsert: (l: Linha) => ((acao = { tipo: "criar", linhas: [l] }), q),
     update: (dados: Linha) => ((acao = { tipo: "mudar", dados }), q),
     delete: () => ((acao = { tipo: "apagar" }), q),
     eq: (c: string, v: unknown) => filtro((l) => valor(l, c) === v),

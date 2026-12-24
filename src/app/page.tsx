@@ -81,7 +81,7 @@ export default async function Home() {
                 className="min-w-0 flex-1 bg-transparent py-2.5 text-base outline-none placeholder:text-grafite/40"
               />
               <label className="sr-only" htmlFor="busca-regiao">Cidade</label>
-              <select id="busca-regiao" name="regiao" defaultValue="" className="w-[4.8rem] shrink-0 truncate border-l border-linha bg-transparent py-2 pl-2 text-[13px] font-semibold text-grafite/70 outline-none sm:w-36">
+              <select id="busca-regiao" name="regiao" defaultValue="" className="w-[5.4rem] shrink-0 truncate border-l border-linha bg-transparent py-2 pl-1.5 text-base font-semibold text-grafite/70 outline-none sm:w-36 sm:text-[13px]">
                 <option value="">Todas</option>
                 <OpcoesRegiao />
               </select>
@@ -158,7 +158,7 @@ export default async function Home() {
           <section aria-labelledby="t-avaliados" className="mt-24 text-center">
             <p data-revela className="sobretitulo">Perfis</p>
             <h2 id="t-avaliados" data-revela-texto className="mt-2 titulo-secao"><Palavras>Bem avaliados</Palavras></h2>
-            <Link href="/buscar" className="group mt-3 inline-flex items-center gap-1 text-sm font-bold text-verde">
+            <Link href="/buscar" className="group mt-1 inline-flex items-center gap-1 py-2 text-sm font-bold text-verde">
               Ver todos <ArrowUpRight aria-hidden="true" className="h-4 w-4 transition-transform group-hover:rotate-45" />
             </Link>
             <div data-revela-grupo data-holofote className="mt-8 grid text-left grid-cols-1 gap-3 md:grid-cols-2">

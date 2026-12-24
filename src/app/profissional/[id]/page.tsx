@@ -77,7 +77,7 @@ export default async function PerfilPage({ params }: Props) {
   return (
     <Pagina>
       <DadosEstruturados dados={dadosDoPerfil(p, media)} />
-      <Link href="/buscar" className="inline-flex items-center gap-1 text-sm font-semibold text-grafite/60 hover:text-grafite">
+      <Link href="/buscar" className="-my-2 inline-flex items-center gap-1 py-2 text-sm font-semibold text-grafite/60 hover:text-grafite">
         <ChevronLeft aria-hidden="true" className="h-4 w-4" />
         Voltar para a busca
       </Link>
