@@ -59,7 +59,7 @@ async function Demonstracao() {
     codigoConvite: "demo1234",
   } as Conta;
   const motorista = { codigo: "RAEL", status: "ativo" as const, aplicativo: "Uber", carro: "Onix prata" };
-  const anuncios = [{ id: "demo", titulo: "Diarista em Águas Claras", status: "publicado", categoria: "diarista", regioes: ["aguas-claras"], pausado: false, fotos: [] }];
+  const anuncios = [{ id: "p1", titulo: "Diarista em Águas Claras", status: "publicado", categoria: "diarista", regioes: ["aguas-claras"], pausado: false, fotos: [] }];
   const linkConvite = `${urlDoSite()}/ofereco?convite=demo1234`;
   const extras = {
     desempenho: { visitas7: 23, visitas30: 81, contatos30: 9, fecharam: 4, orcamentos30: 2, nota: 4.8, avaliacoes: 5, dicas: [] },
@@ -72,9 +72,13 @@ async function Demonstracao() {
     identidade: null,
   };
   const divulgar = await dadosDivulgar("RAEL", linkConvite, 3, demoIndicacoes());
+  const vagas = [
+    { id: "demo-v1", titulo: "Ajudante de cozinha, folguista", status: "aberta", quando: "Data flexível", renovar: true },
+    { id: "demo-v2", titulo: "Diarista toda sexta", status: "oculta", quando: "Sextas, 8h", recado: { motivo: "O preço não bate com o serviço. Confira o valor e a unidade.", podeCorrigir: true } },
+  ];
   return (
     <Pagina titulo="Olá, Rael" sub="Demonstração: o banco não está ligado neste ambiente.">
-      <MinhaConta conta={conta} anuncios={anuncios} vagas={[]} motorista={motorista} extras={extras as never} divulgar={divulgar} />
+      <MinhaConta conta={conta} anuncios={anuncios} vagas={vagas} motorista={motorista} extras={extras as never} divulgar={divulgar} />
     </Pagina>
   );
 }
