@@ -1,5 +1,5 @@
 -- NaRota (25/12/2026): lojas parceiras (publicidade marcada como "Apoio").
--- Só cria tabelas novas. O site funciona sem ela: nenhuma loja aparece e o interesse chega só por e-mail.
+-- Só cria tabelas novas. Aplicar antes de publicar o código: sem ela nenhuma loja aparece e o pedido de interesse dá erro.
 -- Pode rodar mais de uma vez.
 
 create table if not exists lojas (

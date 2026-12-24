@@ -61,7 +61,7 @@ export async function lojaPorSlug(slug: string): Promise<(LojaPublica & { telefo
 
 export type NovoInteresse = { nome: string; responsavel: string; telefone: string; ramo: string; regioes: string[]; origem?: string | null };
 
-/** Guarda o interesse e avisa a equipe. Sem a tabela, o aviso por e-mail ainda sai; se nem ele sair, dá erro. */
+/** Guarda o interesse e avisa a equipe. Dá erro se não guardar, para a loja não achar que o pedido chegou. */
 export async function registrarInteresse(i: NovoInteresse) {
   const s = db();
   if (!s) return;
