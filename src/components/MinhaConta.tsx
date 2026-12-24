@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { AnuncioDaConta, Conta, MotoristaDaConta, VagaDaConta } from "@/lib/contas";
 import { nomeCategoria } from "@/lib/catalogo";
+import type { Recado } from "@/lib/moderacao";
 import { enviar } from "@/lib/enviar";
 import { formatarTelefone, MSG_CONFIRMAR_TELEFONE } from "@/lib/telefone";
 import { ConfirmarTelefone } from "./ConfirmarTelefone";
@@ -61,7 +62,8 @@ export function MinhaConta({ conta, anuncios, vagas, motorista, extras, divulgar
           {anuncios.length ? (
             <ul className="mt-4 divide-y divide-linha">
               {anuncios.map((a) => (
-                <ItemLista key={a.id} titulo={a.titulo} detalhe={`${nomeCategoria(a.categoria)}${a.pausado ? " · em pausa" : ""}${a.mudancaEmRevisao ? " · mudança em revisão, a versão de antes segue no ar" : ""}`} status={a.status}>
+                <ItemLista key={a.id} titulo={a.titulo} detalhe={`${nomeCategoria(a.categoria)}${a.pausado ? " · em pausa" : ""}${a.mudancaEmRevisao ? " · mudança em revisão, a versão de antes segue no ar" : ""}`} status={a.status} recado={a.recado}>
+                  {a.status === "oculto" && a.recado?.podeCorrigir && !ativos.length && <Link href="/ofereco?editar=1" className="font-bold underline">Corrigir e enviar</Link>}
                   {a.status === "publicado" && <Link href={`/profissional/${a.id}`} className="underline">Ver</Link>}
                   {a.status !== "oculto" && (
                     <button
@@ -93,7 +95,7 @@ export function MinhaConta({ conta, anuncios, vagas, motorista, extras, divulgar
           )}
           {anuncio && <FotosAnuncio fotos={anuncio.fotos} aoMudar={() => router.refresh()} />}
           {anuncio?.status === "publicado" && <KitProfissional id={anuncio.id} />}
-          {ativos.length < limite && (
+          {ativos.length < limite && !anuncios.some((a) => a.status === "oculto" && a.recado?.podeCorrigir) && (
             <Link href="/ofereco" className={`${estiloBotao} mt-4`}>Criar meu anúncio</Link>
           )}
         </Cartao>
@@ -115,8 +117,11 @@ export function MinhaConta({ conta, anuncios, vagas, motorista, extras, divulgar
           {vagas.length ? (
             <ul className="mt-4 divide-y divide-linha">
               {vagas.map((v) => (
-                <ItemLista key={v.id} titulo={v.titulo} detalhe={v.quando} status={v.status}>
+                <ItemLista key={v.id} titulo={v.titulo} detalhe={v.quando} status={v.status} recado={v.recado}>
                   {v.status === "aberta" && <Link href={`/oportunidade/${v.id}`} className="underline">Ver</Link>}
+                  {v.renovar && (
+                    <Acao texto="Renovar" confirmar="Ainda preciso, renovar" fazer={() => enviar("/api/conta/vaga", { id: v.id, acao: "renovar" })} depois={() => router.refresh()} />
+                  )}
                   {(v.status === "aberta" || v.status === "em_revisao") && (
                     <Acao
                       texto="Encerrar"
@@ -264,15 +269,16 @@ function Cabecalho({ titulo, sub }: { titulo: string; sub: string }) {
   );
 }
 
-function ItemLista({ titulo, detalhe, status, children }: { titulo: string; detalhe: string; status: string; children: React.ReactNode }) {
+function ItemLista({ titulo, detalhe, status, recado, children }: { titulo: string; detalhe: string; status: string; recado?: Recado; children: React.ReactNode }) {
   return (
     <li className="flex flex-wrap items-center justify-between gap-3 py-3">
       <div className="min-w-0">
         <p className="font-bold">{titulo}</p>
         <p className="text-sm text-grafite/60">{detalhe}</p>
+        {recado && <p className="mt-2 rounded-xl bg-amber-50 p-3 text-sm ring-1 ring-amber-200"><b>Recado da equipe:</b> {recado.motivo}</p>}
       </div>
       <div className="flex flex-wrap items-center gap-3 text-sm font-semibold">
-        <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${corStatus(status)}`}>{nomeStatus[status] ?? status}</span>
+        <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${corStatus(status)}`}>{recado?.podeCorrigir && status.startsWith("ocult") ? "Falta um ajuste" : (nomeStatus[status] ?? status)}</span>
         {children}
       </div>
     </li>

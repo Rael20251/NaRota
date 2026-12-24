@@ -460,6 +460,8 @@ begin
     raise exception 'aceitou recado com dois alvos';
   exception when check_violation then null;
   end;
+  -- Um anúncio antigo, já recusado: ao desbloquear, só cabe um no plano grátis.
+  insert into perfis (usuario_id, categoria_id, titulo, descricao, status, criado_em) values (u, 1, 'Antigo', 'Texto recusado antes', 'oculto', now() - interval '9 days');
   if not bloquear_conta(u, 'golpe') then raise exception 'não bloqueou'; end if;
   select ativo into b from usuarios where id = u;
   select status::text into t from perfis where id = pf;

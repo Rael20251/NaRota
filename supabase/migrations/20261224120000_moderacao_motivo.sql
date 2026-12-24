@@ -47,7 +47,10 @@ begin
   delete from contas_bloqueadas where usuario_id = p_usuario;
   if not found then return false; end if;
   update usuarios set ativo = true where id = p_usuario;
-  update perfis set status = 'em_revisao' where usuario_id = p_usuario and status = 'oculto';
+  -- Só o que cabe no plano (os mais novos): voltar tudo esbarraria no limite de anúncios ativos.
+  update perfis set status = 'em_revisao' where id in (
+    select id from perfis where usuario_id = p_usuario and status = 'oculto' order by criado_em desc limit limite_plano(p_usuario, 'perfil')
+  );
   update motoristas set ativo = true where usuario_id = p_usuario and status = 'ativo';
   return true;
 end $$;

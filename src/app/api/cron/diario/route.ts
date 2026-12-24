@@ -3,6 +3,7 @@ import { cronAutorizado } from "@/lib/cron";
 import { rodarLembretes } from "@/lib/lembretes";
 import { limparAceitesAntigos } from "@/lib/aceites";
 import { limparIndicacoesAntigas } from "@/lib/indicarProfissional";
+import { vencerVagas } from "@/lib/vagasVencidas";
 import { limparFotosOrfas } from "@/lib/limpeza";
 import { limparBloqueiosAntigos, limparSugestoesAntigas } from "@/lib/area";
 import { enviarFechouPorEmail } from "@/lib/fechouEmail";
@@ -38,6 +39,12 @@ export async function GET(req: NextRequest) {
   }
   resultado.lembretes = await rodarLembretes();
   if (!whatsappAtivo()) resultado.fechou_email = await fechouPorEmail();
+  try {
+    resultado.vagas = await vencerVagas();
+  } catch (e) {
+    console.error("[cron vagas]", e);
+    resultado.vagas = "falhou";
+  }
   try {
     resultado.fotos_orfas = await limparFotosOrfas();
   } catch (e) {

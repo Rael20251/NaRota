@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { MinhaConta } from "@/components/MinhaConta";
+import { ContaSuspensa } from "@/components/PrecisaEntrar";
 import { Pagina } from "@/components/Pagina";
 import { Cartao } from "@/components/ui";
 import { COOKIE_CONVITE, COOKIE_ORIGEM } from "@/middleware";
@@ -96,6 +97,7 @@ export default async function ContaPage() {
   const jar = await cookies();
   const conta = await contaDaSessao(sessao, jar.get(COOKIE_ORIGEM)?.value, jar.get(COOKIE_CONVITE)?.value);
   if (!conta) redirect("/entrar");
+  if (conta.bloqueada) return <Pagina titulo="Minha conta"><ContaSuspensa /></Pagina>;
   const resumo = await resumoDaConta(conta.id);
   const anuncio = resumo.anuncios.find((a) => a.status !== "oculto") ?? null;
   const [desempenho, pedidos, vagas, indicados, agenda, identidade] = await Promise.all([

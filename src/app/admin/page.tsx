@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { Admin } from "@/components/Admin";
+import { ContasBloqueadas } from "@/components/ContasBloqueadas";
+import { contasBloqueadas } from "@/lib/moderacao";
 import { IdentidadeAdmin } from "@/components/IdentidadeAdmin";
 import { PedidosSemProfissional } from "@/components/PedidosSemProfissional";
 import { IndicacoesAdmin } from "@/components/IndicacoesAdmin";
@@ -37,7 +39,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   const pedida = (await searchParams).aba;
   const aba: Aba = ABAS.some((a) => a.id === pedida) ? (pedida as Aba) : "aprovar";
   await garantirAdmin();
-  const [fila, numeros, dadosMetas, painel, identidades, semProfissional, indicados, origens, area, sugestoes] = await Promise.all([
+  const [fila, numeros, dadosMetas, painel, identidades, semProfissional, indicados, origens, area, sugestoes, bloqueadas] = await Promise.all([
     filaModeracao(),
     resumoAdmin(),
     dadosMetasPiloto().catch(() => false as const),
@@ -50,6 +52,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     // Sem a migração 20261214 a aba mostra um aviso; o resto do painel segue normal.
     dadosArea().catch((e) => (console.error("[área]", e), null)),
     sugestoesCidade().catch((e) => (console.error("[sugestões]", e), null)),
+    contasBloqueadas().catch((e) => (console.error("[contas bloqueadas]", e), null)),
   ]);
   // Sem banco (demonstração): números fictícios. Banco sem a migração 20261213: o quadro não aparece.
   const linhasOrigem = origens ?? (fila ? null : origensDemonstracao);
@@ -123,6 +126,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           <>
             <Admin fila={fila ?? undefined} numeros={numeros ?? undefined} />
             {identidades && <IdentidadeAdmin fila={identidades} />}
+            <ContasBloqueadas contas={bloqueadas ?? []} />
           </>
         )}
         {aba === "pedidos" && <PedidosSemProfissional pedidos={semProfissional ?? []} />}

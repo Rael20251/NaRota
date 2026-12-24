@@ -17,5 +17,6 @@ export async function situacaoParaPublicar() {
   const jar = await cookies();
   const conta = await contaDaSessao(sessao, jar.get(COOKIE_ORIGEM)?.value, jar.get(COOKIE_CONVITE)?.value);
   if (!conta) return { tipo: "livre" } as const;
+  if (conta.bloqueada) return { tipo: "bloqueada" } as const;
   return { tipo: "conta", conta, ...(await resumoDaConta(conta.id)) } as const;
 }
