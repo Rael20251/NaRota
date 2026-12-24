@@ -180,3 +180,8 @@ export function anuncioFalaDe(p: { titulo: string; descricao: string; nome: stri
   const texto = ` ${palavras([p.titulo, p.descricao, p.nome, ...p.servicos].join(" ")).join(" ")}`;
   return termos.every((t) => texto.includes(` ${singular(t)}`));
 }
+
+/** O anúncio aparece para o que foi escrito? Pela profissão entendida ou porque o próprio texto dele fala disso. */
+export function combinaComBusca(p: { categoria: string; titulo: string; descricao: string; nome: string; servicos: string[] }, b: Pick<BuscaEntendida, "categorias" | "termos">) {
+  return !b.termos.length || b.categorias.includes(p.categoria) || anuncioFalaDe(p, b.termos);
+}

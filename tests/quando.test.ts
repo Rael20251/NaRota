@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { categoriasDoTexto } from "@/lib/catalogo";
+import { entenderProfissao } from "@/lib/busca";
 import { filtrarOportunidades, type Oportunidade } from "@/lib/dados";
 import { descreverQuando, hojeEmBrasilia, jaPassou, noPeriodo, proximaData, somarDias } from "@/lib/quando";
 
@@ -61,9 +61,9 @@ describe("filtros de oportunidades", () => {
 
 describe("busca por profissão", () => {
   it("liga palavras à profissão", () => {
-    expect(categoriasDoTexto("chuveiro")).toContain("eletricista");
-    expect(categoriasDoTexto("Faxina")).toContain("diarista");
-    expect(categoriasDoTexto("eletric")).toContain("eletricista");
-    expect(categoriasDoTexto("ab")).toEqual([]);
+    expect(entenderProfissao("chuveiro").categorias).toContain("eletricista");
+    expect(entenderProfissao("Faxina").categorias).toContain("diarista");
+    expect(entenderProfissao("eletric").categorias).toContain("eletricista");
+    expect(entenderProfissao("ab").categorias).toEqual([]);
   });
 });

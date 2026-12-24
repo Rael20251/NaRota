@@ -109,7 +109,7 @@ export function Agenda({ itens: iniciais, demonstracao, lembrete }: { itens: Ite
             <div key={d} className={`flex flex-col items-center rounded-2xl py-2 ${d === hojeStr ? "bg-grafite text-white" : "bg-nevoa"}`}>
               <span className={`text-[11px] font-semibold ${d === hojeStr ? "text-white/70" : "text-grafite/60"}`}>{semana[data.getUTCDay()]}</span>
               <span className="font-titulo text-lg font-extrabold leading-tight">{data.getUTCDate()}</span>
-              <span className="mt-1 flex h-2 gap-0.5" aria-label={`${doDia.length} compromisso(s)`}>
+              <span className="mt-1 flex h-2 gap-0.5" role="img" aria-label={doDia.length === 1 ? "1 compromisso" : `${doDia.length} compromissos`}>
                 {(["manha", "tarde", "noite"] as Turno[]).map((t) =>
                   doDia.some((i) => i.turno === t) ? <span key={t} className={`h-1.5 w-1.5 rounded-full ${d === hojeStr ? "bg-limao" : "bg-verde"}`} /> : null,
                 )}

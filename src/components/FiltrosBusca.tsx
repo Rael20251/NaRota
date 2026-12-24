@@ -57,6 +57,9 @@ export function FiltrosBusca({
         <label htmlFor="busca-palavra" className="sr-only">Profissão ou serviço</label>
         <input
           id="busca-palavra"
+          list="sugestoes-busca"
+          enterKeyHint="search"
+          autoComplete="off"
           value={busca}
           onChange={(e) => setBusca(e.target.value)}
           placeholder="Chuveiro, passar roupa, montagem…"

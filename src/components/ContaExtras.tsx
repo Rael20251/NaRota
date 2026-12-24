@@ -46,7 +46,7 @@ export function MeuDesempenho({ d }: { d: Desempenho }) {
         <Numero v={d.visitas7} t="visitas em 7 dias" />
         <Numero v={d.contatos30} t="chamadas em 30 dias" />
         <Numero v={d.fecharam} t="serviços fechados" />
-        <Numero v={d.nota == null ? "–" : d.nota.toFixed(1)} t={`nota (${d.avaliacoes} avaliações)`} />
+        <Numero v={d.nota == null ? "–" : d.nota.toFixed(1).replace(".", ",")} t={`nota (${d.avaliacoes} avaliações)`} />
       </div>
       <p className="mt-2 text-xs text-grafite/60">
         {d.visitas30} visitas e {d.orcamentos30} pedidos de orçamento nos últimos 30 dias.

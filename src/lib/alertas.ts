@@ -1,7 +1,8 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
 import { emailPublicoAtivo, enviarEmail, urlDoSite } from "./avisar";
-import { nomeCategoria, nomeRegiao, semAcento } from "./catalogo";
+import { combinaComBusca, entenderBusca } from "./busca";
+import { nomeCategoria, nomeRegiao } from "./catalogo";
 import { db } from "./repo";
 
 /** Critérios salvos de uma busca. Só o que a pessoa escolheu nos filtros. */
@@ -106,7 +107,7 @@ export function combina(a: Omit<LinhaAlerta, "id" | "email" | "token">, alvo: Al
   if (a.regiao && !alvo.regioes.includes(a.regiao)) return false;
   if (a.dia && alvo.dias.length && !alvo.dias.includes(a.dia)) return false;
   if (a.tipo_vaga && alvo.tipoVaga && a.tipo_vaga !== alvo.tipoVaga) return false;
-  if (a.termo && !semAcento(alvo.texto).includes(semAcento(a.termo))) return false;
+  if (a.termo && !combinaComBusca({ categoria: alvo.categoria, titulo: alvo.texto, descricao: "", nome: "", servicos: [] }, entenderBusca(a.termo))) return false;
   return true;
 }
 

@@ -5,6 +5,7 @@ import { OpcoesRegiao } from "@/components/OpcoesCatalogo";
 import { AvisoDemo, Cabecalho, Rodape, estaLogado } from "@/components/Pagina";
 import { BarraInferior } from "@/components/BarraInferior";
 import { IconeProfissao, visual, visualTodas } from "@/components/Profissao";
+import { ID_SUGESTOES, SugestoesBusca } from "@/components/SugestoesBusca";
 import { CartaoPerfil } from "@/components/ui";
 import { categorias, nomeCategoria, regioes } from "@/lib/catalogo";
 import { Abertura } from "@/components/movimento/Abertura";
@@ -77,9 +78,13 @@ export default async function Home() {
               <input
                 id="busca-q"
                 name="q"
+                list={ID_SUGESTOES}
+                enterKeyHint="search"
+                autoComplete="off"
                 placeholder="Diarista, chuveiro, pintor…"
                 className="min-w-0 flex-1 bg-transparent py-2.5 text-base outline-none placeholder:text-grafite/40"
               />
+              <SugestoesBusca />
               <label className="sr-only" htmlFor="busca-regiao">Cidade</label>
               <select id="busca-regiao" name="regiao" defaultValue="" className="w-[5.4rem] shrink-0 truncate border-l border-linha bg-transparent py-2 pl-1.5 text-base font-semibold text-grafite/70 outline-none sm:w-36 sm:text-[13px]">
                 <option value="">Todas</option>

@@ -11,7 +11,7 @@ import * as pedidosDemo from "./pedidos";
 import { erroDoBanco } from "./erros";
 import type { Agenda } from "./quando";
 import { ordenarComDestaque } from "./destaque";
-import { categoriasDoTexto } from "./catalogo";
+import { anuncioFalaDe, combinaComBusca, entenderBusca } from "./busca";
 import type { DadosMetas } from "./metas";
 import { urlFoto } from "./fotos";
 import { faltaMigracao, precisaRevisao, UNIDADES_PRECO } from "./edicao";
@@ -186,27 +186,25 @@ function falhou(contexto: string, erro: { message: string } | null) {
 export async function listarPerfis(f: FiltroPerfis): Promise<Perfil[]> {
   const s = db();
   if (!s) return demo.buscarPerfis(f);
+  // O texto é entendido aqui (acento, erro de digitação, serviços, cidade), não por um filtro do banco.
+  const busca = f.q?.trim() ? entenderBusca(f.q) : null;
+  f = { ...f, regiao: f.regiao || busca?.regiao };
   let q = s.from("vw_perfis").select("*").eq("status", "publicado");
   if (f.categoria) q = q.eq("categoria", f.categoria);
   if (f.regiao) q = q.contains("regioes", [f.regiao]);
   if (f.dia) q = q.contains("dias", [f.dia]);
-  if (f.q?.trim()) {
-    // Tira o que tem significado no filtro do banco (vírgula, parênteses, aspas, curingas), para o texto não virar comando.
-    const termo = f.q.trim().slice(0, 80).replace(/[%,()"'\\*:.]/g, " ");
-    // Também acha pela profissão ("chuveiro" traz eletricistas).
-    const cats = categoriasDoTexto(termo);
-    const porCategoria = cats.length ? `,categoria.in.(${cats.join(",")})` : "";
-    q = q.or(`titulo.ilike.%${termo}%,descricao.ilike.%${termo}%,nome.ilike.%${termo}%${porCategoria}`);
-  }
-  const { data, error } = await q.limit(200);
+  const { data, error } = await q.limit(500);
   falhou("listarPerfis", error);
   const hoje = new Date().toISOString().slice(0, 10);
   const comparar = (a: Perfil, b: Perfil) => {
     // Anúncio em pausa continua aparecendo, mas depois dos disponíveis.
     if (!!a.pausado !== !!b.pausado) return a.pausado ? 1 : -1;
-    return pontuacao(b) - pontuacao(a);
+    // Quem escreveu no anúncio exatamente o que foi procurado vem antes de quem só tem a mesma profissão.
+    const fala = busca ? Number(anuncioFalaDe(b, busca.termos)) - Number(anuncioFalaDe(a, busca.termos)) : 0;
+    return fala || pontuacao(b) - pontuacao(a);
   };
-  return ordenarComDestaque((data as LinhaPerfil[]).map((l) => linhaParaPerfil(l)), f, comparar, hoje);
+  const achados = (data as LinhaPerfil[]).map((l) => linhaParaPerfil(l)).filter((p) => !busca || combinaComBusca(p, busca));
+  return ordenarComDestaque(achados, f, comparar, hoje);
 }
 
 function pontuacao(p: Perfil) {

@@ -1,3 +1,4 @@
+import { buscarPerfis } from "@/lib/dados";
 import { describe, expect, it } from "vitest";
 import { anuncioFalaDe, entenderBusca, entenderProfissao } from "@/lib/busca";
 import { categorias, regioes } from "@/lib/catalogo";
@@ -69,4 +70,19 @@ it("procura também nos serviços, sem acento e no plural", () => {
   expect(anuncioFalaDe(p, ["cortinas", "prateleira"])).toBe(true);
   expect(anuncioFalaDe(p, ["piscina"])).toBe(false);
   expect(anuncioFalaDe(p, [])).toBe(false);
+});
+
+describe("busca nos anúncios", () => {
+  const quem = (q: string) => buscarPerfis({ q }).map((p) => p.categoria);
+  it("erro de digitação acha a profissão", () => {
+    expect(new Set(quem("diaristta"))).toEqual(new Set(["diarista"]));
+  });
+  it("cidade no texto filtra a região", () => {
+    const achados = buscarPerfis({ q: "diarista na asa sul" });
+    expect(achados.length).toBeGreaterThan(0);
+    expect(achados.every((p) => p.regioes.includes("asa-sul"))).toBe(true);
+  });
+  it("nada a ver não traz ninguém", () => {
+    expect(quem("astronauta")).toEqual([]);
+  });
 });
