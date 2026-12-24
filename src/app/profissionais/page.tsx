@@ -42,7 +42,8 @@ export default async function Profissionais() {
   return (
     <Pagina titulo="Mais serviço na sua região, sem pagar comissão" sub="O NaRota é o site que liga você aos clientes da sua região. Anunciar é grátis.">
       <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
-        <div className="grid gap-4">
+        {/* No computador a coluna da direita é bem mais alta: esta acompanha a rolagem em vez de esticar os cartões. */}
+        <div className="grid gap-4 lg:sticky lg:top-24 lg:self-start">
           <Cartao>
             <h2 className="titulo-cartao">O que você ganha</h2>
             <ul className="mt-4 grid gap-4 sm:grid-cols-2">
