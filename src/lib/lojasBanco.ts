@@ -4,7 +4,7 @@ import { after } from "next/server";
 import { avisarEquipe, enviarEmail, urlDoSite } from "./avisar";
 import { faltaMigracao } from "./edicao";
 import { ErroConta } from "./erros";
-import { escolherLojas, nomeRamo, OFERTA_LOJA, pareceRobo, reaisLoja, slugDaLoja, type LojaPublica, type StatusLoja } from "./lojas";
+import { escolherLojas, lojaExemplo, nomeRamo, numerosExemplo, OFERTA_LOJA, pareceRobo, reaisLoja, slugDaLoja, type LojaPublica, type StatusLoja } from "./lojas";
 import { db } from "./repo";
 import { nomeRegiao } from "./catalogo";
 
@@ -44,6 +44,7 @@ export async function contarDepois(ids: string[], tipo: "vista" | "abertura" | "
 }
 
 export async function lojaPorSlug(slug: string): Promise<(LojaPublica & { telefone: string }) | null> {
+  if (slug === lojaExemplo.slug) return { ...lojaExemplo, telefone: "" };
   const s = db();
   if (!s || !/^[a-z0-9-]{2,34}$/.test(slug)) return null;
   const { data, error } = await s
@@ -84,6 +85,8 @@ export type LojaDoPainel = LojaPublica & { token: string; status: StatusLoja; te
 
 /** Loja pelo link secreto. Só existe depois que a equipe ativa. */
 export async function lojaPorToken(token: string): Promise<LojaDoPainel | null> {
+  if (token === lojaExemplo.slug)
+    return { ...lojaExemplo, token, status: "ativa", telefone: "", email: null, precoCentavos: OFERTA_LOJA.precoLancamentoCentavos, ativaAte: new Date(Date.now() + 18 * 864e5).toISOString() };
   const s = db();
   if (!s || !UUID.test(token)) return null;
   const { data, error } = await s
@@ -99,6 +102,7 @@ export async function lojaPorToken(token: string): Promise<LojaDoPainel | null> 
 }
 
 export async function numerosDaLoja(id: string): Promise<NumerosLoja> {
+  if (id === lojaExemplo.id) return numerosExemplo;
   const { data, error } = await db()!.rpc("relatorio_loja", { p_loja: id });
   if (error) throw new Error(`números da loja: ${error.message}`);
   const l = ((data ?? []) as Record<string, unknown>[])[0] ?? {};
@@ -117,6 +121,17 @@ export type LojaAdmin = {
   ramo: string; regioes: string[]; endereco: string | null; descricao: string | null; oferta: string | null; logo: string | null;
   precoCentavos: number; ativaAte: string | null; origem: string | null; em: string;
 };
+
+/** Sem banco (demonstração), o painel mostra três lojas inventadas. */
+export function lojasDemonstracao(): LojaAdmin[] {
+  const em = new Date(Date.now() - 2 * 864e5).toISOString();
+  const base = { token: lojaExemplo.slug, telefone: "5561900000000", email: null, endereco: "Avenida de exemplo, 100", descricao: null, oferta: lojaExemplo.oferta, logo: null, precoCentavos: OFERTA_LOJA.precoLancamentoCentavos, em };
+  return [
+    { ...base, id: "d1", slug: null, status: "interesse", nome: "Tintas Exemplo", responsavel: "Carla", ramo: "tintas", regioes: ["guara"], ativaAte: null, origem: "folha-lojas" },
+    { ...base, id: "d2", slug: "exemplo", status: "ativa", nome: "Ferragens Modelo", responsavel: "Paulo", ramo: "ferragens", regioes: ["taguatinga", "aguas-claras"], ativaAte: new Date(Date.now() + 18 * 864e5).toISOString(), origem: null },
+    { ...base, id: "d3", slug: "exemplo", status: "ativa", nome: "Pet Fictício", responsavel: "Bia", ramo: "pet", regioes: ["asa-sul"], ativaAte: new Date(Date.now() + 3 * 864e5).toISOString(), origem: null },
+  ];
+}
 
 export async function lojasAdmin(): Promise<LojaAdmin[] | null> {
   const s = db();
@@ -156,7 +171,8 @@ export async function mudarStatusLoja(id: string, status: Exclude<StatusLoja, "i
   if (status !== "ativa") return void conferirErro((await s.from("lojas").update(muda).eq("id", id)).error);
   if (!l.ativa_ate) muda.ativa_ate = new Date(Date.now() + OFERTA_LOJA.diasGratis * DIA_MS).toISOString();
   if (l.slug) return void conferirErro((await s.from("lojas").update(muda).eq("id", id)).error);
-  const base = slugDaLoja(l.nome as string) ?? "loja";
+  const doNome = slugDaLoja(l.nome as string) ?? "loja";
+  const base = doNome === lojaExemplo.slug ? `loja-${doNome}` : doNome; // /lojas/exemplo é a página de demonstração
   for (let i = 1; i <= 20; i++) {
     const r = await s.from("lojas").update({ ...muda, slug: i === 1 ? base : `${base}-${i}` }).eq("id", id);
     if (r.error?.code !== "23505") return void conferirErro(r.error);

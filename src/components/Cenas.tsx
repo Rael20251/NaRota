@@ -16,7 +16,7 @@ export function Palco({ children, className = "" }: { children: ReactNode; class
     <div
       data-cena
       aria-hidden="true"
-      className={`relative flex flex-col justify-center overflow-hidden rounded-[22px] px-4 py-6 ring-1 ring-linha ${className}`}
+      className={`relative flex flex-col justify-center overflow-hidden rounded-[22px] px-4 pb-9 pt-6 ring-1 ring-linha ${className}`}
       style={{ background: "radial-gradient(90% 80% at 50% 0%, #EEFAC9 0%, #F6F8F1 60%)" }}
     >
       {children}

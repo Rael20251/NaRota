@@ -100,3 +100,6 @@ export function tracos(cols: Coluna[], pad = 2): { cor: string; d: string }[] {
 }
 /** Todos os pontos do painel (os apagados ficam embaixo dos acesos), uma linha pontilhada por fileira. */
 export const tracoFundo = (largura: number, pad = 2) => Array.from({ length: 7 }, (_, y) => `M${pad + 0.5} ${pad + y + 0.5}h${largura - 1}`).join("");
+
+/** O nome dá para ler no painel do celular: até 16 letras, e só com letras que a fonte de pontos tem. */
+export const cabeNoLetreiro = (t: string) => t.trim().length > 0 && t.trim().length <= 16 && [...normalizar(t.trim())].every((ch) => ch in F);
