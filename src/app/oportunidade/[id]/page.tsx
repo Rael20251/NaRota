@@ -23,7 +23,7 @@ export default async function OportunidadePage({ params }: Props) {
   if (!o) notFound();
   return (
     <Pagina>
-      <Link href="/procuro-trabalho" className="text-sm font-semibold text-grafite/60 hover:text-grafite">← Todas as oportunidades</Link>
+      <Link href="/procuro-trabalho" className="-my-2 inline-block py-2 text-sm font-semibold text-grafite/60 hover:text-grafite">← Todas as oportunidades</Link>
       <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_340px]">
         <Cartao>
           <div className="flex flex-wrap items-center gap-2">

@@ -28,3 +28,19 @@ export function LimiteGratis({ texto }: { texto: string }) {
     </Cartao>
   );
 }
+
+/** Conta bloqueada pela equipe. */
+export function ContaSuspensa() {
+  return (
+    <Cartao className="mx-auto max-w-md text-center">
+      <h2 className="titulo-cartao">Sua conta está suspensa</h2>
+      <p className="mt-2 text-sm text-grafite/60">
+        A equipe do NaRota suspendeu esta conta, e os anúncios dela não aparecem. Se você acha que foi engano, fale com a gente.
+      </p>
+      <Link href="/ajuda" className={`${estiloBotao} mt-5 w-full`}>Falar com a equipe</Link>
+      <form action="/auth/sair" method="post" className="mt-2">
+        <button className={`${estiloBotaoClaro} w-full`}>Sair da conta</button>
+      </form>
+    </Cartao>
+  );
+}

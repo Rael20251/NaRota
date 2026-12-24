@@ -5,6 +5,8 @@ import { vincularIndicacoes } from "@/lib/indicarProfissional";
 import { marcarFundador } from "@/lib/fundadores";
 import { z } from "zod";
 import { falhaInterna, lerCorpo } from "@/lib/api";
+import { entregarPedidosParados } from "@/lib/concierge";
+import { recusarComMotivo } from "@/lib/moderacao";
 import { ErroCodigo, moderar } from "@/lib/repo";
 import { bloqueioAdmin } from "@/lib/adminServidor";
 import { faltaParaAprovar } from "@/lib/habilitacoes";
@@ -16,6 +18,9 @@ const Esquema = z.object({
   aprovar: z.boolean(),
   codigo: z.string().trim().max(12).optional(),
   versao: z.string().uuid().optional(),
+  /** Por que foi recusado: vai por e-mail e aparece em Minha conta. */
+  motivo: z.string().trim().min(3).max(300).optional(),
+  podeCorrigir: z.boolean().default(true),
 });
 
 export async function POST(req: NextRequest) {
@@ -36,8 +41,11 @@ export async function POST(req: NextRequest) {
     // Edição aprovada pode ter cidade ou profissão nova: vale para os alertas também (quem já foi avisado não recebe de novo).
     if (tipo === "edicao") {
       if (aprovar) after(() => notificarAlertas("perfil", id));
-      after(() => avisarEdicaoRevisada(id, c.dados.versao!, aprovar));
+      if (aprovar || !c.dados.motivo) after(() => avisarEdicaoRevisada(id, c.dados.versao!, aprovar));
     }
+    const { motivo, podeCorrigir } = c.dados;
+    if (!aprovar && motivo && (tipo === "perfil" || tipo === "edicao" || tipo === "vaga"))
+      after(() => recusarComMotivo(tipo, id, motivo, podeCorrigir).catch((e) => console.error("[recusar com motivo]", e)));
     // E avisa o dono do anúncio, ou os profissionais da região quando é vaga.
     // Os primeiros de cada profissão na cidade viram "Fundadores" (selo + 30 dias de destaque), antes do aviso.
     if (aprovar && tipo === "perfil")
@@ -45,6 +53,8 @@ export async function POST(req: NextRequest) {
         const fundador = await marcarFundador(id).catch((e) => (console.error("[fundador]", e), false));
         await avisarAnuncioAprovado(id, fundador);
       });
+    // Pedidos de orçamento que esperavam alguém dessa profissão na região chegam a ele agora.
+    if (aprovar && (tipo === "perfil" || tipo === "edicao")) after(() => entregarPedidosParados(id).catch((e) => console.error("[pedidos parados]", e)));
     // E as indicações que esse profissional recebeu passam a aparecer no perfil.
     if (aprovar && tipo === "perfil") after(() => vincularIndicacoes(id).catch((e) => console.error("[vincular indicações]", e)));
     if (aprovar && tipo === "vaga") after(() => avisarVagaNova(id));

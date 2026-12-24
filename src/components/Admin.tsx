@@ -9,7 +9,7 @@ import { LINK_VALIDAR_PF } from "@/lib/regras";
 type Estado = "pendente" | "aprovado" | "oculto";
 type Item = {
   id: string; tipo: string; titulo: string; detalhe: string; estado: Estado; imagem?: string; codigo?: string; habilitacao?: HabilitacaoFila;
-  conteudo?: ConteudoFila; mudancas?: MudancaFila[]; versao?: string;
+  conteudo?: ConteudoFila; mudancas?: MudancaFila[]; versao?: string; conta?: { id: string; nome: string }; resultado?: string;
 };
 export type ItemFila = ItemModeracao;
 export type Numeros = { perfis: number; vagas: number; contatosSemana: number };
@@ -20,6 +20,7 @@ const tipoApi: Record<string, ItemFila["tipo"] | undefined> = { "Perfil novo": "
 const inicial: Item[] = [
   {
     id: "a1", tipo: "Perfil novo", titulo: "Joana R. · Diarista", detalhe: "Asa Sul e Asa Norte · telefone confirmado", estado: "pendente",
+    conta: { id: "demo1", nome: "Joana R." },
     conteudo: {
       nome: "Joana R.", whatsapp: "5561900000001",
       descricao: "Faço faxina completa e passo roupa. Levo meus produtos se precisar. Tenho referências de clientes da Asa Sul.",
@@ -64,17 +65,30 @@ export function Admin({ fila, numeros }: { fila?: ItemFila[]; numeros?: Numeros 
   // Código do motorista editável antes de aprovar (um curto, como RAEL, é mais fácil de falar e de imprimir).
   const [codigos, setCodigos] = useState<Record<string, string>>({});
   const tipos = ["Todos", ...Array.from(new Set(comeco.map((i) => i.tipo)))];
-  async function marcar(id: string, estado: Estado) {
+  // Recusar anúncio, edição ou vaga abre uma caixa para escrever o motivo; bloquear conta usa a mesma caixa.
+  const [caixa, setCaixa] = useState<{ id: string; oque: "recusar" | "bloquear" } | null>(null);
+  async function bloquear(item: Item, motivo: string) {
+    setErro("");
+    const r = real && item.conta ? await enviar("/api/admin/conta", { usuarioId: item.conta.id, bloquear: true, motivo }) : { ok: true as const };
+    if (!r.ok) return setErro(r.erro);
+    setCaixa(null);
+    // Tudo dessa conta sai da fila junto.
+    setItens((atual) => atual.map((i) => (i.id === item.id || (item.conta && i.conta?.id === item.conta.id) ? { ...i, estado: "oculto", resultado: "Conta bloqueada" } : i)));
+    // A denúncia que levou ao bloqueio está resolvida.
+    if (real && item.tipo === "Denúncia") await enviar("/api/admin/moderar", { tipo: "denuncia", id: item.id, aprovar: true });
+  }
+  async function marcar(id: string, estado: Estado, recusa?: { motivo: string; podeCorrigir: boolean }) {
     const item = itens.find((i) => i.id === id);
     const tipo = item && tipoApi[item.tipo];
     if (real && tipo) {
       setErro("");
       // Denúncia: "Ocultar anúncio" oculta o perfil ou a vaga e encerra; "Arquivar" só encerra.
       const codigo = tipo === "motorista" && estado === "aprovado" && codigos[id] && codigos[id] !== item.codigo ? codigos[id] : undefined;
-      const r = await enviar("/api/admin/moderar", { tipo, id, aprovar: estado === "aprovado", codigo, versao: item.versao });
+      const r = await enviar("/api/admin/moderar", { tipo, id, aprovar: estado === "aprovado", codigo, versao: item.versao, ...recusa });
       if (!r.ok) return setErro(r.erro);
     }
-    setItens((atual) => atual.map((i) => (i.id === id ? { ...i, estado } : i)));
+    setCaixa(null);
+    setItens((atual) => atual.map((i) => (i.id === id ? { ...i, estado, resultado: recusa ? (recusa.podeCorrigir ? "Pediu ajuste" : "Recusado") : undefined } : i)));
   }
   const pendentes = itens.filter((i) => i.estado === "pendente").length;
 
@@ -103,7 +117,7 @@ export function Admin({ fila, numeros }: { fila?: ItemFila[]; numeros?: Numeros 
           .filter((i) => filtro === "Todos" || i.tipo === filtro)
           .map((i) => (
             <li key={i.id}>
-              <Cartao className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <Cartao className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="flex min-w-0 items-start gap-3">
                   {i.imagem && (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -138,6 +152,16 @@ export function Admin({ fila, numeros }: { fila?: ItemFila[]; numeros?: Numeros 
                       }}
                     />
                   )}
+                  {i.estado === "pendente" && caixa?.id === i.id && (
+                    <CaixaMotivo
+                      key={caixa.oque}
+                      oque={caixa.oque}
+                      tipo={i.tipo}
+                      nome={i.conta?.nome ?? i.conteudo?.nome ?? ""}
+                      cancelar={() => setCaixa(null)}
+                      enviar={(motivo, podeCorrigir) => (caixa.oque === "bloquear" ? bloquear(i, motivo) : marcar(i.id, "oculto", { motivo, podeCorrigir }))}
+                    />
+                  )}
                   {i.codigo && i.estado === "pendente" && (
                     <label className="mt-2 flex items-center gap-2 text-sm">
                       <span className="font-semibold">Código no adesivo:</span>
@@ -149,6 +173,11 @@ export function Admin({ fila, numeros }: { fila?: ItemFila[]; numeros?: Numeros 
                       />
                     </label>
                   )}
+                  {i.conta && i.estado === "pendente" && !caixa && (
+                    <button type="button" onClick={() => setCaixa({ id: i.id, oque: "bloquear" })} className="mt-3 block text-sm font-semibold text-red-700 underline underline-offset-4">
+                      Bloquear a conta
+                    </button>
+                  )}
                   </div>
                 </div>
                 {i.estado === "pendente" ? (
@@ -156,13 +185,13 @@ export function Admin({ fila, numeros }: { fila?: ItemFila[]; numeros?: Numeros 
                     <button onClick={() => marcar(i.id, "aprovado")} className="rounded-full bg-limao px-4 py-2 text-sm font-bold">
                       {i.tipo === "Denúncia" ? "Ocultar anúncio" : "Aprovar"}
                     </button>
-                    <button onClick={() => marcar(i.id, "oculto")} className="rounded-full bg-nevoa px-4 py-2 text-sm font-bold">
+                    <button onClick={() => (COM_MOTIVO.has(i.tipo) ? setCaixa({ id: i.id, oque: "recusar" }) : marcar(i.id, "oculto"))} className="rounded-full bg-nevoa px-4 py-2 text-sm font-bold">
                       {i.tipo === "Denúncia" ? "Arquivar" : "Recusar"}
                     </button>
                   </div>
                 ) : (
                   <span className="shrink-0 rounded-full bg-nevoa px-3 py-1.5 text-sm font-semibold">
-                    {i.estado === "aprovado" ? "Feito ✓" : "Recusado"}
+                    {i.estado === "aprovado" ? "Feito ✓" : (i.resultado ?? "Recusado")}
                   </span>
                 )}
               </Cartao>
@@ -170,6 +199,66 @@ export function Admin({ fila, numeros }: { fila?: ItemFila[]; numeros?: Numeros 
           ))}
       </ul>
     </div>
+  );
+}
+
+const COM_MOTIVO = new Set(["Perfil novo", "Anúncio editado", "Vaga nova"]);
+/** Motivos prontos: um toque preenche, e dá para mudar o texto antes de enviar. */
+const motivosAjuste = [
+  "Conte melhor o que você faz e há quanto tempo.",
+  "Tire o telefone e os links do texto. O WhatsApp já aparece no botão.",
+  "O preço não bate com o serviço. Confira o valor e a unidade.",
+  "Não consegui falar com você no WhatsApp. Confira o número.",
+];
+const motivosRecusa = ["Este tipo de serviço não pode ser anunciado aqui.", "O anúncio pede dinheiro adiantado."];
+const motivosBloqueio = ["Tentativa de golpe", "Ofendeu outras pessoas", "Anúncio falso"];
+
+/** Caixa para escrever o motivo de uma recusa ou de um bloqueio. A pessoa recebe a recusa por e-mail; o motivo do bloqueio fica só com a equipe. */
+function CaixaMotivo({ oque, tipo, nome, enviar, cancelar }: { oque: "recusar" | "bloquear"; tipo: string; nome: string; enviar: (motivo: string, podeCorrigir: boolean) => Promise<void>; cancelar: () => void }) {
+  const [motivo, setMotivo] = useState("");
+  const [podeCorrigir, setPodeCorrigir] = useState(true);
+  const [mandando, setMandando] = useState(false);
+  const prontos = oque === "bloquear" ? motivosBloqueio : podeCorrigir ? motivosAjuste : motivosRecusa;
+  const opcao = (v: boolean, texto: string) => (
+    <button type="button" aria-pressed={podeCorrigir === v} onClick={() => setPodeCorrigir(v)} className={`rounded-full px-3 py-1.5 text-sm font-bold ${podeCorrigir === v ? "bg-grafite text-limao" : "bg-white ring-1 ring-linha"}`}>
+      {texto}
+    </button>
+  );
+  return (
+    <form
+      className="mt-3 grid gap-2.5 rounded-xl bg-nevoa p-3 text-sm"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        setMandando(true);
+        await enviar(motivo.trim(), podeCorrigir);
+        setMandando(false);
+      }}
+    >
+      {oque === "recusar" ? (
+        <div className="flex flex-wrap gap-2">
+          {opcao(true, "Pedir ajuste")}
+          {opcao(false, "Recusar de vez")}
+        </div>
+      ) : (
+        <p><b>Bloquear {nome || "esta conta"}?</b> Todos os anúncios e vagas da conta saem do ar, e ela não publica mais. Dá para desbloquear depois.</p>
+      )}
+      <div className="flex flex-wrap gap-1.5">
+        {prontos.map((m) => (
+          <button key={m} type="button" onClick={() => setMotivo(m)} className="rounded-2xl bg-white px-3 py-1.5 text-left text-xs font-semibold ring-1 ring-linha">{m}</button>
+        ))}
+      </div>
+      <label className="grid gap-1">
+        <span className="font-semibold">{oque === "bloquear" ? "Motivo (só a equipe vê)" : "Recado para a pessoa"}</span>
+        <textarea value={motivo} onChange={(e) => setMotivo(e.target.value)} required minLength={3} maxLength={300} rows={3} className="w-full rounded-xl border border-linha bg-white px-3 py-2 text-base" />
+      </label>
+      {oque === "recusar" && <p className="text-xs text-grafite/60">{tipo === "Anúncio editado" ? "A versão aprovada continua no ar. " : ""}O recado vai por e-mail e aparece em Minha conta.</p>}
+      <div className="flex flex-wrap gap-2">
+        <button disabled={mandando || motivo.trim().length < 3} className={`rounded-full px-4 py-2 text-sm font-bold disabled:opacity-50 ${oque === "bloquear" ? "bg-red-700 text-white" : "bg-grafite text-white"}`}>
+          {mandando ? "Enviando…" : oque === "bloquear" ? "Bloquear conta" : podeCorrigir ? "Pedir ajuste" : "Recusar"}
+        </button>
+        <button type="button" onClick={cancelar} className="rounded-full bg-white px-4 py-2 text-sm font-bold ring-1 ring-linha">Cancelar</button>
+      </div>
+    </form>
   );
 }
 

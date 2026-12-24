@@ -446,4 +446,37 @@ begin
   delete from usuarios where id = u;
 end $$;
 
+-- Bloquear conta e recados da moderação (20261224120000)
+do $$
+declare u uuid; pf uuid; v uuid; t text; b boolean;
+begin
+  insert into usuarios (nome_publico, email, telefone) values ('Bloqueio Teste', 'bloqueio@exemplo.com', '5561911140001') returning id into u;
+  insert into perfis (usuario_id, categoria_id, titulo, descricao, status) values (u, 1, 'Anúncio', 'Texto do anúncio', 'publicado') returning id into pf;
+  insert into oportunidades (contratante_id, contratante_nome, categoria_id, regiao_id, titulo, descricao, quando, status)
+    values (u, 'Contratante', 1, (select id from regioes limit 1), 'Vaga', 'Descrição da vaga', 'Sábado', 'aberta') returning id into v;
+  insert into recados_moderacao (perfil_id, motivo) values (pf, 'Falta dizer o que você faz');
+  begin
+    insert into recados_moderacao (perfil_id, oportunidade_id, motivo) values (pf, v, 'dois alvos');
+    raise exception 'aceitou recado com dois alvos';
+  exception when check_violation then null;
+  end;
+  -- Um anúncio antigo, já recusado: ao desbloquear, só cabe um no plano grátis.
+  insert into perfis (usuario_id, categoria_id, titulo, descricao, status, criado_em) values (u, 1, 'Antigo', 'Texto recusado antes', 'oculto', now() - interval '9 days');
+  if not bloquear_conta(u, 'golpe') then raise exception 'não bloqueou'; end if;
+  select ativo into b from usuarios where id = u;
+  select status::text into t from perfis where id = pf;
+  if b or t <> 'oculto' then raise exception 'conta bloqueada continuou no ar (% %)', b, t; end if;
+  select status::text into t from oportunidades where id = v;
+  if t <> 'oculta' then raise exception 'vaga de conta bloqueada continuou no ar (%)', t; end if;
+  if not desbloquear_conta(u) then raise exception 'não desbloqueou'; end if;
+  select status::text into t from perfis where id = pf;
+  if t <> 'em_revisao' then raise exception 'anúncio voltou sem revisão (%)', t; end if;
+  if desbloquear_conta(u) then raise exception 'desbloqueou quem não estava bloqueado'; end if;
+  if has_table_privilege('anon', 'contas_bloqueadas', 'select') or has_function_privilege('anon', 'bloquear_conta(uuid, text)', 'execute')
+     or has_function_privilege('authenticated', 'desbloquear_conta(uuid)', 'execute') then
+    raise exception 'público alcança o bloqueio de contas';
+  end if;
+  delete from usuarios where id = u;
+end $$;
+
 \echo 'Banco OK: todas as verificações passaram.'

@@ -2,27 +2,21 @@
 
 import { useEffect, useLayoutEffect } from "react";
 import { usePathname } from "next/navigation";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { SplitText } from "gsap/SplitText";
-
-gsap.registerPlugin(ScrollTrigger, SplitText);
 
 /**
- * O "motor" de movimento do site, montado uma vez no layout.
+ * O "motor" de movimento do site, montado uma vez no layout. Sem biblioteca: só o navegador e o CSS (globals.css).
  * As páginas (que rodam no servidor) só marcam os elementos com atributos:
  *   data-revela          sobe e aparece ao entrar na tela (filhos de data-revela-grupo entram em cascata)
- *   data-revela-texto    o texto sobe linha por linha, saindo de uma "máscara"
- *   data-contador="120"  o número conta de 0 até o valor
+ *   data-revela-texto    o título sobe palavra por palavra, saindo de uma "máscara" (o texto dentro de <Palavras>)
+ *   data-agora           junto dos dois acima: está no topo da tela, então anima só com CSS, antes do JavaScript chegar
  *   data-paralaxe="0.2"  move mais devagar que a rolagem
  *   data-magnetico       o botão "puxa" no máximo 5px na direção do mouse (só o CTA principal)
  *   data-inclina         o cartão inclina no máximo 3° (só UM cartão de destaque)
  *   data-holofote        grade de cartões: a borda do cartão acende em limão perto do mouse
  *   data-letreiro        faixa que corre sem parar e acelera com a rolagem
- *   data-deslize="-30"   anda para o lado enquanto a página rola (em %)
  *   data-traco           linha que se desenha conforme a rolagem
  * Quem pede "reduzir movimento" vê tudo parado e no lugar. No celular (toque), nada de ímã, holofote ou inclinação.
- * Sem JavaScript, nada fica escondido: os estados "antes" só existem quando o GSAP roda.
+ * Sem JavaScript, nada fica escondido: só o motor esconde, e só o que ainda está fora da tela.
  */
 export function MovimentoGlobal() {
   // Barra de progresso, cabeçalho que encolhe e botão de voltar ao topo: tudo lê a mesma rolagem.
@@ -169,183 +163,149 @@ export function VoltarTopo() {
  */
 export function MovimentoPagina() {
   // Ao sair da primeira tela, marca o html: as próximas mostram de cara o que está no alto, sem animação de entrada.
-  useLayoutEffect(() => () => document.documentElement.classList.add("navegou"), []);
+  useLayoutEffect(
+    () => () => {
+      document.documentElement.classList.add("navegou");
+    },
+    [],
+  );
 
   useEffect(() => {
-    const mm = gsap.matchMedia();
-    const limpezas: (() => void)[] = [];
-
-    mm.add(
-      { anima: "(prefers-reduced-motion: no-preference)", fino: "(hover: hover) and (pointer: fine)" },
-      (ctx) => {
-        const { anima, fino } = ctx.conditions as { anima: boolean; fino: boolean };
-        const todos = (s: string) => gsap.utils.toArray<HTMLElement>(s);
-        const navegou = document.documentElement.classList.contains("navegou");
-        /** Já está na tela numa troca de página: aparece pronto, na hora. */
-        const semEntrada = (el: Element) => navegou && el.getBoundingClientRect().top < innerHeight;
-
-        if (!anima) {
-          gsap.set("[data-revela], [data-revela-texto], [data-revela-grupo] > *", { clearProps: "all", autoAlpha: 1 });
-          todos("[data-contador]").forEach((el) => (el.textContent = formata(Number(el.dataset.contador))));
-          return;
-        }
-
-        // Entrada ao rolar.
-        todos("[data-revela]").forEach((el) => {
-          if (semEntrada(el)) return;
-          gsap.fromTo(el, { autoAlpha: 0, y: 14 }, {
-            autoAlpha: 1, y: 0, duration: 0.5, ease: "power2.out", delay: Number(el.dataset.atraso ?? 0),
-            scrollTrigger: { trigger: el, start: "top 92%", once: true },
-          });
-        });
-        todos("[data-revela-grupo]").forEach((g) => {
-          if (semEntrada(g)) return;
-          gsap.fromTo(g.children, { autoAlpha: 0, y: 14 }, {
-            autoAlpha: 1, y: 0, duration: 0.5, ease: "power2.out", stagger: 0.05,
-            scrollTrigger: { trigger: g, start: "top 90%", once: true },
-          });
-        });
-
-        // Texto linha por linha (espera as fontes para medir as linhas certas).
-        const textos = todos("[data-revela-texto]").filter((el) => !semEntrada(el));
-        document.fonts.ready.then(() => {
-          textos.forEach((el) => {
-            if (!el.isConnected) return;
-            const s = SplitText.create(el, {
-              type: "lines,words",
-              mask: "lines",
-              autoSplit: true,
-              linesClass: "linha-dividida",
-              onSplit: (self) => {
-                gsap.set(el, { autoAlpha: 1 });
-                return gsap.from(self.words, {
-                  yPercent: 130, duration: 0.6, ease: "power3.out", stagger: 0.03,
-                  delay: Number(el.dataset.atraso ?? 0),
-                  scrollTrigger: { trigger: el, start: "top 92%", once: true },
-                });
-              },
-            });
-            limpezas.push(() => s.revert());
-          });
-          ScrollTrigger.refresh();
-        });
-
-        // Números que contam.
-        todos("[data-contador]").forEach((el) => {
-          const alvo = { v: 0 };
-          gsap.to(alvo, {
-            v: Number(el.dataset.contador), duration: 2, ease: "power3.out",
-            onUpdate: () => (el.textContent = formata(Math.round(alvo.v))),
-            scrollTrigger: { trigger: el, start: "top 95%", once: true },
-          });
-        });
-
-        // Paralaxe e deslizes ligados à rolagem.
-        todos("[data-paralaxe]").forEach((el) => {
-          gsap.to(el, {
-            yPercent: -100 * Number(el.dataset.paralaxe), ease: "none",
-            scrollTrigger: { trigger: el.parentElement ?? el, start: "top bottom", end: "bottom top", scrub: true },
-          });
-        });
-        todos("[data-deslize]").forEach((el) => {
-          gsap.fromTo(el, { xPercent: 0 }, {
-            xPercent: Number(el.dataset.deslize), ease: "none",
-            scrollTrigger: { trigger: el.parentElement ?? el, start: "top bottom", end: "bottom top", scrub: 0.6 },
-          });
-        });
-        todos("[data-traco]").forEach((el) => {
-          gsap.fromTo(el, { scaleY: 0 }, {
-            scaleY: 1, ease: "none", transformOrigin: "top",
-            scrollTrigger: { trigger: el.parentElement ?? el, start: "top 70%", end: "bottom 60%", scrub: true },
-          });
-        });
-
-        // Letreiros infinitos que aceleram (e invertem) com a velocidade da rolagem.
-        todos("[data-letreiro]").forEach((faixa) => {
-          const dir = faixa.dataset.letreiro === "volta" ? 1 : -1;
-          // Velocidade fixa em pixels por segundo (devagar o bastante para ler cada nome), seja qual for o tamanho da lista.
-          const duracao = Math.max(20, faixa.scrollWidth / 2 / 60);
-          const tl = gsap.fromTo(faixa, { xPercent: dir < 0 ? 0 : -50 }, { xPercent: dir < 0 ? -50 : 0, duration: duracao, ease: "none", repeat: -1 });
-          const st = ScrollTrigger.create({
-            onUpdate: (self) => {
-              const v = gsap.utils.clamp(-1.5, 1.5, self.getVelocity() / 600);
-              gsap.to(tl, { timeScale: (self.direction || 1) * (1 + Math.abs(v)), duration: 0.3, overwrite: true });
-              gsap.to(tl, { timeScale: self.direction || 1, duration: 1.2, delay: 0.3, ease: "power2.out" });
-            },
-          });
-          limpezas.push(() => st.kill());
-        });
-
-        if (!fino) return;
-
-        // Ímã: o botão vem um pouco na direção do mouse e volta com mola.
-        todos("[data-magnetico]").forEach((el) => {
-          // Bem sutil: no máximo 5px, seja qual for o tamanho do botão.
-          const max = Math.min(6, Number(el.dataset.magnetico || 5));
-          const xTo = gsap.quickTo(el, "x", { duration: 0.4, ease: "power3.out" });
-          const yTo = gsap.quickTo(el, "y", { duration: 0.4, ease: "power3.out" });
-          const move = (e: PointerEvent) => {
-            const r = el.getBoundingClientRect();
-            const dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
-            const dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
-            xTo(gsap.utils.clamp(-1, 1, dx) * max);
-            yTo(gsap.utils.clamp(-1, 1, dy) * max);
-          };
-          const sai = () => { xTo(0); yTo(0); };
-          el.addEventListener("pointermove", move);
-          el.addEventListener("pointerleave", sai);
-          limpezas.push(() => { el.removeEventListener("pointermove", move); el.removeEventListener("pointerleave", sai); });
-        });
-
-        // Inclinação 3D bem leve (máx. 3°), só no cartão de destaque.
-        todos("[data-inclina]").forEach((el) => {
-          const rx = gsap.quickTo(el, "rotationX", { duration: 0.6, ease: "power3" });
-          const ry = gsap.quickTo(el, "rotationY", { duration: 0.6, ease: "power3" });
-          gsap.set(el, { transformPerspective: 1400 });
-          const move = (e: PointerEvent) => {
-            const r = el.getBoundingClientRect();
-            const x = (e.clientX - r.left) / r.width;
-            const y = (e.clientY - r.top) / r.height;
-            ry((x - 0.5) * 6);
-            rx((0.5 - y) * 6);
-          };
-          const sai = () => { rx(0); ry(0); };
-          el.addEventListener("pointermove", move);
-          el.addEventListener("pointerleave", sai);
-          limpezas.push(() => { el.removeEventListener("pointermove", move); el.removeEventListener("pointerleave", sai); });
-        });
-
-        // Elementos que "flutuam" com o mouse dentro de uma área (ícones do topo).
-        todos("[data-flutua-area]").forEach((area) => {
-          const itens = gsap.utils.toArray<HTMLElement>("[data-flutua]", area).map((el) => ({
-            f: Number(el.dataset.flutua),
-            x: gsap.quickTo(el, "x", { duration: 1.2, ease: "power3" }),
-            y: gsap.quickTo(el, "y", { duration: 1.2, ease: "power3" }),
-          }));
-          const move = (e: PointerEvent) => {
-            const r = area.getBoundingClientRect();
-            const dx = (e.clientX - r.left) / r.width - 0.5;
-            const dy = (e.clientY - r.top) / r.height - 0.5;
-            itens.forEach((i) => { i.x(dx * 60 * i.f); i.y(dy * 60 * i.f); });
-          };
-          area.addEventListener("pointermove", move);
-          limpezas.push(() => area.removeEventListener("pointermove", move));
-        });
-      },
-    );
-
-    // Recalcula as posições quando imagens e fontes terminam de carregar.
-    const id = setTimeout(() => ScrollTrigger.refresh(), 400);
-    return () => {
-      clearTimeout(id);
-      limpezas.forEach((f) => f());
-      mm.revert();
-    };
+    if (!matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
+    const limpezas = [revelar(), rolagem(), letreiros()];
+    if (matchMedia("(hover: hover) and (pointer: fine)").matches) limpezas.push(mouse());
+    return () => limpezas.forEach((f) => f());
   }, []);
 
   return null;
 }
 
-function formata(n: number) {
-  return n.toLocaleString("pt-BR");
+const todos = (s: string) => [...document.querySelectorAll<HTMLElement>(s)];
+const limitar = (min: number, max: number, v: number) => Math.min(max, Math.max(min, v));
+
+/** Esconde o que ainda está abaixo da tela e revela uma vez, quando chega. O que já está à vista não pisca. */
+function revelar() {
+  const grupos = new Map<Element, HTMLElement[]>();
+  for (const el of todos("[data-revela]:not([data-agora]), [data-revela-texto]:not([data-agora])")) grupos.set(el, [el]);
+  for (const g of todos("[data-revela-grupo]")) grupos.set(g, [...g.children] as HTMLElement[]);
+  // Primeiro mede tudo, depois muda: alternar os dois faria o navegador recalcular a página a cada elemento.
+  const fora = [...grupos].filter(([el]) => el.getBoundingClientRect().top > innerHeight * 0.92);
+  const itens = fora.flatMap(([, els]) => els);
+  itens.forEach((el) => el.classList.add("espera"));
+  const io = new IntersectionObserver(
+    (entradas) => {
+      for (const e of entradas) {
+        if (!e.isIntersecting) continue;
+        io.unobserve(e.target);
+        grupos.get(e.target)!.forEach((el, i) => {
+          el.style.setProperty("--atraso", `${i * 50}ms`);
+          el.classList.replace("espera", "entra");
+          // Terminou: tira a classe, para a animação não travar os efeitos de toque e mouse do elemento.
+          if (!el.matches("[data-revela-texto]")) el.addEventListener("animationend", () => el.classList.remove("entra"), { once: true });
+        });
+      }
+    },
+    { rootMargin: "0px 0px -8% 0px" },
+  );
+  fora.forEach(([el]) => io.observe(el));
+  return () => {
+    io.disconnect();
+    itens.forEach((el) => el.classList.remove("espera", "entra"));
+  };
+}
+
+/** Paralaxe e linha que se desenha: uma conta só por quadro, e só com o elemento na tela. */
+function rolagem() {
+  const itens = todos("[data-paralaxe], [data-traco]").map((el) => ({ el, pai: el.parentElement ?? el, forca: el.dataset.paralaxe ? Number(el.dataset.paralaxe) : null }));
+  if (!itens.length) return () => {};
+  let pedido = 0;
+  const pinta = () => {
+    pedido = 0;
+    const caixas = itens.map((i) => i.pai.getBoundingClientRect());
+    itens.forEach(({ el, forca }, i) => {
+      const r = caixas[i];
+      if (forca !== null) {
+        if (r.bottom < 0 || r.top > innerHeight) return;
+        el.style.transform = `translateY(${(-100 * forca * limitar(0, 1, (innerHeight - r.top) / (innerHeight + r.height))).toFixed(2)}%)`;
+      } else {
+        // Começa quando o topo passa de 70% da tela e termina quando o fim chega a 60%.
+        el.style.transform = `scaleY(${limitar(0, 1, (innerHeight * 0.7 - r.top) / (r.height + innerHeight * 0.1)).toFixed(3)})`;
+      }
+    });
+  };
+  const agenda = () => { if (!pedido) pedido = requestAnimationFrame(pinta); };
+  pinta();
+  addEventListener("scroll", agenda, { passive: true });
+  addEventListener("resize", agenda, { passive: true });
+  return () => {
+    cancelAnimationFrame(pedido);
+    removeEventListener("scroll", agenda);
+    removeEventListener("resize", agenda);
+  };
+}
+
+/** Faixas que correm sem parar, aceleram com a velocidade da rolagem e acompanham a direção dela. Param fora da tela. */
+function letreiros() {
+  const faixas = todos("[data-letreiro]").map((el) => {
+    // Velocidade fixa em pixels por segundo (devagar o bastante para ler cada nome), seja qual for o tamanho da lista.
+    const duration = Math.max(20, el.scrollWidth / 2 / 60) * 1000;
+    const quadros = [{ transform: "translateX(0)" }, { transform: "translateX(-50%)" }];
+    const anim = el.animate(el.dataset.letreiro === "volta" ? quadros.reverse() : quadros, { duration, iterations: Infinity });
+    // Começa bem à frente, para poder andar para trás sem chegar ao início.
+    anim.currentTime = duration * 1000;
+    return { el, anim };
+  });
+  if (!faixas.length) return () => {};
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    const f = faixas.find((x) => x.el.parentElement === e.target);
+    if (e.isIntersecting) f?.anim.play();
+    else f?.anim.pause();
+  }));
+  faixas.forEach((f) => io.observe(f.el.parentElement!));
+  let y = scrollY, t = performance.now(), alvo = 1, ritmo = 1, pedido = 0;
+  const passo = () => {
+    pedido = 0;
+    // Depois do empurrão da rolagem, volta aos poucos ao passo normal.
+    alvo += (Math.sign(alvo) - alvo) * 0.04;
+    ritmo += (alvo - ritmo) * 0.12;
+    faixas.forEach((f) => (f.anim.playbackRate = ritmo));
+    if (Math.abs(ritmo - Math.sign(alvo)) > 0.01) pedido = requestAnimationFrame(passo);
+  };
+  const rolou = () => {
+    const agora = performance.now();
+    const v = ((scrollY - y) / Math.max(16, agora - t)) * 1000;
+    y = scrollY;
+    t = agora;
+    if (!v) return;
+    alvo = Math.sign(v) * (1 + Math.min(1.5, Math.abs(v) / 600));
+    if (!pedido) pedido = requestAnimationFrame(passo);
+  };
+  addEventListener("scroll", rolou, { passive: true });
+  return () => {
+    removeEventListener("scroll", rolou);
+    cancelAnimationFrame(pedido);
+    io.disconnect();
+    faixas.forEach((f) => f.anim.cancel());
+  };
+}
+
+/** Ímã do botão principal (até 5px) e inclinação do cartão de destaque (até 3°). A maciez vem da transição no CSS. */
+function mouse() {
+  const limpezas: (() => void)[] = [];
+  const segue = (el: HTMLElement, transform: (dx: number, dy: number) => string) => {
+    const move = (e: PointerEvent) => {
+      const r = el.getBoundingClientRect();
+      el.style.transform = transform(limitar(-1, 1, ((e.clientX - r.left) / r.width) * 2 - 1), limitar(-1, 1, ((e.clientY - r.top) / r.height) * 2 - 1));
+    };
+    const sai = () => { el.style.transform = ""; };
+    el.addEventListener("pointermove", move);
+    el.addEventListener("pointerleave", sai);
+    limpezas.push(() => { el.removeEventListener("pointermove", move); el.removeEventListener("pointerleave", sai); });
+  };
+  todos("[data-magnetico]").forEach((el) => {
+    const max = Math.min(6, Number(el.dataset.magnetico || 5));
+    segue(el, (x, y) => `translate(${(x * max).toFixed(1)}px, ${(y * max).toFixed(1)}px)`);
+  });
+  todos("[data-inclina]").forEach((el) => segue(el, (x, y) => `perspective(1400px) rotateX(${(-y * 3).toFixed(2)}deg) rotateY(${(x * 3).toFixed(2)}deg)`));
+  return () => limpezas.forEach((f) => f());
 }

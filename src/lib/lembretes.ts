@@ -176,12 +176,24 @@ async function vespera(amanha: string) {
   return n;
 }
 
+type Estados = { estado_contratante: string; estado_profissional: string };
+
+/**
+ * Na vaga, a data vem do anúncio e vale para todo mundo que clicou: só pergunta de quem alguém disse que fechou.
+ * No perfil, a data foi marcada pelas próprias partes: pergunta sempre, menos se o cliente disse que não fechou.
+ */
+export function vaiPerguntarSeCompareceu(p: Pick<LinhaPedidoAviso, "perfil_id"> & Estados) {
+  if (p.estado_contratante === "nao_fechou") return false;
+  return !!p.perfil_id || p.estado_contratante === "fechou" || p.estado_profissional === "fechou";
+}
+
 /** Dia seguinte ao serviço: pergunta ao contratante se o profissional compareceu. */
 async function compareceu(ontem: string) {
   const s = db()!;
-  const { data } = await s.from("pedidos_contato").select(COLUNAS).eq("data_servico", ontem).is("compareceu", null).limit(300);
+  const { data } = await s.from("pedidos_contato").select(`${COLUNAS}, estado_contratante, estado_profissional`).eq("data_servico", ontem).is("compareceu", null).limit(300);
   let n = 0;
-  for (const p of (data ?? []) as unknown as LinhaPedidoAviso[]) {
+  for (const p of (data ?? []) as unknown as (LinhaPedidoAviso & Estados)[]) {
+    if (!vaiPerguntarSeCompareceu(p)) continue;
     const cont = ladoDoPapel(p, "contratante");
     const ok = await enviarParaLado(p, cont, {
       chave: `compareceu:${p.id}`,

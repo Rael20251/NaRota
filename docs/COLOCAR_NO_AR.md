@@ -181,6 +181,10 @@ A migração `20261201000000_ideias_concorrentes.sql` cria o espaço `fotos` no 
 - Com o WhatsApp automático ligado (seção 8), só publica quem confirmou o número por código; na fila aparece "verificação nível 1". Sem ele, mande uma mensagem no WhatsApp para o número cadastrado antes de aprovar.
 - Avaliações também passam pela fila. Elas só ficam visíveis quando as duas partes avaliaram, ou depois de 14 dias. Avaliação alterada volta para a fila.
 - Em denúncias, "Ocultar anúncio" tira o perfil ou a vaga do ar; "Arquivar" só encerra a denúncia.
+- **Recusar** abre dois caminhos: "Pedir ajuste" (a pessoa vê o recado em "Minha conta", corrige e reenvia) e "Recusar de vez". Os dois mandam o motivo por e-mail.
+- **Bloquear a conta** esconde os anúncios e encerra as vagas dela, e não deixa publicar de novo. A lista de contas bloqueadas, com o botão para desbloquear, fica na mesma aba. Precisa da migração `20261224120000_moderacao_motivo.sql`.
+- Ao aprovar um profissional, os pedidos de orçamento parados da mesma profissão e região vão para ele (até 5), e os clientes com conta são avisados.
+- **Vagas** encerram sozinhas quando a data passa. As sem data recebem a pergunta "ainda está aberta?" com 30 dias e encerram 7 dias depois, se ninguém tocar em Renovar.
 - **Fotos** dos trabalhos chegam na fila com a imagem. Aprovar mostra no perfil; recusar esconde.
 - Pedidos de **motorista parceiro** chegam na fila. Ao aprovar, o código passa a contar os acessos do QR e a pessoa vê o painel em "Minha conta".
 
