@@ -67,6 +67,11 @@ export default function Privacidade() {
           <li>Buscas: quantas buscas houve por profissão e cidade em cada dia, sem identificar quem buscou.</li>
           <li>Agenda do profissional (opcional): os compromissos que você mesmo anota, visíveis só para você.</li>
           <li>Destaque pago: e-mail, produto e valor, enviados ao Mercado Pago para gerar o Pix. O NaRota não vê dados do seu banco.</li>
+          <li>
+            Loja parceira: nome da loja, responsável, WhatsApp, ramo e regiões que você envia em <Link href="/lojas">Para lojas</Link>, para a equipe
+            falar com você; se a parceria começar, também e-mail e endereço da loja. Interesse sem resposta é apagado depois de 6 meses. Contamos
+            quantas vezes a loja apareceu e foi aberta, só em números, sem identificar quem viu.
+          </li>
           <li>Alertas de busca (opcional, com seu consentimento): e-mail e os filtros escolhidos. Cada e-mail traz um link para cancelar.</li>
           <li>
             Confirmação do WhatsApp: o número confirmado e um resumo do código (o código em si não fica guardado). Mensagens enviadas pelo
@@ -112,7 +117,7 @@ export default function Privacidade() {
           <li>Supabase: banco de dados, login e fotos (servidores em São Paulo).</li>
           <li>Vercel: hospedagem do site.</li>
           <li>Google: login com Google, quando você escolhe essa opção, e envio dos e-mails do site.</li>
-          <li>Mercado Pago: pagamento do destaque por Pix.</li>
+          <li>Mercado Pago: pagamento do destaque e da loja parceira por Pix.</li>
           <li>Meta (WhatsApp): mensagens automáticas, quando ligadas.</li>
         </ul>
         <p>

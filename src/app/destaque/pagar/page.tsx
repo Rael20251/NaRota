@@ -58,7 +58,7 @@ export default async function PagarDestaque({ searchParams }: { searchParams: Pr
                 {lotado && <p className="mt-2 text-grafite/70">Seu anúncio continua na busca, de graça. A data pode mudar se alguém renovar.</p>}
               </div>
             )}
-            {!lotado && <GerarPix produto={produto} alvoId={alvo.id} />}
+            {!lotado && <GerarPix rota="/api/destaques" corpo={{ produto, alvoId: alvo.id }} pagina="/destaque/pedido" />}
           </>
         ) : (
           <form method="get" className="mt-5">

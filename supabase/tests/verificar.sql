@@ -500,4 +500,39 @@ begin
   delete from usuarios where id = u;
 end $$;
 
+
+-- Lojas parceiras (20261225): 1 por ramo e região, Pix soma dias uma vez só, números e acesso fechado
+do $$
+declare a uuid; b uuid; p uuid; r record; fim1 timestamptz;
+begin
+  insert into lojas (nome, telefone, ramo, regioes, slug, status, ativa_ate) values ('Loja A', '5561911140001', 'tintas', '{asa-sul,asa-norte}', 'loja-a', 'ativa', now() + interval '10 days') returning id into a;
+  insert into lojas (nome, telefone, ramo, regioes) values ('Loja B', '5561911140002', 'tintas', '{asa-norte}') returning id into b;
+  begin
+    update lojas set status = 'ativa', slug = 'loja-b', ativa_ate = now() + interval '30 days' where id = b;
+    raise exception 'duas lojas do mesmo ramo na mesma região';
+  exception when raise_exception then
+    if sqlerrm not like 'loja_ocupada%' then raise; end if;
+  end;
+  update lojas set status = 'ativa', slug = 'loja-b', ativa_ate = now() + interval '30 days', regioes = '{guara}' where id = b;
+  insert into lojas_pagamentos (loja_id, valor_centavos) values (a, 9900) returning id into p;
+  assert ativar_pagamento_loja(p), 'pagamento da loja não ativou';
+  select ativa_ate into fim1 from lojas where id = a;
+  assert fim1 > now() + interval '39 days' and fim1 < now() + interval '41 days', 'pagamento não somou 30 dias ao fim atual';
+  assert not ativar_pagamento_loja(p), 'notificação repetida somou dias de novo';
+  assert (select ativa_ate from lojas where id = a) = fim1, 'fim mudou na repetição';
+  assert estornar_pagamento_loja(p) and not estornar_pagamento_loja(p), 'estorno da loja errado';
+  assert (select ativa_ate from lojas where id = a) = fim1 - interval '30 days', 'estorno não tirou os dias';
+  perform contar_loja(array[a, b], 'vista'); perform contar_loja(array[a], 'vista'); perform contar_loja(array[a], 'chamada'); perform contar_loja(array[a], 'outra');
+  insert into acessos_origem (origem, novo) values ('loja-loja-a', true), ('loja-loja-a', false);
+  select * into r from relatorio_loja(a);
+  assert r.vistas_30d = 2 and r.vistas = 2 and r.aberturas = 0 and r.chamadas = 1 and r.cartaz = 1 and r.anuncios = 0, 'relatório da loja errado: ' || r::text;
+  assert (select count(*) from relatorio_loja(gen_random_uuid())) = 0, 'relatório de loja que não existe';
+  if has_table_privilege('anon', 'lojas', 'select') or has_table_privilege('authenticated', 'lojas_pagamentos', 'select')
+     or has_function_privilege('anon', 'ativar_pagamento_loja(uuid)', 'execute') or has_function_privilege('authenticated', 'relatorio_loja(uuid)', 'execute') then
+    raise exception 'público alcança os dados das lojas';
+  end if;
+  delete from acessos_origem where origem = 'loja-loja-a';
+  delete from lojas where id in (a, b);
+end $$;
+
 \echo 'Banco OK: todas as verificações passaram.'

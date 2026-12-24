@@ -6,7 +6,7 @@ import { SITE_URL } from "@/lib/site";
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const fixas = ["", "/buscar", "/servicos", "/ofereco", "/procuro-trabalho", "/contratar", "/destaque", "/pedir", "/profissionais", "/indicar", "/dicas", "/seguranca", "/ajuda", "/termos", "/privacidade"];
+  const fixas = ["", "/buscar", "/servicos", "/ofereco", "/procuro-trabalho", "/contratar", "/destaque", "/pedir", "/profissionais", "/lojas", "/indicar", "/dicas", "/seguranca", "/ajuda", "/termos", "/privacidade"];
   const [perfis, vagas] = await Promise.all([listarPerfis({}), listarOportunidades({})]).catch(() => [[], []] as const);
   return [
     ...fixas.map((c) => ({ url: `${SITE_URL}${c}`, changeFrequency: "weekly" as const, priority: c === "" ? 1 : 0.7 })),

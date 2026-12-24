@@ -100,6 +100,7 @@ export function Rodape() {
   const links = [
     { href: "/servicos", t: "Todos os serviços" },
     { href: "/profissionais", t: "Para profissionais" },
+    { href: "/lojas", t: "Para lojas" },
     { href: "/destaque", t: "Destaque" },
     { href: "/motorista", t: "Motorista parceiro" },
     { href: "/ajuda", t: "Ajuda e contato" },

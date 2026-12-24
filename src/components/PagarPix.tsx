@@ -5,10 +5,13 @@ import { useEffect, useState } from "react";
 import { enviar } from "@/lib/enviar";
 import { estiloBotao, estiloBotaoClaro, estiloCampo } from "./ui";
 
-/** Gera a cobrança Pix (o valor vem do servidor). */
-export function GerarPix({ produto, alvoId }: { produto: string; alvoId: string }) {
+/**
+ * Gera a cobrança Pix (o valor vem do servidor) e abre a página do pagamento (`pagina`/<id>).
+ * `corpo` diz o que está sendo pago; o e-mail digitado vai junto.
+ */
+export function GerarPix({ rota, corpo, pagina, emailInicial = "" }: { rota: string; corpo: Record<string, string>; pagina: string; emailInicial?: string }) {
   const router = useRouter();
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(emailInicial);
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState("");
   const valido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
@@ -19,12 +22,12 @@ export function GerarPix({ produto, alvoId }: { produto: string; alvoId: string 
         if (!valido) return;
         setEnviando(true);
         setErro("");
-        const r = await enviar<{ id: string }>("/api/destaques", { produto, alvoId, email: email.trim() });
+        const r = await enviar<{ id: string }>(rota, { ...corpo, email: email.trim() });
         if (!r.ok) {
           setEnviando(false);
           return setErro(r.erro);
         }
-        router.push(`/destaque/pedido/${r.dados.id}`);
+        router.push(`${pagina}/${r.dados.id}`);
       }}
       className="mt-5"
     >
@@ -43,8 +46,12 @@ type Status = { pagamento: string; inicio: string | null; fim: string | null };
 const dataHora = (iso: string) =>
   new Date(iso).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 
-/** QR, copia e cola e acompanhamento do pagamento até a confirmação pelo servidor. */
-export function StatusPix({ id, inicial, copiaCola, qrBase64, expiraEm }: { id: string; inicial: Status; copiaCola: string | null; qrBase64: string | null; expiraEm: string | null }) {
+/** QR, copia e cola e acompanhamento do pagamento até a confirmação pelo servidor (`consulta` devolve o status em JSON). */
+export function StatusPix({
+  consulta, inicial, copiaCola, qrBase64, expiraEm, tipo = "destaque",
+}: {
+  consulta: string; inicial: Status; copiaCola: string | null; qrBase64: string | null; expiraEm: string | null; tipo?: "destaque" | "loja";
+}) {
   const [s, setS] = useState(inicial);
   const [copiado, setCopiado] = useState(false);
 
@@ -53,7 +60,7 @@ export function StatusPix({ id, inicial, copiaCola, qrBase64, expiraEm }: { id: 
     let parar = false;
     const t = setInterval(async () => {
       try {
-        const r = await fetch(`/api/destaques/${id}`, { cache: "no-store" });
+        const r = await fetch(consulta, { cache: "no-store" });
         if (r.ok && !parar) setS(await r.json());
       } catch {
         // Sem conexão: tenta de novo no próximo ciclo.
@@ -63,7 +70,7 @@ export function StatusPix({ id, inicial, copiaCola, qrBase64, expiraEm }: { id: 
       parar = true;
       clearInterval(t);
     };
-  }, [id, s.pagamento]);
+  }, [consulta, s.pagamento]);
 
   if (s.pagamento === "pago") {
     return (
@@ -71,8 +78,14 @@ export function StatusPix({ id, inicial, copiaCola, qrBase64, expiraEm }: { id: 
         <p className="text-5xl" aria-hidden="true">✨</p>
         <h2 className="mt-2 titulo-destaque">Pagamento confirmado</h2>
         <p className="mt-2 text-grafite/70">
-          Destaque {s.inicio && new Date(s.inicio) > new Date() ? `começa em ${dataHora(s.inicio)} e ` : "ativo, "}
-          vale até <b>{s.fim ? dataHora(s.fim) : "—"}</b>. Ele aparece marcado como Patrocinado.
+          {tipo === "loja" ? (
+            <>Obrigado! Sua loja fica no ar até <b>{s.fim ? dataHora(s.fim) : "—"}</b>.</>
+          ) : (
+            <>
+              Destaque {s.inicio && new Date(s.inicio) > new Date() ? `começa em ${dataHora(s.inicio)} e ` : "ativo, "}
+              vale até <b>{s.fim ? dataHora(s.fim) : "—"}</b>. Ele aparece marcado como Patrocinado.
+            </>
+          )}
         </p>
       </div>
     );
@@ -81,7 +94,7 @@ export function StatusPix({ id, inicial, copiaCola, qrBase64, expiraEm }: { id: 
     return (
       <div className="text-center">
         <h2 className="titulo-destaque">{s.pagamento === "cancelado" ? "Pix vencido ou cancelado" : "Pagamento devolvido"}</h2>
-        <p className="mt-2 text-grafite/70">{s.pagamento === "cancelado" ? "Nada foi cobrado. Gere um Pix novo para tentar de novo." : "O destaque foi encerrado."}</p>
+        <p className="mt-2 text-grafite/70">{s.pagamento === "cancelado" ? "Nada foi cobrado. Gere um Pix novo para tentar de novo." : tipo === "loja" ? "Os dias deste pagamento foram retirados." : "O destaque foi encerrado."}</p>
       </div>
     );
   }

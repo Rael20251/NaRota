@@ -55,10 +55,10 @@ export function QuadroOrigens({ linhas, nomes, site, demonstracao }: { linhas: L
 
       <div className="mt-6 rounded-2xl bg-nevoa p-4">
         <h3 className="flex items-center gap-2 titulo-cartao"><Link2 aria-hidden="true" className="h-4 w-4" /> Criar link com etiqueta</h3>
-        <p className="mt-1 text-sm text-grafite/60">Um link para cada divulgação (post, grupo, cartaz). Use o mesmo nome sempre que repetir.</p>
+        <p className="mt-1 text-sm text-grafite/60">Um link para cada divulgação (post, grupo, condomínio, cartaz). Use o mesmo nome sempre que repetir.</p>
         <label className="mt-3 block text-sm font-semibold">
           Nome da divulgação
-          <input value={etiqueta} onChange={(e) => (setEtiqueta(e.target.value), setCopiado(false))} placeholder="Ex.: instagram-bio, grupo-aguas-claras, cartaz-loja-x" className={`${estiloCampo} mt-1`} />
+          <input value={etiqueta} onChange={(e) => (setEtiqueta(e.target.value), setCopiado(false))} placeholder="Ex.: instagram-bio, grupo-aguas-claras, condominio-ipe" className={`${estiloCampo} mt-1`} />
         </label>
         {link && (
           <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -70,6 +70,9 @@ export function QuadroOrigens({ linhas, nomes, site, demonstracao }: { linhas: L
             >
               {copiado ? "Copiado!" : "Copiar"}
             </button>
+            {/* Cartaz A4 com este QR: um por condomínio ou comércio mostra qual lugar traz gente. */}
+            <a href={`/admin/cartaz?o=${limpa}`} target="_blank" className="rounded-xl bg-white px-3 py-2 text-sm font-bold ring-1 ring-linha">Cartaz para clientes</a>
+            <a href={`/admin/cartaz?o=${limpa}&para=profissionais`} target="_blank" className="rounded-xl bg-white px-3 py-2 text-sm font-bold ring-1 ring-linha">Cartaz para profissionais</a>
           </div>
         )}
       </div>
