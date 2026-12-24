@@ -40,7 +40,7 @@ function CenaNaBusca() {
   return (
     <>
       {["Ana Paula", "João Lima"].map((n, i) => (
-        <div key={n} className="mb-2 flex items-center gap-3 rounded-2xl bg-white p-2.5 opacity-70 shadow-leve">
+        <div key={n} className="mb-2 flex items-center gap-3 rounded-2xl bg-white p-2.5 shadow-leve">
           <span className="[&>span]:h-10 [&>span]:w-10 [&>span]:rounded-xl [&>span]:text-sm"><Avatar nome={n} /></span>
           <span className="text-sm font-bold">{n}<span className="block text-xs font-normal text-grafite/60">Pintura de parede</span></span>
           <span className="ml-auto text-xs font-bold"><span className="text-amber-500">★</span> {i ? "4,8" : "5,0"}</span>

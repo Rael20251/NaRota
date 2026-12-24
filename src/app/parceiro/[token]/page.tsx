@@ -6,7 +6,7 @@ import { Letreiro } from "@/components/Letreiro";
 import { GerarPix } from "@/components/PagarPix";
 import { Pagina } from "@/components/Pagina";
 import { Cartao, estiloBotaoClaro } from "@/components/ui";
-import { ehExemplo, reaisLoja } from "@/lib/lojas";
+import { diasAte, ehExemplo, reaisLoja } from "@/lib/lojas";
 import { lojaPorToken, numerosDaLoja } from "@/lib/lojasBanco";
 import { pixAtivo } from "@/lib/mercadoPago";
 
@@ -38,7 +38,7 @@ export default async function PainelDaLoja({ params }: { params: Promise<{ token
   const vencida = new Date(l.ativaAte) <= new Date();
   const noAr = l.status === "ativa" && !vencida;
   const exemplo = ehExemplo(l);
-  const dias = Math.max(0, Math.ceil((new Date(l.ativaAte).getTime() - Date.now()) / 864e5));
+  const dias = Math.max(0, diasAte(l.ativaAte));
   // O caminho até o WhatsApp. A barra é proporcional, com um mínimo para o número pequeno não sumir.
   const etapas = n && [
     { Icone: Eye, t: "A loja apareceu", mes: n.vistas30, total: n.vistas },

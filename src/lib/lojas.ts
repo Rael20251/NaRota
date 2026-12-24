@@ -101,3 +101,6 @@ export const lojaExemplo: LojaPublica = {
 export const ehExemplo = (l: { id: string }) => l.id === lojaExemplo.id;
 /** Números inventados do painel de exemplo (a tela avisa). */
 export const numerosExemplo = { vistas30: 412, aberturas30: 58, chamadas30: 17, vistas: 980, aberturas: 131, chamadas: 39, cartaz30: 24, cartaz: 61, anuncios: 3 };
+
+/** Dias que faltam para a data, contando o de hoje. Negativo ou zero: já passou. */
+export const diasAte = (iso: string) => Math.ceil((new Date(iso).getTime() - Date.now()) / 864e5);

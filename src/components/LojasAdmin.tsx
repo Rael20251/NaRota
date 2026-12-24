@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 import { Store } from "lucide-react";
 import { nomeRegiao } from "@/lib/catalogo";
 import { enviar } from "@/lib/enviar";
-import { nomeRamo, OFERTA_LOJA, ramos, reaisLoja, urlLogoLoja } from "@/lib/lojas";
+import { diasAte, nomeRamo, OFERTA_LOJA, ramos, reaisLoja, urlLogoLoja } from "@/lib/lojas";
 import type { LojaAdmin } from "@/lib/lojasBanco";
 import { reduzirImagem } from "@/lib/reduzirImagem";
 import { formatarTelefone } from "@/lib/telefone";
@@ -13,7 +13,6 @@ import { EscolherRegioes } from "./EscolherRegioes";
 import { Avatar, Cartao, Etiqueta, estiloBotaoClaro, estiloBotaoEscuro, estiloCampo } from "./ui";
 
 const dia = (iso: string) => new Date(iso).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
-const diasAte = (iso: string) => Math.ceil((new Date(iso).getTime() - Date.now()) / 864e5);
 const GRUPOS = [
   { status: "interesse", titulo: "Querem ser parceiras" },
   { status: "ativa", titulo: "Ativas" },
