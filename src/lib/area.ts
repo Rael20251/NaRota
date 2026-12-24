@@ -1,7 +1,7 @@
 import "server-only";
 import { after, NextResponse, type NextRequest } from "next/server";
 import { cookies, headers } from "next/headers";
-import { COOKIE_ORIGEM } from "@/middleware";
+import { COOKIE_ORIGEM } from "@/proxy";
 import { sessaoAtual } from "./auth";
 import { db } from "./repo";
 

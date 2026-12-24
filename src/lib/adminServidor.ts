@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { NextResponse, type NextRequest } from "next/server";
 import { situacaoAdmin } from "./adminAuth";
 
-/** Página do admin: confere a senha de novo no servidor (além do middleware). */
+/** Página do admin: confere a senha de novo no servidor (além do proxy). */
 export async function garantirAdmin() {
   if (situacaoAdmin((await headers()).get("authorization")) !== "liberado") notFound();
 }

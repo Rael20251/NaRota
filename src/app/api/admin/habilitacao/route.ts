@@ -4,7 +4,7 @@ import { falhaInterna, lerCorpo } from "@/lib/api";
 import { bloqueioAdmin } from "@/lib/adminServidor";
 import { conferirHabilitacao, ErroHabilitacao } from "@/lib/habilitacoes";
 
-// Protegida pela senha do /admin no middleware e conferida de novo aqui.
+// Protegida pela senha do /admin no proxy e conferida de novo aqui.
 const Esquema = z.object({ perfilId: z.string().uuid(), oQue: z.enum(["registro", "antecedentes"]) });
 
 /** A equipe marca o registro no conselho ou as certidões como conferidos. */

@@ -6,7 +6,7 @@ import { visualProfissao } from "@/components/Profissao";
 import { cookies } from "next/headers";
 import { categorias } from "@/lib/catalogo";
 import { statusMotorista } from "@/lib/contas";
-import { COOKIE_ORIGEM } from "@/middleware";
+import { COOKIE_ORIGEM } from "@/proxy";
 
 export const metadata: Metadata = {
   title: "Bem-vindo ao NaRota",

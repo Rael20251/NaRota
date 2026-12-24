@@ -11,7 +11,7 @@ import { ErroCodigo, moderar } from "@/lib/repo";
 import { bloqueioAdmin } from "@/lib/adminServidor";
 import { faltaParaAprovar } from "@/lib/habilitacoes";
 
-// Protegida pela senha do /admin no middleware e conferida de novo aqui.
+// Protegida pela senha do /admin no proxy e conferida de novo aqui.
 const Esquema = z.object({
   tipo: z.enum(["perfil", "edicao", "vaga", "avaliacao", "denuncia", "motorista", "foto"]),
   id: z.string().uuid(),

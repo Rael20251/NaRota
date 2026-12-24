@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
-import { COOKIE_ORIGEM } from "@/middleware";
+import { COOKIE_ORIGEM } from "@/proxy";
 import { falhaInterna, lerCorpo } from "@/lib/api";
 import { chaveIp, dentroDoLimite } from "@/lib/antispam";
 import { alvoDoDestaque, criarCobranca, pixAtivo, planos } from "@/lib/pagamentos";
