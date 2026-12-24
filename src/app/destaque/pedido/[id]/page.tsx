@@ -29,7 +29,7 @@ export default async function PedidoDestaque({ params }: { params: Promise<{ id:
           qrBase64={d.pixQrBase64}
           expiraEm={d.pixExpiraEm}
         />
-        <p className="mt-6 text-center text-xs text-grafite/50">
+        <p className="mt-6 text-center text-xs text-grafite/60">
           Guarde esta página para acompanhar o pedido. <Link href={link} className="underline">Ver o anúncio</Link> ·{" "}
           <Link href="/ajuda#pagamento" className="underline">Ajuda com pagamento</Link>
         </p>

@@ -27,6 +27,10 @@ jobs:
       - run: npm run build
       - name: Nenhuma chave do servidor no site que vai para o navegador
         run: node scripts/checar-segredos.mjs .next/static
+      - name: Navegador para os testes de tela
+        run: npx playwright install --with-deps --only-shell chromium
+      - name: Caminhos principais num celular de verdade (busca, pedido, anúncio, vaga, admin)
+        run: npm run e2e
 
   banco:
     name: Banco (migração e regras)

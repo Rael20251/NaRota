@@ -123,7 +123,7 @@ export function EscolhaComBusca({
         onKeyDown={teclas}
         className={`${estiloCampo} pr-10 ${valor ? "!border-limao-escuro !bg-limao-claro/60" : ""}`}
       />
-      <span aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-grafite/50">
+      <span aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-grafite/60">
         {valor ? <Check className="h-5 w-5 text-verde" /> : <ChevronDown className="h-5 w-5" />}
       </span>
       {aberta && (
@@ -137,7 +137,7 @@ export function EscolhaComBusca({
             const novoGrupo = tipo === "regiao" && !busca && o.grupo && opcoes[i - 1]?.grupo !== o.grupo;
             return (
               <li key={o.slug} role="presentation">
-                {novoGrupo && <p className="px-3 pb-1 pt-2 text-[11px] font-bold uppercase tracking-wider text-grafite/45">{o.grupo}</p>}
+                {novoGrupo && <p className="px-3 pb-1 pt-2 text-[11px] font-bold uppercase tracking-wider text-grafite/60">{o.grupo}</p>}
                 <button
                   type="button"
                   id={`${lista}-${o.slug}`}

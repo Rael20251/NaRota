@@ -141,7 +141,7 @@ export default async function PerfilPage({ params }: Props) {
                   <div key={f.r} className="px-2 py-3 text-center">
                     <dt className="sr-only">{f.r}</dt>
                     <dd className="font-titulo text-base font-bold sm:text-lg">{f.v}</dd>
-                    <dd className="text-xs leading-tight text-grafite/50">{f.r}</dd>
+                    <dd className="text-xs leading-tight text-grafite/60">{f.r}</dd>
                   </div>
                 ))}
               </dl>
@@ -187,7 +187,7 @@ export default async function PerfilPage({ params }: Props) {
                 {dias.map((d) => (
                   <span
                     key={d.slug}
-                    className={`rounded-xl px-2.5 py-1.5 text-xs font-bold ${p.dias.includes(d.slug) ? "bg-limao-claro text-verde" : "text-grafite/25 line-through"}`}
+                    className={`rounded-xl px-2.5 py-1.5 text-xs font-bold ${p.dias.includes(d.slug) ? "bg-limao-claro text-verde" : "text-grafite/60 line-through"}`}
                   >
                     {d.curto}
                   </span>
@@ -216,7 +216,7 @@ export default async function PerfilPage({ params }: Props) {
                   <li key={i} className="py-4 first:pt-0 last:pb-0">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-semibold">{a.autor}</span>
-                      <span className="text-sm text-grafite/50">{dataCurta(a.data)}</span>
+                      <span className="text-sm text-grafite/60">{dataCurta(a.data)}</span>
                     </div>
                     <Estrelas nota={a.nota} tamanho="text-sm" />
                     <p className="mt-1">{a.comentario}</p>
@@ -231,7 +231,7 @@ export default async function PerfilPage({ params }: Props) {
                       </p>
                     )}
                     {a.id && (
-                      <Link href={`/denunciar?avaliacao=${a.id}`} className="mt-2 inline-block text-xs text-grafite/50 underline underline-offset-4">
+                      <Link href={`/denunciar?avaliacao=${a.id}`} className="mt-2 inline-block text-xs text-grafite/60 underline underline-offset-4">
                         Contestar
                       </Link>
                     )}
@@ -249,7 +249,7 @@ export default async function PerfilPage({ params }: Props) {
             <p className="text-sm text-grafite/60">Faixa de preço</p>
             <p className="font-titulo text-xl font-extrabold">{faixaPreco(p)}</p>
             <div className="mt-5">{botao(false)}</div>
-            <p className="mt-3 text-xs text-grafite/50">
+            <p className="mt-3 text-xs text-grafite/60">
               O combinado e o pagamento são feitos direto com o profissional. O NaRota não cobra por contato.
             </p>
           </Cartao>
@@ -285,7 +285,7 @@ export default async function PerfilPage({ params }: Props) {
       <div data-barra-fixa className="fixed inset-x-0 bottom-[calc(60px+env(safe-area-inset-bottom))] z-30 border-t border-linha bg-white/95 px-4 py-3 backdrop-blur sm:bottom-0 sm:pb-[calc(.75rem+env(safe-area-inset-bottom))] lg:hidden">
         <div className="mx-auto flex max-w-5xl items-center gap-3">
           <div className="min-w-0">
-            <p className="text-xs text-grafite/50">{p.unidadePreco}</p>
+            <p className="text-xs text-grafite/60">{p.unidadePreco}</p>
             <p className="truncate font-titulo text-sm font-bold">{faixaPreco(p).replace(/ por .*$/, "")}</p>
           </div>
           <div className="ml-auto shrink-0">{botao(true)}</div>

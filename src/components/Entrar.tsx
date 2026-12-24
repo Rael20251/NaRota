@@ -80,7 +80,7 @@ export function Entrar({ ativo, google, email: comEmail, proximo, erro: erroInic
             </a>
           )}
           {google && comEmail && (
-            <p className="my-4 flex items-center gap-3 text-xs font-semibold text-grafite/40">
+            <p className="my-4 flex items-center gap-3 text-xs font-semibold text-grafite/60">
               <span className="h-px flex-1 bg-linha" />
               ou
               <span className="h-px flex-1 bg-linha" />
@@ -111,7 +111,7 @@ export function Entrar({ ativo, google, email: comEmail, proximo, erro: erroInic
               </button>
             </form>
           )}
-          <p className="mt-4 text-xs text-grafite/50">Entrar pelo WhatsApp chega em breve.</p>
+          <p className="mt-4 text-xs text-grafite/60">Entrar pelo WhatsApp chega em breve.</p>
         </>
       )}
       {etapa === "codigo" && (
@@ -149,7 +149,7 @@ export function Entrar({ ativo, google, email: comEmail, proximo, erro: erroInic
         </form>
       )}
       {erro && <p role="alert" className="mt-3 text-sm font-semibold text-red-700">{erro}</p>}
-      <p className="mt-5 text-xs text-grafite/50">
+      <p className="mt-5 text-xs text-grafite/60">
         Ao entrar, você aceita os <Link href="/termos" className="underline">Termos</Link> e a{" "}
         <Link href="/privacidade" className="underline">Política de Privacidade</Link>.
       </p>

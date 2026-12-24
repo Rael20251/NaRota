@@ -134,7 +134,7 @@ export default async function Home() {
                   </span>
                   <span>
                     <span className="block titulo-cartao">{nomeCategoria(slug).split(/ e | \(/)[0]}</span>
-                    <span className="text-xs text-grafite/50">{n > 0 ? `${n} ${n === 1 ? "profissional" : "profissionais"}` : "Pedir orçamento"}</span>
+                    <span className="text-xs text-grafite/60">{n > 0 ? `${n} ${n === 1 ? "profissional" : "profissionais"}` : "Pedir orçamento"}</span>
                   </span>
                   <ArrowUpRight aria-hidden="true" className="absolute right-4 top-4 h-5 w-5 text-grafite/25 transition-all duration-300 group-hover:rotate-45 group-hover:text-grafite/70" />
                 </Link>
@@ -205,7 +205,7 @@ export default async function Home() {
                 className="varre group flex items-center justify-between gap-4 border-b border-grafite/10 px-2 py-5 sm:px-4 sm:py-7"
               >
                 <span className="flex items-baseline gap-4 sm:gap-8">
-                  <span className="font-titulo text-xs font-bold text-grafite/30 sm:text-sm">0{i + 1}</span>
+                  <span className="font-titulo text-xs font-bold text-grafite/60 sm:text-sm">0{i + 1}</span>
                   <span>
                     <span className="flex flex-wrap items-center gap-2 font-titulo text-xl font-extrabold tracking-tight transition-transform duration-500 ease-mola group-hover:translate-x-2 sm:text-4xl">
                       {e.titulo}

@@ -107,7 +107,7 @@ export function Agenda({ itens: iniciais, demonstracao, lembrete }: { itens: Ite
           const data = new Date(`${d}T12:00:00Z`);
           return (
             <div key={d} className={`flex flex-col items-center rounded-2xl py-2 ${d === hojeStr ? "bg-grafite text-white" : "bg-nevoa"}`}>
-              <span className={`text-[11px] font-semibold ${d === hojeStr ? "text-white/70" : "text-grafite/50"}`}>{semana[data.getUTCDay()]}</span>
+              <span className={`text-[11px] font-semibold ${d === hojeStr ? "text-white/70" : "text-grafite/60"}`}>{semana[data.getUTCDay()]}</span>
               <span className="font-titulo text-lg font-extrabold leading-tight">{data.getUTCDate()}</span>
               <span className="mt-1 flex h-2 gap-0.5" aria-label={`${doDia.length} compromisso(s)`}>
                 {(["manha", "tarde", "noite"] as Turno[]).map((t) =>
@@ -125,7 +125,7 @@ export function Agenda({ itens: iniciais, demonstracao, lembrete }: { itens: Ite
         <ol className="mt-4 space-y-4">
           {porDia.map(([dia, lista]) => (
             <li key={dia}>
-              <p className="text-xs font-bold uppercase tracking-wider text-grafite/50">{rotuloDia(dia, hojeStr)}</p>
+              <p className="text-xs font-bold uppercase tracking-wider text-grafite/60">{rotuloDia(dia, hojeStr)}</p>
               <ul className="mt-2 space-y-2">
                 {lista.map((i) => {
                   const Icone = iconeTurno[i.turno];
@@ -142,7 +142,7 @@ export function Agenda({ itens: iniciais, demonstracao, lembrete }: { itens: Ite
                         {(i.cliente || i.local) && (
                           <span className="block truncate text-sm text-grafite/70">{[i.cliente, i.local].filter(Boolean).join(" · ")}</span>
                         )}
-                        {i.observacao && <span className="block text-sm text-grafite/50">{i.observacao}</span>}
+                        {i.observacao && <span className="block text-sm text-grafite/60">{i.observacao}</span>}
                       </span>
                       <button type="button" onClick={() => apagar(i.id)} aria-label="Apagar compromisso" className="rounded-full p-2 text-grafite/40 hover:bg-white hover:text-red-700">
                         <Trash2 aria-hidden="true" className="h-4 w-4" />
@@ -157,7 +157,7 @@ export function Agenda({ itens: iniciais, demonstracao, lembrete }: { itens: Ite
       ) : (
         <p className="mt-4 rounded-2xl bg-nevoa p-4 text-center text-sm text-grafite/60">Nenhum compromisso anotado. Toque em Anotar quando fechar um serviço.</p>
       )}
-      {demonstracao && <p className="mt-3 text-xs text-grafite/50">Demonstração: o que você anotar aqui não fica salvo.</p>}
+      {demonstracao && <p className="mt-3 text-xs text-grafite/60">Demonstração: o que você anotar aqui não fica salvo.</p>}
 
       <Gaveta aberta={aberta} fechar={() => setAberta(false)} titulo="Anotar compromisso">
         <form onSubmit={salvar} className="grid gap-4">
@@ -187,7 +187,7 @@ export function Agenda({ itens: iniciais, demonstracao, lembrete }: { itens: Ite
             </div>
           </fieldset>
           <label className="text-sm font-semibold">
-            Horário <span className="font-normal text-grafite/50">(se souber)</span>
+            Horário <span className="font-normal text-grafite/60">(se souber)</span>
             <input type="time" value={novo.hora} onChange={(e) => setNovo({ ...novo, hora: e.target.value })} className={`${estiloCampo} mt-1`} />
           </label>
           <label className="text-sm font-semibold">

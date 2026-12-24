@@ -69,7 +69,7 @@ export function MetasPiloto({ metas, demonstracao }: { metas: Metas; demonstraca
             </li>
           ))}
         </ul>
-        <p className="mt-2 text-xs text-grafite/50">As entrevistas (5 profissionais e 5 contratantes) ficam fora do site.</p>
+        <p className="mt-2 text-xs text-grafite/60">As entrevistas (5 profissionais e 5 contratantes) ficam fora do site.</p>
       </div>
     </Cartao>
   );

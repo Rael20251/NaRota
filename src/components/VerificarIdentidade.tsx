@@ -75,7 +75,7 @@ export function VerificarIdentidade({ estado, aoEnviar }: { estado: EstadoIdenti
               </label>
             </li>
           </ol>
-          <p className="text-xs text-grafite/50">
+          <p className="text-xs text-grafite/60">
             Só a equipe do NaRota vê as fotos, por poucos minutos, e elas são apagadas logo depois da conferência. Fica guardado só se foi aprovado.
           </p>
           {erro && <p className="text-sm text-red-700">{erro}</p>}

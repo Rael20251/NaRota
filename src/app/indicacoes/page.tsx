@@ -99,7 +99,7 @@ export default async function Indicacoes({ searchParams }: { searchParams: Promi
                       className={`w-full rounded-t-md ${d.dia === hoje ? "bg-grafite" : "bg-limao"}`}
                       style={{ height: `${Math.max(d.pessoas ? 6 : 2, (d.pessoas / maior) * 100)}%` }}
                     />
-                    <span className="text-[11px] leading-tight text-grafite/50">{r.semana}</span>
+                    <span className="text-[11px] leading-tight text-grafite/60">{r.semana}</span>
                   </div>
                 );
               })}
@@ -115,7 +115,7 @@ export default async function Indicacoes({ searchParams }: { searchParams: Promi
                 <li><b className="text-grafite">Contas criadas:</b> quem entrou com Google ou e-mail em até 30 dias depois de ler seu QR.</li>
                 <li><b className="text-grafite">Anúncios e contatos:</b> quem veio pelo seu QR e anunciou um serviço ou chamou um profissional.</li>
               </ul>
-              <p className="mt-3 text-xs text-grafite/50">
+              <p className="mt-3 text-xs text-grafite/60">
                 Você vê só números. Nome, telefone e e-mail dos passageiros nunca aparecem aqui. Leituras repetidas do mesmo lugar em pouco tempo não contam.
               </p>
             </Cartao>
@@ -204,7 +204,7 @@ function Funil({ t }: { t: Totais }) {
             </span>
             <span className="text-right tabular-nums">
               <b>{e.v}</b>
-              {e.r !== "Abriram o QR" && e.de > 0 && <span className="text-grafite/50"> {pct(e.v, e.de)}%</span>}
+              {e.r !== "Abriram o QR" && e.de > 0 && <span className="text-grafite/60"> {pct(e.v, e.de)}%</span>}
             </span>
           </li>
         ))}

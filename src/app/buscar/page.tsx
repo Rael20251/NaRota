@@ -119,7 +119,7 @@ export default async function Buscar({ searchParams }: { searchParams: Promise<B
       )}
 
       {resultado.length > 0 && (
-        <p className="mt-6 text-xs text-grafite/50">
+        <p className="mt-6 text-xs text-grafite/60">
           Perfis marcados como Destaque pagaram para aparecer primeiro. Os demais aparecem por verificação e avaliações.
         </p>
       )}

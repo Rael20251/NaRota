@@ -27,6 +27,7 @@ npm install
 cp .env.example .env.local   # preencha com os dados do Supabase
 npm run dev                  # abre em http://localhost:3000
 npm test                     # testes automáticos
+npm run build && npm run e2e  # caminhos principais num navegador, em tamanho de celular
 ```
 
 Sem o `.env.local` preenchido, o site abre em modo de demonstração.

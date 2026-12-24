@@ -29,7 +29,7 @@ export function GerarPix({ produto, alvoId }: { produto: string; alvoId: string 
       className="mt-5"
     >
       <label className="block text-sm font-semibold">
-        Seu e-mail <span className="font-normal text-grafite/50">(para o comprovante do Mercado Pago)</span>
+        Seu e-mail <span className="font-normal text-grafite/60">(para o comprovante do Mercado Pago)</span>
         <input type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={`${estiloCampo} mt-1`} />
       </label>
       <button disabled={!valido || enviando} className={`${estiloBotao} mt-4 w-full`}>{enviando ? "Gerando Pix…" : "Gerar Pix"}</button>
@@ -116,7 +116,7 @@ export function StatusPix({ id, inicial, copiaCola, qrBase64, expiraEm }: { id: 
         <span className="h-2 w-2 animate-pulse rounded-full bg-limao-escuro bg-amber-500" aria-hidden="true" />
         Esperando a confirmação do pagamento…
       </p>
-      {expiraEm && <p className="mt-1 text-xs text-grafite/50">Este Pix vale até {dataHora(expiraEm)}.</p>}
+      {expiraEm && <p className="mt-1 text-xs text-grafite/60">Este Pix vale até {dataHora(expiraEm)}.</p>}
     </div>
   );
 }
