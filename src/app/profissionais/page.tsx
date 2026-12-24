@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { unstable_cache } from "next/cache";
 import { BadgeCheck, HeartHandshake, MessageCircle, Sparkles, Star, Wallet } from "lucide-react";
 import { Pagina } from "@/components/Pagina";
 import { IconeProfissao } from "@/components/Profissao";
@@ -11,7 +12,8 @@ export const metadata = {
   description: "Anuncie seu trabalho de graça no NaRota: clientes da sua região chamam você direto no WhatsApp, sem comissão. Os primeiros de cada região viram Fundadores.",
 };
 
-export const revalidate = 300;
+// Guardado por 5 minutos: a página lê o cookie do login, então o "revalidate" da página não valia e ela consultava o banco a cada visita.
+const vagasGuardadas = unstable_cache(() => vagasFundador(PROFISSOES_DESTAQUE, REGIOES_PILOTO), ["vagas-fundador"], { revalidate: 300 });
 
 /** Nome curto para caber no quadradinho do celular ("Montador de móveis" vira "Montador"). */
 const nomeCurto = (slug: string) => {
@@ -35,7 +37,7 @@ const passos = [
 ];
 
 export default async function Profissionais() {
-  const vagas = await vagasFundador(PROFISSOES_DESTAQUE, REGIOES_PILOTO).catch(() => []);
+  const vagas = await vagasGuardadas().catch(() => []);
   return (
     <Pagina titulo="Mais serviço na sua região, sem pagar comissão" sub="O NaRota é o site que liga você aos clientes da sua região. Anunciar é grátis.">
       <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
