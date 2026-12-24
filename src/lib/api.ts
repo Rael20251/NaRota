@@ -1,7 +1,7 @@
 import "server-only";
 import { NextResponse, type NextRequest } from "next/server";
 import type { z } from "zod";
-import { COOKIE_CONVITE, COOKIE_ORIGEM } from "@/middleware";
+import { COOKIE_CONVITE, COOKIE_ORIGEM } from "@/proxy";
 import { sessaoAtual } from "./auth";
 import { contaDaSessao } from "./contas";
 import { ErroConta } from "./erros";

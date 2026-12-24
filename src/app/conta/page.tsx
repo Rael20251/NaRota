@@ -5,7 +5,7 @@ import { MinhaConta } from "@/components/MinhaConta";
 import { ContaSuspensa } from "@/components/PrecisaEntrar";
 import { Pagina } from "@/components/Pagina";
 import { Cartao } from "@/components/ui";
-import { COOKIE_CONVITE, COOKIE_ORIGEM } from "@/middleware";
+import { COOKIE_CONVITE, COOKIE_ORIGEM } from "@/proxy";
 import { authAtiva, sessaoAtual } from "@/lib/auth";
 import { contaDaSessao, resumoDaConta } from "@/lib/contas";
 import { colegasIndicados, desempenhoDoAnuncio, vagasParaMim } from "@/lib/desempenho";

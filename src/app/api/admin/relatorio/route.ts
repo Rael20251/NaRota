@@ -5,7 +5,7 @@ import { hojeBrasilia } from "@/lib/dias";
 import { lerPeriodo, montarRelatorio, relatorioCsv } from "@/lib/relatorio";
 import { dadosRelatorio, relatorioDemonstracao } from "@/lib/relatorioBanco";
 
-/** Planilha do relatório (CSV). Protegida pela senha do /admin no middleware e conferida de novo aqui. */
+/** Planilha do relatório (CSV). Protegida pela senha do /admin no proxy e conferida de novo aqui. */
 export async function GET(req: NextRequest) {
   const bloqueio = bloqueioAdmin(req);
   if (bloqueio) return bloqueio;

@@ -16,7 +16,9 @@ export function Gaveta({ aberta, fechar, titulo, children }: { aberta: boolean; 
   // Guardado numa ref: quem usa a gaveta costuma passar uma função nova a cada desenho,
   // e isso não pode reiniciar o foco (antes, digitar num campo da gaveta fazia o foco pular).
   const fecharRef = useRef(fechar);
-  fecharRef.current = fechar;
+  useEffect(() => {
+    fecharRef.current = fechar;
+  }, [fechar]);
 
   // Continua na tela enquanto a animação de saída roda.
   const [montada, setMontada] = useState(aberta);

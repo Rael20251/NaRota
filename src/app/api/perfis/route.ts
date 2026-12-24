@@ -2,7 +2,7 @@ import { after, NextResponse, type NextRequest } from "next/server";
 import { registrarAceite } from "@/lib/aceites";
 import { z } from "zod";
 import { barrarForaDaArea } from "@/lib/area";
-import { COOKIE_ORIGEM } from "@/middleware";
+import { COOKIE_ORIGEM } from "@/proxy";
 import { exigirConta, lerCorpo, responderErro } from "@/lib/api";
 import { caiuNaIsca, chaveIp, dentroDoLimite } from "@/lib/antispam";
 import { authAtiva } from "@/lib/auth";

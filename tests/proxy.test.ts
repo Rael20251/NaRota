@@ -1,9 +1,9 @@
 import { NextRequest, type NextFetchEvent } from "next/server";
 import { afterEach, describe, expect, it } from "vitest";
-import { COOKIE_FONTE, COOKIE_ORIGEM, middleware } from "@/middleware";
+import { COOKIE_FONTE, COOKIE_ORIGEM, proxy } from "@/proxy";
 
 const evento = { waitUntil: () => {} } as unknown as NextFetchEvent;
-const pedir = (url: string, headers: Record<string, string> = {}) => middleware(new NextRequest(url, { headers }), evento);
+const pedir = (url: string, headers: Record<string, string> = {}) => proxy(new NextRequest(url, { headers }), evento);
 
 afterEach(() => {
   delete process.env.ADMIN_SENHA;

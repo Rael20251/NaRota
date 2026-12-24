@@ -1,6 +1,6 @@
 /**
- * Senha do /admin (login do navegador, "Basic"). Sem nada do Node, para rodar também no middleware.
- * O middleware é a primeira barreira; a página e a API do admin conferem de novo (defesa em camadas).
+ * Senha do /admin (login do navegador, "Basic"). Sem nada do Node, para rodar também no proxy.
+ * O proxy é a primeira barreira; a página e a API do admin conferem de novo (defesa em camadas).
  */
 
 /** Comparação em tempo constante, para não dar pistas da senha pelo tempo de resposta. */

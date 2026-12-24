@@ -4,7 +4,7 @@ import { falhaInterna, lerCorpo } from "@/lib/api";
 import { bloqueioAdmin } from "@/lib/adminServidor";
 import { marcarAtendido } from "@/lib/orcamentos";
 
-// Protegida pela senha do /admin no middleware e conferida de novo aqui.
+// Protegida pela senha do /admin no proxy e conferida de novo aqui.
 const Esquema = z.object({ id: z.string().uuid() });
 
 /** Marca um pedido sem profissional como atendido pela equipe. */
