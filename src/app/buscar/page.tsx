@@ -3,7 +3,8 @@ import { FiltrosBusca } from "@/components/FiltrosBusca";
 import { BellRing } from "lucide-react";
 import { categorias, MAIS_PROCURADAS, nomeCategoria, nomeRegiao, regioesComPiloto, regioesPorGrupo } from "@/lib/catalogo";
 import { Pagina } from "@/components/Pagina";
-import { CartaoPerfil, estiloBotaoEscuro } from "@/components/ui";
+import { ConviteProfissional } from "@/components/ConviteProfissional";
+import { CartaoPerfil, estiloBotao, estiloBotaoEscuro } from "@/components/ui";
 import { dias } from "@/lib/dados";
 import { AlertaBusca } from "@/components/AlertaBusca";
 import { alertasDisponiveis, descreverAlerta } from "@/lib/alertas";
@@ -39,16 +40,19 @@ export default async function Buscar({ searchParams }: { searchParams: Promise<B
   ).toString();
   const linkPublicar = `/contratar${paraPublicar ? `?${paraPublicar}` : ""}`;
 
+  const paraPedir = new URLSearchParams({ ...(cat ? { categoria: cat } : {}), ...(reg ? { regiao: reg } : {}) }).toString();
+  const linkPedir = `/pedir${paraPedir ? `?${paraPedir}` : ""}`;
+
   return (
     <Pagina titulo="Buscar profissional">
       <FiltrosBusca f={f} categorias={listaCategorias} grupos={listaGrupos} dias={dias.map((d) => ({ slug: d.slug, nome: d.nome }))} />
 
-      <div className="mt-5 flex items-baseline justify-between">
+      {resultado.length > 0 && <div className="mt-5 flex items-baseline justify-between">
         <p className="text-sm font-semibold text-grafite/60">
           {resultado.length} {resultado.length === 1 ? "profissional" : "profissionais"}
           {f.regiao ? ` em ${nomeRegiao(f.regiao)}` : ""}
         </p>
-      </div>
+      </div>}
 
       {resultado.length ? (
         <div data-holofote className="cascata mt-3 grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
@@ -68,33 +72,39 @@ export default async function Buscar({ searchParams }: { searchParams: Promise<B
             {f.regiao ? ` em ${nomeRegiao(f.regiao)}` : " com esses filtros"}
           </p>
           <p className="max-w-md text-grafite/60">
-            {alertasDisponiveis() && temFiltro ? "Quer que a gente avise assim que alguém se cadastrar? " : ""}
-            Você também pode publicar o que precisa e receber interessados.
+            Peça mesmo assim: a equipe do NaRota procura alguém para você e chama no seu WhatsApp. É grátis.
           </p>
+          <Link href={linkPedir} className={`${estiloBotao} mt-1`}>Pedir orçamentos</Link>
+          <Link href={linkPublicar} className="text-sm font-semibold underline underline-offset-4">Publicar uma diária ou vaga</Link>
+          {f.regiao && (
+            <Link href={`/buscar?${new URLSearchParams(Object.entries({ categoria: f.categoria, dia: f.dia, q: f.q }).filter(([, v]) => v) as [string, string][])}`} className="text-sm font-semibold underline underline-offset-4">
+              Ver em todas as cidades
+            </Link>
+          )}
           {alertasDisponiveis() && temFiltro && (
             <AlertaBusca
               criterios={{ tipo: "perfil", categoria: f.categoria, regiao: f.regiao, dia: f.dia, termo: f.q }}
               descricao={descreverAlerta({ tipo: "perfil", categoria: f.categoria, regiao: f.regiao, termo: f.q })}
             />
           )}
-          <Link href={linkPublicar} className={`${estiloBotaoEscuro} mt-1`}>Publicar o que preciso</Link>
-          {f.regiao && (
-            <Link href={`/buscar?${new URLSearchParams(Object.entries({ categoria: f.categoria, dia: f.dia, q: f.q }).filter(([, v]) => v) as [string, string][])}`} className="text-sm font-semibold underline underline-offset-4">
-              Ver em todas as cidades
-            </Link>
-          )}
         </div>
       )}
 
-      <div className="mt-8 flex flex-col gap-3 rounded-[28px] bg-limao-claro p-5 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <p className="font-titulo font-bold">Sem tempo de escolher?</p>
-          <p className="text-sm text-grafite/70">Conte o que precisa uma vez e até 3 profissionais da região te chamam. Grátis.</p>
+      {resultado.length > 0 ? (
+        <div className="mt-8 flex flex-col gap-3 rounded-[28px] bg-limao-claro p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="font-titulo font-bold">Sem tempo de escolher?</p>
+            <p className="text-sm text-grafite/70">Conte o que precisa uma vez e até 3 profissionais da região te chamam. Grátis.</p>
+          </div>
+          <Link href={linkPedir} className={`${estiloBotaoEscuro} shrink-0`}>
+            Pedir orçamentos
+          </Link>
         </div>
-        <Link href={`/pedir?${new URLSearchParams({ ...(f.categoria ? { categoria: f.categoria } : {}), ...(f.regiao ? { regiao: f.regiao } : {}) })}`} className={`${estiloBotaoEscuro} shrink-0`}>
-          Pedir orçamentos
-        </Link>
-      </div>
+      ) : (
+        <div className="mt-4">
+          <ConviteProfissional categoria={cat} regiao={reg} />
+        </div>
+      )}
 
       <p className="mt-6 text-sm text-grafite/70">
         Conhece um bom profissional que ainda não está aqui?{" "}
@@ -108,9 +118,11 @@ export default async function Buscar({ searchParams }: { searchParams: Promise<B
         </p>
       )}
 
-      <p className="mt-6 text-xs text-grafite/50">
-        Perfis marcados como Destaque pagaram para aparecer primeiro. Os demais aparecem por verificação e avaliações.
-      </p>
+      {resultado.length > 0 && (
+        <p className="mt-6 text-xs text-grafite/50">
+          Perfis marcados como Destaque pagaram para aparecer primeiro. Os demais aparecem por verificação e avaliações.
+        </p>
+      )}
     </Pagina>
   );
 }

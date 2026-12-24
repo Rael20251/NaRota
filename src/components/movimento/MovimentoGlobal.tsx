@@ -177,7 +177,7 @@ export function MovimentoPagina() {
               onSplit: (self) => {
                 gsap.set(el, { autoAlpha: 1 });
                 return gsap.from(self.words, {
-                  yPercent: 100, duration: 0.6, ease: "power3.out", stagger: 0.03,
+                  yPercent: 130, duration: 0.6, ease: "power3.out", stagger: 0.03,
                   delay: Number(el.dataset.atraso ?? 0),
                   scrollTrigger: { trigger: el, start: "top 92%", once: true },
                 });

@@ -1,0 +1,104 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Check, ShieldCheck } from "lucide-react";
+import { ConviteProfissional } from "@/components/ConviteProfissional";
+import { DadosEstruturados } from "@/components/DadosEstruturados";
+import { Pagina } from "@/components/Pagina";
+import { IconeProfissao } from "@/components/Profissao";
+import { Cartao, CartaoPerfil, estiloBotao, estiloBotaoClaro } from "@/components/ui";
+import { nomeCategoria } from "@/lib/catalogo";
+import { dicaDaProfissao, nomeCurtoProfissao, perguntasDoServico, profissoesComPagina } from "@/lib/paginaServico";
+import { listarPerfis } from "@/lib/repo";
+import { servicosSugeridos } from "@/lib/servicos";
+import { SITE_URL } from "@/lib/site";
+
+type Props = { params: Promise<{ profissao: string }> };
+
+const existe = (slug: string) => profissoesComPagina.some((c) => c.slug === slug);
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { profissao } = await params;
+  if (!existe(profissao)) return {};
+  const servicos = (servicosSugeridos[profissao] ?? []).slice(0, 3).join(", ").toLowerCase();
+  const title = `${nomeCategoria(profissao)} no DF e Entorno · NaRota`;
+  const description = `Precisa de ${servicos}? Peça orçamento de graça e combine direto pelo WhatsApp, sem taxa. Todo o DF e Entorno.`;
+  return { title, description, openGraph: { title, description, url: `/servicos/${profissao}` } };
+}
+
+export default async function Servico({ params }: Props) {
+  const { profissao } = await params;
+  if (!existe(profissao)) notFound();
+  const perfis = await listarPerfis({ categoria: profissao });
+  const nome = nomeCurtoProfissao(profissao);
+  return (
+    <Pagina titulo={nome} sub="No DF e no Entorno. Peça orçamento de graça e combine direto pelo WhatsApp.">
+      <DadosEstruturados
+        dados={{
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Serviços", item: `${SITE_URL}/servicos` },
+            { "@type": "ListItem", position: 2, name: nomeCategoria(profissao), item: `${SITE_URL}/servicos/${profissao}` },
+          ],
+        }}
+      />
+      <div className="grid gap-4 lg:grid-cols-[1fr_340px] lg:items-start">
+        <div className="grid min-w-0 gap-4">
+          <Cartao>
+            <div className="flex items-center gap-3">
+              <IconeProfissao slug={profissao} />
+              <h2 className="titulo-cartao">O que dá para pedir</h2>
+            </div>
+            <ul className="mt-4 grid grid-cols-1 gap-2 min-[420px]:grid-cols-2">
+              {(servicosSugeridos[profissao] ?? []).map((s) => (
+                <li key={s} className="flex items-center gap-2 text-[15px]">
+                  <Check aria-hidden="true" className="h-4 w-4 shrink-0 text-verde" /> {s}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link href={`/pedir?categoria=${profissao}`} className={estiloBotao}>Pedir orçamentos</Link>
+              {perfis.length > 0 && (
+                <Link href={`/buscar?categoria=${profissao}`} className={estiloBotaoClaro}>Buscar por região</Link>
+              )}
+            </div>
+          </Cartao>
+
+          {perfis.length > 0 && (
+            <section aria-labelledby="t-quem">
+              <h2 id="t-quem" className="titulo-cartao">Quem atende</h2>
+              <div data-holofote className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
+                {perfis.slice(0, 6).map((p) => <CartaoPerfil key={p.id} p={p} />)}
+              </div>
+            </section>
+          )}
+
+          <Cartao>
+            <h2 className="titulo-cartao">Dúvidas comuns</h2>
+            <dl className="mt-4 space-y-4">
+              {perguntasDoServico(profissao).map(({ p, r }) => (
+                <div key={p}>
+                  <dt className="font-bold">{p}</dt>
+                  <dd className="mt-0.5 text-sm text-grafite/70">{r}</dd>
+                </div>
+              ))}
+            </dl>
+          </Cartao>
+        </div>
+
+        <div className="grid gap-4">
+          <div className="rounded-[28px] bg-limao-claro p-5">
+            <p className="flex items-center gap-2 font-titulo font-bold">
+              <ShieldCheck aria-hidden="true" className="h-5 w-5 text-verde" /> Antes de contratar
+            </p>
+            <p className="mt-2 text-sm text-grafite/75">{dicaDaProfissao(profissao)} Não pague tudo adiantado.</p>
+            <Link href="/seguranca" className="mt-3 inline-block text-sm font-semibold underline underline-offset-4">Mais dicas de segurança</Link>
+          </div>
+          <ConviteProfissional categoria={profissao} />
+          <Link href="/servicos" className="text-center text-sm font-semibold underline underline-offset-4">Ver todos os serviços</Link>
+        </div>
+      </div>
+    </Pagina>
+  );
+}

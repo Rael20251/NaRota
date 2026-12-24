@@ -26,6 +26,12 @@ export function LetreiroTresD({ profissoes, className = "" }: { profissoes: stri
         setPlano(true);
         return;
       }
+      // Economia de dados ligada ou rede 2G: fica o letreiro plano, sem baixar o 3D.
+      const rede = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+      if (rede?.saveData || /2g$/.test(rede?.effectiveType ?? "")) {
+        setPlano(true);
+        return;
+      }
       const THREE = await import("three");
       const { RoundedBoxGeometry } = await import("three/examples/jsm/geometries/RoundedBoxGeometry.js");
       const { RoomEnvironment } = await import("three/examples/jsm/environments/RoomEnvironment.js");
