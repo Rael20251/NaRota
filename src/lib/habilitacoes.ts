@@ -29,6 +29,13 @@ export type LinhaHabilitacao = {
   atencao: string[];
 };
 
+/** O anúncio já tem registro no conselho e a edição troca ou tira esse registro? Então ele não pode seguir no ar sem nova conferência. */
+export async function trocaRegistro(perfilId: string, novo: PedidoHabilitacao["registro"]) {
+  const atual = (await habilitacoesDosPerfis([perfilId])).get(perfilId);
+  if (!atual?.conselho) return false;
+  return atual.conselho !== novo?.conselho || atual.registro !== novo?.numero || atual.registro_uf !== novo?.uf;
+}
+
 /** Salva a habilitação junto do anúncio. Número de registro novo volta a precisar de conferência. */
 export async function gravarHabilitacao(perfilId: string, h: PedidoHabilitacao) {
   const s = db();
@@ -95,13 +102,18 @@ export async function conferirHabilitacao(perfilId: string, oQue: "registro" | "
 
 export class ErroHabilitacao extends Error {}
 
-/** Antes de aprovar um anúncio: devolve o que falta (ou null se pode aprovar). */
-export async function faltaParaAprovar(perfilId: string): Promise<string | null> {
+/** Antes de aprovar um anúncio (ou a edição dele): devolve o que falta, ou null se pode aprovar. */
+export async function faltaParaAprovar(perfilId: string, edicao = false): Promise<string | null> {
   const s = db();
   if (!s) return null;
   const { data: p, error } = await s.from("perfis").select("usuario_id, servicos, titulo, descricao, categorias(slug)").eq("id", perfilId).maybeSingle();
   if (error) throw new Error(`faltaParaAprovar: ${error.message}`);
   if (!p) return null;
+  if (edicao) {
+    const e = await s.from("edicoes_perfil").select("servicos, titulo, descricao, categorias(slug)").eq("perfil_id", perfilId).maybeSingle();
+    if (e.error) throw new Error(`faltaParaAprovar edição: ${e.error.message}`);
+    if (e.data) Object.assign(p, e.data);
+  }
   const categoria = (p.categorias as unknown as { slug: string } | null)?.slug ?? "";
   const h = (await habilitacoesDosPerfis([perfilId])).get(perfilId);
   const exigidos = conselhosExigidos({ categoria, servicos: (p.servicos as string[]) ?? [], texto: `${p.titulo} ${p.descricao}`, assistenteMei: h?.assistente_mei });

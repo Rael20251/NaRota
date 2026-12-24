@@ -9,6 +9,7 @@ import { apagarImagensIdentidade } from "./identidade";
 import type { Sessao } from "./auth";
 import { erroDoBanco as falhou } from "./erros";
 import { MAX_FOTOS, urlFoto } from "./fotos";
+import { faltaMigracao } from "./edicao";
 
 /** Dados da conta de quem está logado (a linha de `usuarios` ligada ao login). */
 export type Conta = {
@@ -27,7 +28,7 @@ export type Conta = {
 };
 
 export type FotoDaConta = { id: string; url: string; status: "pendente" | "aprovada" | "recusada" };
-export type AnuncioDaConta = { id: string; titulo: string; status: string; categoria: string; regioes: string[]; pausado: boolean; fotos: FotoDaConta[] };
+export type AnuncioDaConta = { id: string; titulo: string; status: string; categoria: string; regioes: string[]; pausado: boolean; fotos: FotoDaConta[]; mudancaEmRevisao?: boolean };
 export type VagaDaConta = { id: string; titulo: string; status: string; quando: string };
 export type MotoristaDaConta = { codigo: string; status: "pendente" | "ativo" | "recusado"; aplicativo: string | null; carro: string | null };
 
@@ -150,6 +151,10 @@ export async function resumoDaConta(id: string) {
   falhou("anuncios", a.error);
   falhou("vagas", v.error);
   falhou("motorista", m.error);
+  const noAr = (a.data ?? []).filter((x) => x.status === "publicado").map((x) => x.id as string);
+  const e = noAr.length ? await s.from("edicoes_perfil").select("perfil_id").in("perfil_id", noAr) : null;
+  if (e?.error && !faltaMigracao(e.error)) falhou("edições", e.error);
+  const comMudanca = new Set((e?.data ?? []).map((x) => x.perfil_id as string));
   return {
     anuncios: (a.data ?? []).map((x) => ({
       id: x.id as string,
@@ -158,6 +163,7 @@ export async function resumoDaConta(id: string) {
       categoria: (x.categorias as unknown as { slug: string } | null)?.slug ?? "",
       regioes: ((x.perfil_regioes as unknown as { regioes: { slug: string } | null }[]) ?? []).map((r) => r.regioes?.slug).filter((r): r is string => !!r),
       pausado: !!x.pausado,
+      mudancaEmRevisao: comMudanca.has(x.id as string),
       fotos: ((x.perfil_fotos as unknown as { id: string; caminho: string; status: FotoDaConta["status"]; criado_em: string }[]) ?? [])
         .filter((f) => f.status !== "recusada")
         .sort((a, b) => a.criado_em.localeCompare(b.criado_em))
@@ -184,6 +190,7 @@ export async function anuncioParaEditar(usuarioId: string) {
   if (!data) return null;
   const d = data as unknown as {
     id: string;
+    status: string;
     tipo: "servicos" | "trabalho";
     titulo: string;
     descricao: string;
@@ -196,6 +203,8 @@ export async function anuncioParaEditar(usuarioId: string) {
     categorias: { slug: string } | null;
     perfil_regioes: { regioes: { slug: string } | null }[];
   };
+  // Já mandou uma mudança que ainda espera aprovação: o formulário abre com ela, para a pessoa não perder o que escreveu.
+  const pendente = d.status === "publicado" ? await edicaoParaEditar(s, d.id) : null;
   return {
     id: d.id,
     tipo: d.tipo,
@@ -209,6 +218,24 @@ export async function anuncioParaEditar(usuarioId: string) {
     precoMin: d.preco_min_centavos == null ? null : Math.round(d.preco_min_centavos / 100),
     precoMax: d.preco_max_centavos == null ? null : Math.round(d.preco_max_centavos / 100),
     unidadePreco: d.unidade_preco,
+    ...pendente,
+  };
+}
+
+async function edicaoParaEditar(s: SupabaseClient, perfilId: string) {
+  const { data, error } = await s.from("edicoes_perfil").select("tipo, titulo, descricao, servicos, regioes, categorias(slug)").eq("perfil_id", perfilId).maybeSingle();
+  if (faltaMigracao(error)) return null;
+  falhou("edicaoParaEditar", error);
+  if (!data) return null;
+  const r = await s.from("regioes").select("slug").in("id", data.regioes as number[]);
+  falhou("regiões da edição", r.error);
+  return {
+    tipo: data.tipo as "servicos" | "trabalho",
+    categoria: (data.categorias as unknown as { slug: string } | null)?.slug ?? "outros",
+    titulo: data.titulo as string,
+    descricao: data.descricao as string,
+    servicos: (data.servicos as string[]) ?? [],
+    regioes: (r.data ?? []).map((x) => x.slug as string),
   };
 }
 
@@ -343,14 +370,16 @@ export async function dadosDaConta(id: string) {
   ]);
   for (const r of [u, p, o, m]) falhou("dadosDaConta", r.error);
   // Partes que vieram depois (agenda, orçamentos, alertas): se a tabela ainda não existir, o resto do arquivo sai igual.
-  const [agenda, orcamentos, alertas] = await Promise.all([
+  const [agenda, orcamentos, alertas, edicoes] = await Promise.all([
     s.from("agenda_itens").select("dia, turno, hora, cliente, local, observacao, criado_em").eq("usuario_id", id),
     s.from("pedidos_orcamento").select("nome, telefone, descricao, quando, consentiu_em, criado_em").eq("usuario_id", id),
     u.data?.email ? s.from("alertas_busca").select("tipo, categoria, regiao, dia, tipo_vaga, termo, criado_em").eq("email", u.data.email) : { data: [] },
+    s.from("edicoes_perfil").select("titulo, descricao, servicos, criado_em, perfis!inner(usuario_id)").eq("perfis.usuario_id", id),
   ]);
   return {
     conta: u.data,
     anuncios: p.data,
+    mudancas_em_revisao: (edicoes.data ?? []).map(({ perfis: _p, ...x }) => x),
     vagas: o.data,
     motorista_parceiro: m.data,
     agenda: agenda.data ?? [],

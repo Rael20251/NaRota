@@ -12,7 +12,7 @@ export default async function Pedir({ searchParams }: { searchParams: Promise<{ 
   const regiao = regioes.some((r) => r.slug === q.regiao) ? q.regiao : "";
   return (
     <Pagina coluna="estreita" titulo="Pedir orçamentos" sub="Conte o que precisa uma vez só. Até 3 profissionais da sua região recebem e te chamam no WhatsApp. Grátis para todo mundo.">
-      {(await paginaForaDaArea()) ? <ForaDaArea oQue="pedir orçamentos" voltar="/pedir" /> : <PedirOrcamento categoriaInicial={categoria} regiaoInicial={regiao} />}
+      {(await paginaForaDaArea("orcamento")) ? <ForaDaArea oQue="pedir orçamentos" voltar="/pedir" /> : <PedirOrcamento categoriaInicial={categoria} regiaoInicial={regiao} />}
     </Pagina>
   );
 }

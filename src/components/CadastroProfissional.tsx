@@ -7,8 +7,10 @@ import { dias, faixaPreco, turnos, type Dia, type Turno } from "@/lib/dados";
 import { categoriasOrdenadas, descricaoPadrao, filtrarProfissoes, servicosSugeridos, tituloPadrao } from "@/lib/servicos";
 import { EscolherRegioes } from "./EscolherRegioes";
 import { cnpjValido, cpfValido, formatarCnpj, formatarCpf } from "@/lib/documento";
+import { UNIDADES_PRECO } from "@/lib/edicao";
 import { enviar } from "@/lib/enviar";
 import type { PerfilSugerido } from "@/lib/estruturar";
+import type { SituacaoPublicacao } from "@/lib/repo";
 import { ConfirmarTelefone } from "./ConfirmarTelefone";
 import { Sucesso } from "./Sucesso";
 import { IconeProfissao } from "./Profissao";
@@ -27,8 +29,6 @@ const passos: { id: Etapa; nome: string }[] = [
   { id: "onde", nome: "Onde e quando" },
   { id: "contato", nome: "Publique" },
 ];
-
-const unidades = ["por diária", "por hora", "por visita", "por serviço", "por evento", "por plantão"];
 
 /** Anúncio já publicado, para editar (vem de "Minha conta"). */
 export type AnuncioEditavel = Omit<PerfilSugerido, "avisos" | "dias" | "turnos"> & { id: string; tipo: Tipo; dias: string[]; turnos?: string[] };
@@ -112,6 +112,7 @@ export function CadastroProfissional({
   const [certidaoEstadual, setCertidaoEstadual] = useState("");
   const [publicando, setPublicando] = useState(false);
   const [salvoDeVerdade, setSalvoDeVerdade] = useState(false);
+  const [situacao, setSituacao] = useState<SituacaoPublicacao>("em_revisao");
   const [perfilId, setPerfilId] = useState("");
   // Identificação opcional: "manter" = deixar como já está na conta.
   const [identModo, setIdentModo] = useState<"manter" | "nenhum" | "mei" | "cpf">(identificacaoAtual ? "manter" : "nenhum");
@@ -205,7 +206,7 @@ export function CadastroProfissional({
     const { avisos: _avisos, ...dados } = final;
     delete (dados as Partial<AnuncioEditavel>).id;
     delete (dados as Partial<AnuncioEditavel>).tipo;
-    const r = await enviar<{ id: string }>("/api/perfis", {
+    const r = await enviar<{ id: string; situacao?: SituacaoPublicacao }>("/api/perfis", {
       ...dados,
       nome: nome.trim(),
       telefone: zap,
@@ -227,6 +228,7 @@ export function CadastroProfissional({
     }
     setSalvoDeVerdade(r.dados.id !== "demo");
     setPerfilId(r.dados.id !== "demo" ? r.dados.id : "");
+    setSituacao(r.dados.situacao ?? "em_revisao");
     setEtapa("pronto");
   }
 
@@ -433,7 +435,7 @@ export function CadastroProfissional({
                   <label className="col-span-2 text-sm font-semibold sm:col-span-1">
                     Cobrança
                     <select value={perfil.unidadePreco} onChange={(e) => atualizar({ unidadePreco: e.target.value })} className={`${estiloCampo} mt-1`}>
-                      {unidades.map((u) => (
+                      {(UNIDADES_PRECO.includes(perfil.unidadePreco) ? UNIDADES_PRECO : [perfil.unidadePreco, ...UNIDADES_PRECO]).map((u) => (
                         <option key={u}>{u}</option>
                       ))}
                     </select>
@@ -558,10 +560,14 @@ export function CadastroProfissional({
       {etapa === "pronto" && (
         <Cartao className="text-center">
           <Sucesso />
-          <h2 className="mt-2 titulo-destaque">{editar ? "Alterações enviadas" : "Perfil enviado"}, {nome.split(" ")[0]}!</h2>
+          <h2 className="mt-2 titulo-destaque">{situacao === "no_ar" ? "Anúncio atualizado" : editar ? "Alterações enviadas" : "Perfil enviado"}, {nome.split(" ")[0]}!</h2>
           <p className="mx-auto mt-2 max-w-md text-grafite/70">
             {salvoDeVerdade
-              ? "Recebemos seu perfil. Ele entra na busca depois de uma revisão rápida da equipe, e avisamos você por e-mail. A equipe também pode te chamar no WhatsApp."
+              ? situacao === "no_ar"
+                ? "A mudança já está no ar. Seu anúncio não saiu da busca."
+                : situacao === "mudanca_em_revisao"
+                  ? "Seu anúncio continua no ar como estava. O texto novo entra depois de uma revisão rápida da equipe, e avisamos você por e-mail. Preço, dias e turnos já mudaram."
+                  : "Recebemos seu perfil. Ele entra na busca depois de uma revisão rápida da equipe, e avisamos você por e-mail. A equipe também pode te chamar no WhatsApp."
               : "Na versão de demonstração ele não é salvo. Na versão real, o perfil entra na busca depois de uma revisão rápida."}
           </p>
           <div className="mx-auto mt-6 max-w-md rounded-2xl bg-nevoa p-4 text-left ring-1 ring-linha">
