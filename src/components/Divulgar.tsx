@@ -195,7 +195,7 @@ export function Divulgar({ dados, motoristaPendente }: { dados: DadosDivulgar; m
         <div key={aba} className="grid gap-5 p-5 motion-safe:animate-[surgir_.35s_ease-out_both] sm:grid-cols-[minmax(0,220px)_1fr] sm:p-6">
           <div className="mx-auto w-full max-w-[240px]">
             <div className="rounded-3xl bg-white p-3 shadow-[0_0_0_6px_rgba(198,244,50,.25)]" dangerouslySetInnerHTML={{ __html: item.svg }} />
-            {aba === "qr" && dados.qr && <p className="mt-2 text-center text-xs tracking-widest text-white/50">PARCEIRO {dados.qr.codigo}</p>}
+            {aba === "qr" && dados.qr && <p className="mt-2 text-center text-xs tracking-widest text-white/60">PARCEIRO {dados.qr.codigo}</p>}
           </div>
 
           <div className="min-w-0 space-y-4">
@@ -208,7 +208,7 @@ export function Divulgar({ dados, motoristaPendente }: { dados: DadosDivulgar; m
                 </div>
                 <div>
                   <Serie serie={dados.qr.numeros.serie} />
-                  <p className="mt-1 text-xs text-white/50">Pessoas novas por dia, últimos 14 dias · {dados.qr.numeros.total.toLocaleString("pt-BR")} no total</p>
+                  <p className="mt-1 text-xs text-white/60">Pessoas novas por dia, últimos 14 dias · {dados.qr.numeros.total.toLocaleString("pt-BR")} no total</p>
                 </div>
               </>
             ) : (

@@ -85,7 +85,7 @@ export default async function Motorista({ searchParams }: { searchParams: Promis
             <p className="text-sm font-semibold text-grafite/60">Código</p>
             <p className="text-2xl font-extrabold tracking-wider">{codigo}</p>
             <div className="mx-auto mt-4 w-56 rounded-xl bg-white p-2 ring-1 ring-linha" dangerouslySetInnerHTML={{ __html: svg! }} />
-            <p className="mt-3 break-all text-xs text-grafite/50">{linkMotorista(codigo)}</p>
+            <p className="mt-3 break-all text-xs text-grafite/60">{linkMotorista(codigo)}</p>
             <Link href={`/motorista/adesivo?codigo=${codigo}`} className={`${estiloBotaoEscuro} mt-4 w-full`}>Imprimir adesivo</Link>
             <div className="mt-2 grid grid-cols-2 gap-2 text-sm font-semibold">
               <a href={`/motorista/qr?codigo=${codigo}&formato=png`} download className="rounded-full bg-nevoa px-3 py-2 hover:bg-linha">Baixar PNG</a>
@@ -131,7 +131,7 @@ export default async function Motorista({ searchParams }: { searchParams: Promis
                 ))}
               </ul>
               {naoCadastrado && <p className="mt-2 text-sm text-grafite/60">Ainda não há acessos para este código. Confira se ele está certo.</p>}
-              <p className="mt-4 text-xs text-grafite/50">
+              <p className="mt-4 text-xs text-grafite/60">
                 {demo ? "Números de demonstração. " : ""}Acesso é cada vez que alguém abre o NaRota pelo seu QR; não é o mesmo que pessoas diferentes.
               </p>
             </Cartao>

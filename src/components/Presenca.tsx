@@ -96,7 +96,7 @@ export function Presenca({ id, token, papel, nome, dataServico, presenca: p0, co
                   {perfilId && (
                     <Link href={`/profissional/${perfilId}`} className={`${estiloBotaoClaro} mt-2 w-full`}>Chamar de novo</Link>
                   )}
-                  <p className="mt-2 text-xs text-grafite/50">O contato também fica em “Salvos”, para chamar de novo quando precisar.</p>
+                  <p className="mt-2 text-xs text-grafite/60">O contato também fica em “Salvos”, para chamar de novo quando precisar.</p>
                 </>
               ) : (
                 <>

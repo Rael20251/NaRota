@@ -119,7 +119,7 @@ export function FiltrosBusca({
             if (!lista.length) return null;
             return (
               <div key={g.grupo}>
-                <p className="mb-2 text-xs font-bold uppercase tracking-wide text-grafite/50">{g.grupo}</p>
+                <p className="mb-2 text-xs font-bold uppercase tracking-wide text-grafite/60">{g.grupo}</p>
                 <div className="flex flex-wrap gap-2">
                   {lista.map((r) => (
                     <button key={r.slug} type="button" onClick={() => ir({ regiao: r.slug })} className={estiloPilula(f.regiao === r.slug)}>{r.nome}</button>

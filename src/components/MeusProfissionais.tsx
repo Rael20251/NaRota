@@ -111,7 +111,7 @@ export function MeusProfissionais() {
                   <Cartao className="space-y-3">
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
                       <p className="font-bold">{c.titulo || titulos[c.id] || "Contato"}</p>
-                      <span className="text-sm text-grafite/50">{dataBr(c.em)}</span>
+                      <span className="text-sm text-grafite/60">{dataBr(c.em)}</span>
                     </div>
                     <p className="text-sm text-grafite/70">{situacao[c.estado] ?? c.estado}</p>
                     <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm font-semibold">
@@ -132,7 +132,7 @@ export function MeusProfissionais() {
         )
       )}
       {dados && !dados.logado && (
-        <p className="text-center text-xs text-grafite/50">
+        <p className="text-center text-xs text-grafite/60">
           Fica guardado só neste celular. <Link href="/entrar?proximo=/meus" className="underline">Entre na sua conta</Link> para ver os contatos em qualquer aparelho.
         </p>
       )}

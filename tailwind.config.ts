@@ -14,7 +14,7 @@ export default {
         fundo: "#FFFFFF",
         nevoa: "#F6F8F1",
         linha: "#ECEFE6",
-        zap: "#1FAF5A",
+        zap: "#15803D",
       },
       fontFamily: {
         sans: ["var(--fonte-texto)", "Inter", "system-ui", "-apple-system", "Segoe UI", "Roboto", "Arial", "sans-serif"],

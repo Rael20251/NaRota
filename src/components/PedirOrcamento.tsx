@@ -6,7 +6,7 @@ import { enviar } from "@/lib/enviar";
 import { guardarContato } from "@/lib/meus";
 import { nomeCategoria } from "@/lib/catalogo";
 import { EscolhaComBusca } from "./EscolhaComBusca";
-import { CampoIsca, Cartao, estiloBotao, estiloBotaoClaro, estiloCampo } from "./ui";
+import { CampoIsca, Cartao, estiloBotao, estiloBotaoClaro, estiloCampo, Falta } from "./ui";
 
 type Escolhido = { perfilId: string; nome: string; pedidoId: string | null };
 
@@ -103,6 +103,7 @@ export function PedirOrcamento({ categoriaInicial = "", regiaoInicial = "" }: { 
         </label>
         {erro && <p role="alert" className="font-semibold text-red-700">{erro}</p>}
         <button disabled={!aceite || enviando} className={`${estiloBotao} w-full disabled:opacity-50`}>{enviando ? "Enviando…" : "Pedir orçamentos"}</button>
+        <Falta itens={[!f.categoria && "serviço", !f.regiao && "cidade", f.descricao.trim().length < 10 && "contar o que precisa", !f.nome.trim() && "seu nome", f.telefone.replace(/\D/g, "").length < 10 && "WhatsApp com DDD", !aceite && "marcar o aceite"]} />
       </form>
     </Cartao>
   );

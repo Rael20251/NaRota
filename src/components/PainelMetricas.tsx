@@ -20,7 +20,7 @@ function Colunas({ dados, titulo }: { dados: { rotulo: string; n: number }[]; ti
   const max = Math.max(1, ...dados.map((d) => d.n));
   return (
     <figure className="mt-4">
-      <figcaption className="text-xs font-bold uppercase tracking-wider text-grafite/50">{titulo}</figcaption>
+      <figcaption className="text-xs font-bold uppercase tracking-wider text-grafite/60">{titulo}</figcaption>
       <div className="mt-2 flex h-28 items-end gap-[2px] border-b border-linha" role="img" aria-label={`${titulo}: ${dados.map((d) => `${d.rotulo} ${d.n}`).join(", ")}`}>
         {dados.map((d) => (
           <div key={d.rotulo} className="group relative flex h-full flex-1 items-end" title={`${d.rotulo}: ${num(d.n)}`}>
@@ -31,7 +31,7 @@ function Colunas({ dados, titulo }: { dados: { rotulo: string; n: number }[]; ti
           </div>
         ))}
       </div>
-      <div className="mt-1 flex justify-between text-[11px] text-grafite/50">
+      <div className="mt-1 flex justify-between text-[11px] text-grafite/60">
         <span>{dados[0]?.rotulo}</span>
         <span>{dados[dados.length - 1]?.rotulo}</span>
       </div>
@@ -44,7 +44,7 @@ function Ranking({ titulo, itens, nome }: { titulo: string; itens: { slug: strin
   const max = Math.max(1, ...itens.map((i) => i.n));
   return (
     <div>
-      <p className="text-xs font-bold uppercase tracking-wider text-grafite/50">{titulo}</p>
+      <p className="text-xs font-bold uppercase tracking-wider text-grafite/60">{titulo}</p>
       {itens.length ? (
         <ol className="mt-2 space-y-1.5">
           {itens.map((i) => (
@@ -58,7 +58,7 @@ function Ranking({ titulo, itens, nome }: { titulo: string; itens: { slug: strin
           ))}
         </ol>
       ) : (
-        <p className="mt-2 text-sm text-grafite/50">Ainda sem buscas com filtro.</p>
+        <p className="mt-2 text-sm text-grafite/60">Ainda sem buscas com filtro.</p>
       )}
     </div>
   );
@@ -149,7 +149,7 @@ export function PainelMetricas({ p, demonstracao }: { p: Painel; demonstracao: b
         {p.motoristas.lista.length ? (
           <div className="-mx-1 mt-4 overflow-x-auto px-1">
             <table className="w-full min-w-[640px] text-left text-sm">
-              <thead className="text-xs uppercase tracking-wider text-grafite/50 whitespace-nowrap">
+              <thead className="text-xs uppercase tracking-wider text-grafite/60 whitespace-nowrap">
                 <tr className="border-b border-linha">
                   <th className="py-2 pr-3 font-bold">Motorista</th>
                   <th className="py-2 pr-3 font-bold">Situação</th>
@@ -166,7 +166,7 @@ export function PainelMetricas({ p, demonstracao }: { p: Painel; demonstracao: b
                   <tr key={m.codigo} className="border-b border-linha last:border-0">
                     <td className="py-2.5 pr-3">
                       <span className="block font-bold">{m.nome}</span>
-                      <span className="text-xs text-grafite/50">{m.codigo}</span>
+                      <span className="text-xs text-grafite/60">{m.codigo}</span>
                     </td>
                     <td className="py-2.5 pr-3">{statusMotorista[m.status] ?? m.status}</td>
                     <td className="py-2.5 pr-3 text-right font-semibold">{num(m.acessos)}</td>

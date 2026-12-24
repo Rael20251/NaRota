@@ -124,7 +124,7 @@ export function Admin({ fila, numeros }: { fila?: ItemFila[]; numeros?: Numeros 
                     <a href={i.imagem} target="_blank" rel="noopener noreferrer"><img src={i.imagem} alt="" className="h-24 w-24 shrink-0 rounded-xl object-cover" /></a>
                   )}
                   <div className="min-w-0 break-words">
-                  <p className="text-xs font-bold uppercase tracking-wider text-grafite/50">{i.tipo}</p>
+                  <p className="text-xs font-bold uppercase tracking-wider text-grafite/60">{i.tipo}</p>
                   <p className="font-bold">{i.titulo}</p>
                   <p className="text-sm text-grafite/60">{i.detalhe}</p>
                   {i.estado === "pendente" && i.mudancas && <Mudancas lista={i.mudancas} />}
@@ -254,7 +254,7 @@ function CaixaMotivo({ oque, tipo, nome, enviar, cancelar }: { oque: "recusar" |
       {oque === "recusar" && <p className="text-xs text-grafite/60">{tipo === "Anúncio editado" ? "A versão aprovada continua no ar. " : ""}O recado vai por e-mail e aparece em Minha conta.</p>}
       <div className="flex flex-wrap gap-2">
         <button disabled={mandando || motivo.trim().length < 3} className={`rounded-full px-4 py-2 text-sm font-bold disabled:opacity-50 ${oque === "bloquear" ? "bg-red-700 text-white" : "bg-grafite text-white"}`}>
-          {mandando ? "Enviando…" : oque === "bloquear" ? "Bloquear conta" : podeCorrigir ? "Pedir ajuste" : "Recusar"}
+          {mandando ? "Enviando…" : oque === "bloquear" ? "Bloquear conta" : podeCorrigir ? "Enviar pedido de ajuste" : "Recusar"}
         </button>
         <button type="button" onClick={cancelar} className="rounded-full bg-white px-4 py-2 text-sm font-bold ring-1 ring-linha">Cancelar</button>
       </div>

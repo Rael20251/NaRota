@@ -52,7 +52,7 @@ export function EscolherRegioes({ valor, mudar, maximo = 15 }: { valor: string[]
               if (!lista.length) return null;
               return (
                 <fieldset key={g.grupo} className="mb-2">
-                  <legend className="px-1 text-xs font-bold uppercase tracking-wider text-grafite/50">{g.grupo}</legend>
+                  <legend className="px-1 text-xs font-bold uppercase tracking-wider text-grafite/60">{g.grupo}</legend>
                   <div className="mt-1 flex flex-wrap gap-1.5">
                     {lista.map((r) => {
                       const ativo = valor.includes(r.slug);
@@ -82,7 +82,7 @@ export function EscolherRegioes({ valor, mudar, maximo = 15 }: { valor: string[]
           )}
         </div>
       )}
-      {valor.length >= maximo && <p className="mt-1 text-xs text-grafite/50">Máximo de {maximo} cidades.</p>}
+      {valor.length >= maximo && <p className="mt-1 text-xs text-grafite/60">Máximo de {maximo} cidades.</p>}
     </div>
   );
 }

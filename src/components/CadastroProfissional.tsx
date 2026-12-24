@@ -14,7 +14,7 @@ import type { SituacaoPublicacao } from "@/lib/repo";
 import { ConfirmarTelefone } from "./ConfirmarTelefone";
 import { Sucesso } from "./Sucesso";
 import { IconeProfissao } from "./Profissao";
-import { CampoIsca, Cartao, estiloBotao, estiloBotaoClaro, estiloCampo } from "./ui";
+import { CampoIsca, Cartao, estiloBotao, estiloBotaoClaro, estiloCampo, Falta } from "./ui";
 import {
   avisoDaProfissao, conselhos, conselhosExigidos, exigeAntecedentes, LINK_CERTIDAO_PF, LINK_CERTIDAO_TJ, REGISTRO_VALIDO, SERVICOS_ASSISTENTE_MEI,
   type Conselho,
@@ -246,7 +246,7 @@ export function CadastroProfissional({
                 <span className="mb-1 block h-1.5 overflow-hidden rounded-full bg-linha">
                   <span className={`block h-full rounded-full bg-limao transition-[width] duration-500 ease-mola ${i <= atual ? "w-full" : "w-0"}`} />
                 </span>
-                <span className={i <= atual ? "text-grafite" : "text-grafite/40"}>{p.nome}</span>
+                <span className={i <= atual ? "text-grafite" : "text-grafite/60"}>{p.nome}</span>
               </li>
             );
           })}
@@ -320,7 +320,7 @@ export function CadastroProfissional({
           )}
           {perfil.categoria && (
             <fieldset className="mt-6">
-              <legend className="text-sm font-semibold">O que você faz? <span className="font-normal text-grafite/50">(marque quantos quiser)</span></legend>
+              <legend className="text-sm font-semibold">O que você faz? <span className="font-normal text-grafite/60">(marque quantos quiser)</span></legend>
               <div className="mt-2 flex flex-wrap gap-2">
                 {[...sugeridos, ...proprios].map((s) => (
                   <Chip key={s} ativo={perfil.servicos.includes(s)} onClick={() => atualizar({ servicos: alternar(perfil.servicos, s).slice(0, 10) })}>
@@ -376,7 +376,7 @@ export function CadastroProfissional({
           <h2 className="titulo-cartao">Onde e quando você atende?</h2>
           <div className="mt-4 grid gap-6">
             <fieldset>
-              <legend className="text-sm font-semibold">Cidades <span className="font-normal text-grafite/50">(pelo menos uma)</span></legend>
+              <legend className="text-sm font-semibold">Cidades <span className="font-normal text-grafite/60">(pelo menos uma)</span></legend>
               <EscolherRegioes valor={perfil.regioes} mudar={(v) => atualizar({ regioes: v })} />
             </fieldset>
             <fieldset>
@@ -396,7 +396,7 @@ export function CadastroProfissional({
               </div>
             </fieldset>
             <fieldset>
-              <legend className="text-sm font-semibold">Em que turnos? <span className="font-normal text-grafite/50">(pode marcar mais de um)</span></legend>
+              <legend className="text-sm font-semibold">Em que turnos? <span className="font-normal text-grafite/60">(pode marcar mais de um)</span></legend>
               <div className="mt-2 flex flex-wrap gap-2">
                 {turnos.map((t) => (
                   <Chip key={t.slug} ativo={!!perfil.turnos?.includes(t.slug)} onClick={() => atualizar({ turnos: alternar<Turno>(perfil.turnos ?? [], t.slug) })}>
@@ -424,7 +424,7 @@ export function CadastroProfissional({
                     />
                   </label>
                   <label className="text-sm font-semibold">
-                    Até (R$) <span className="font-normal text-grafite/50">opcional</span>
+                    Até (R$) <span className="font-normal text-grafite/60">opcional</span>
                     <input
                       inputMode="numeric"
                       value={perfil.precoMax ?? ""}
@@ -460,11 +460,11 @@ export function CadastroProfissional({
           <label className="mt-4 block text-sm font-semibold">
             Nome que aparece no anúncio
             <input value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Ex.: Maria S." maxLength={60} className={`${estiloCampo} mt-1`} />
-            <span className="mt-1 block text-xs font-normal text-grafite/50">Pode ser só o primeiro nome e a inicial.</span>
+            <span className="mt-1 block text-xs font-normal text-grafite/60">Pode ser só o primeiro nome e a inicial.</span>
           </label>
           <label className="mt-4 block text-sm font-semibold">
             WhatsApp com DDD
-            <span className="block text-xs font-normal text-grafite/50">
+            <span className="block text-xs font-normal text-grafite/60">
               É por ele que os clientes vão te chamar. O número não aparece escrito: a pessoa toca no botão e abre a conversa.
             </span>
             <input
@@ -497,7 +497,7 @@ export function CadastroProfissional({
             mudarCertidaoEstadual={setCertidaoEstadual}
           />
           <label className="mt-4 block text-sm font-semibold">
-            Quer contar algo sobre você? <span className="font-normal text-grafite/50">(opcional)</span>
+            Quer contar algo sobre você? <span className="font-normal text-grafite/60">(opcional)</span>
             <textarea
               value={sobre}
               onChange={(e) => setSobre(e.target.value)}
@@ -506,10 +506,10 @@ export function CadastroProfissional({
               placeholder={descricaoPadrao({ tipo, ...perfil })}
               className={`${estiloCampo} mt-1`}
             />
-            <span className="mt-1 block text-xs font-normal text-grafite/50">Se deixar em branco, usamos o texto de exemplo acima.</span>
+            <span className="mt-1 block text-xs font-normal text-grafite/60">Se deixar em branco, usamos o texto de exemplo acima.</span>
           </label>
           <div className="mt-4 rounded-2xl bg-nevoa p-4 text-sm ring-1 ring-linha">
-            <p className="text-xs font-bold uppercase tracking-wide text-grafite/50">Como vai aparecer</p>
+            <p className="text-xs font-bold uppercase tracking-wide text-grafite/60">Como vai aparecer</p>
             <p className="mt-1 font-bold">{nome.trim() || "Seu nome"}</p>
             <p className="text-grafite/70">{tituloMostrado(tituloPadrao(perfil.categoria, perfil.servicos))}</p>
             <p className="mt-1">{perfil.regioes.map(nomeRegiao).join(", ")}</p>
@@ -542,6 +542,7 @@ export function CadastroProfissional({
               </button>
             )}
           </div>
+          <Falta itens={[nome.trim().length < 2 && "seu nome", !zapValido && "WhatsApp com DDD", exigirCodigo && !entrarAntes && zapValido && !zapConfirmado && "confirmar o WhatsApp", !docOk && "conferir o MEI ou CPF", !maiorIdade && "marcar que tem 18 anos ou mais", !registroOk && "número do registro e UF", !aceite && "aceitar os Termos"]} />
           {entrarAntes && (
             <p className="mt-3 rounded-xl bg-limao-claro p-3 text-sm">
               Falta só entrar, sem senha: com o Google ou com um código no seu e-mail. Tudo o que você marcou fica guardado, e depois é só tocar em
@@ -549,7 +550,7 @@ export function CadastroProfissional({
             </p>
           )}
           {erro && <p role="alert" className="mt-3 text-sm font-semibold text-red-700">{erro}</p>}
-          <p className="mt-4 text-xs text-grafite/50">
+          <p className="mt-4 text-xs text-grafite/60">
             {exigirCodigo
               ? "Com o número confirmado, seu perfil ganha o selo “Telefone confirmado”."
               : "Antes de publicar, a equipe pode chamar você nesse número para confirmar que é você mesmo."}
@@ -609,7 +610,7 @@ function Identificacao({
     <fieldset className="mt-4 rounded-2xl bg-white p-4 ring-1 ring-linha">
       <legend className="sr-only">Identificação</legend>
       <p className="text-sm font-semibold">
-        Quer se identificar? <span className="font-normal text-grafite/50">(opcional, passa mais confiança)</span>
+        Quer se identificar? <span className="font-normal text-grafite/60">(opcional, passa mais confiança)</span>
       </p>
       {modo === "manter" && atual ? (
         <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
@@ -747,7 +748,7 @@ function RegrasDaProfissao(p: {
             <a href={LINK_CERTIDAO_TJ} target="_blank" rel="noopener noreferrer" className="font-normal underline">(como emitir)</a>
             <input value={p.certidaoEstadual} onChange={(e) => p.mudarCertidaoEstadual(e.target.value.slice(0, 60))} placeholder="Código de validação" className={`${estiloCampo} mt-1`} />
           </label>
-          <p className="mt-1 text-xs text-grafite/50">Se preferir, publique agora e mande as certidões depois pelo WhatsApp da equipe.</p>
+          <p className="mt-1 text-xs text-grafite/60">Se preferir, publique agora e mande as certidões depois pelo WhatsApp da equipe.</p>
         </div>
       )}
     </fieldset>

@@ -89,7 +89,7 @@ export default async function BemVindo() {
           <li className="flex gap-3"><MessageCircle aria-hidden="true" className="h-5 w-5 shrink-0 text-grafite" /> Você combina tudo direto com o profissional, pelo WhatsApp.</li>
           <li className="flex gap-3"><ShieldCheck aria-hidden="true" className="h-5 w-5 shrink-0 text-grafite" /> Seu motorista não recebe seus dados. Ele só vê quantas pessoas vieram pelo QR.</li>
         </ul>
-        <p className="mt-6 text-center text-xs text-grafite/50">
+        <p className="mt-6 text-center text-xs text-grafite/60">
           <Link href="/privacidade" className="underline">Privacidade</Link> · <Link href="/termos" className="underline">Termos</Link> · <Link href="/" className="underline">Ver o site completo</Link>
         </p>
       </main>

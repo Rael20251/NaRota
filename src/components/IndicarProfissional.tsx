@@ -111,13 +111,13 @@ export function IndicarProfissional({ categoriaInicial = "" }: { categoriaInicia
         <div>
           <label htmlFor="i-quem" className="font-semibold">Seu nome</label>
           <input id="i-quem" required minLength={2} maxLength={60} autoComplete="given-name" value={f.quemIndicou} onChange={muda("quemIndicou")} className={`${estiloCampo} mt-1`} />
-          <p className="mt-1 text-xs text-grafite/50">Contamos ao profissional quem indicou. Usamos o WhatsApp dele só para mandar o convite.</p>
+          <p className="mt-1 text-xs text-grafite/60">Contamos ao profissional quem indicou. Usamos o WhatsApp dele só para mandar o convite.</p>
         </div>
         <label className="flex items-start gap-3 text-sm text-grafite/70">
           <input type="checkbox" checked={publicar} onChange={(e) => setPublicar(e.target.checked)} className="mt-1 h-4 w-4 shrink-0 accent-grafite" />
           <span>Pode mostrar no perfil do profissional o meu primeiro nome e o motivo da indicação.</span>
         </label>
-        <p className="text-xs text-grafite/50">
+        <p className="text-xs text-grafite/60">
           Ao indicar, você declara que conhece o profissional e aceita os <Link href="/termos" className="underline" target="_blank">Termos</Link> e a{" "}
           <Link href="/privacidade" className="underline" target="_blank">Política de Privacidade</Link>.
         </p>

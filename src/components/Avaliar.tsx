@@ -62,7 +62,7 @@ export function Avaliar({ id, papel, nome, token }: { id: string; papel: "profis
           </button>
         ))}
       </div>
-      <p className="mt-5 text-sm font-semibold">O que foi bom? <span className="font-normal text-grafite/50">(marque quantos quiser)</span></p>
+      <p className="mt-5 text-sm font-semibold">O que foi bom? <span className="font-normal text-grafite/60">(marque quantos quiser)</span></p>
       <div className="mt-2 flex flex-wrap gap-2">
         {criterios[papel].map((c) => {
           const ativo = marcados.includes(c);
@@ -82,7 +82,7 @@ export function Avaliar({ id, papel, nome, token }: { id: string; papel: "profis
         })}
       </div>
       <label className="mt-5 block text-sm font-semibold">
-        Comentário <span className="font-normal text-grafite/50">(opcional)</span>
+        Comentário <span className="font-normal text-grafite/60">(opcional)</span>
         <textarea
           value={comentario}
           onChange={(e) => setComentario(e.target.value.slice(0, 1000))}
@@ -95,7 +95,7 @@ export function Avaliar({ id, papel, nome, token }: { id: string; papel: "profis
         {enviando ? "Enviando…" : "Enviar avaliação"}
       </button>
       {erro && <p role="alert" className="mt-3 text-sm font-semibold text-red-700">{erro}</p>}
-      <p className="mt-3 text-xs text-grafite/50">
+      <p className="mt-3 text-xs text-grafite/60">
         A outra pessoa pode responder publicamente. Avaliações com ofensas ou dados pessoais são removidas.
       </p>
     </Cartao>
