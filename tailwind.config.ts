@@ -22,7 +22,7 @@ export default {
       },
       boxShadow: {
         // Dois níveis só: o que é tocável flutua um pouco; o resto fica no chão.
-        leve: "0 1px 2px rgba(20,30,0,.04), 0 6px 18px -10px rgba(20,30,0,.18)",
+        leve: "0 0 0 1px rgba(20,30,0,.05), 0 1px 2px rgba(20,30,0,.04), 0 6px 18px -10px rgba(20,30,0,.18)",
         flutua: "0 2px 4px rgba(20,30,0,.05), 0 14px 30px -14px rgba(20,30,0,.28)",
       },
       transitionTimingFunction: { mola: "cubic-bezier(.34,1.56,.64,1)" },

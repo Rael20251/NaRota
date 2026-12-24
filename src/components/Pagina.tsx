@@ -2,6 +2,7 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { Heart } from "lucide-react";
 import { BarraInferior } from "./BarraInferior";
+import { Letreiro } from "./Letreiro";
 import { Logo } from "./Logo";
 import { Palavras } from "./movimento/Palavras";
 import { MovimentoPagina } from "./movimento/MovimentoGlobal";
@@ -128,11 +129,9 @@ export function Rodape() {
         </nav>
       </div>
       <p className="mx-auto max-w-5xl px-4 pt-8 text-xs text-white/60">O NaRota não intermedeia pagamentos e não cobra por contato.</p>
-      {/* Nome gigante, vazado e inteiro, de ponta a ponta da coluna (sem corte nas bordas). */}
-      <div className="pointer-events-none mx-auto max-w-5xl select-none px-4 pb-6 pt-8 sm:pb-10" aria-hidden="true">
-        <p data-revela className="text-center font-titulo text-[24vw] font-extrabold leading-[.9] tracking-tighter sm:text-[13.5rem]">
-          <span style={{ color: "transparent", WebkitTextStroke: "1.5px rgba(255,255,255,.75)" }}>Na</span><span className="vazado-limao">Rota</span>
-        </p>
+      {/* O letreiro da marca, de ponta a ponta da coluna: acende quando a pessoa chega ao fim da página. */}
+      <div data-cena className="pointer-events-none mx-auto max-w-5xl select-none px-4 pb-8 pt-8 sm:pb-12" aria-hidden="true">
+        <Letreiro noEscuro acende className="block h-auto w-full" />
       </div>
     </footer>
   );
