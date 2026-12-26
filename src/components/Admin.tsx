@@ -4,7 +4,7 @@ import { useState } from "react";
 import { enviar } from "@/lib/enviar";
 import { Cartao } from "./ui";
 import type { ConteudoFila, HabilitacaoFila, ItemModeracao, MudancaFila } from "@/lib/repo";
-import { LINK_VALIDAR_PF } from "@/lib/regras";
+import { AVISO_LOCAL, LINK_VALIDAR_PF } from "@/lib/regras";
 
 type Estado = "pendente" | "aprovado" | "oculto";
 type Item = {
@@ -325,10 +325,12 @@ function Mudancas({ lista }: { lista: MudancaFila[] }) {
 /** Registro no conselho, certidões e palavras de atenção de um anúncio, com os botões de conferência. */
 function Habilitacao({ h, conferir }: { h: HabilitacaoFila; conferir: (oQue: "registro" | "antecedentes") => void }) {
   const botao = "rounded-full bg-grafite px-3 py-1 text-xs font-bold text-limao";
+  const palavras = h.atencao.filter((a) => a !== AVISO_LOCAL);
   if (!h.conselhos && !h.antecedentes && !h.atencao.length && !h.outros && !h.assistenteMei) return null;
   return (
     <div className="mt-2 space-y-1.5 rounded-xl bg-amber-50 p-3 text-sm ring-1 ring-amber-200">
-      {h.atencao.length > 0 && <p><b>Atenção:</b> fala em {h.atencao.join(", ")}. Leia o anúncio com cuidado.</p>}
+      {h.atencao.includes(AVISO_LOCAL) && <p><b>Localização não confirmada:</b> a internet mostrou outro estado e o GPS não confirmou. Pergunte se a pessoa atende mesmo no DF ou no Entorno.</p>}
+      {palavras.length > 0 && <p><b>Atenção:</b> fala em {palavras.join(", ")}. Leia o anúncio com cuidado.</p>}
       {h.outros && <p><b>“Outros serviços”:</b> confira se não é profissão com registro ou proibida.</p>}
       {h.assistenteMei && <p><b>Ajuda com MEI</b> (disse que não é contador): confira se o texto não diz que é.</p>}
       {h.conselhos && (

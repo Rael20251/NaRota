@@ -6,6 +6,7 @@ import { nomeRegiao } from "@/lib/catalogo";
 import { dias, faixaPreco, turnos, type Dia, type Turno } from "@/lib/dados";
 import { categoriasOrdenadas, descricaoPadrao, filtrarProfissoes, servicosSugeridos, tituloPadrao } from "@/lib/servicos";
 import { EscolherRegioes } from "./EscolherRegioes";
+import { UsarLocalizacao } from "./UsarLocalizacao";
 import { cnpjValido, cpfValido, formatarCnpj, formatarCpf } from "@/lib/documento";
 import { UNIDADES_PRECO } from "@/lib/edicao";
 import { enviar } from "@/lib/enviar";
@@ -76,6 +77,8 @@ export function CadastroProfissional({
   sugestao?: { categoria?: string; regiao?: string; nome?: string };
 }) {
   const [zapConfirmado, setZapConfirmado] = useState(false);
+  /** O GPS do aparelho mostrou que a pessoa está no DF ou no Entorno. */
+  const [gpsConfirmado, setGpsConfirmado] = useState(false);
   const [etapa, setEtapa] = useState<Etapa>(editar || tipoInicial || sugestao?.categoria ? "servico" : "tipo");
   const [tipo, setTipo] = useState<Tipo>(editar?.tipo ?? tipoInicial ?? "servicos");
   const isca = useRef<HTMLInputElement>(null);
@@ -139,6 +142,7 @@ export function CadastroProfissional({
       if (r.nome) setNome(String(r.nome));
       if (r.zap) setZap(String(r.zap));
       setAceite(r.aceite === true);
+      setGpsConfirmado(r.gpsConfirmado === true);
       setMaiorIdade(r.maiorIdade === true);
       setAssistenteMei(r.assistenteMei === true);
       if (typeof r.conselho === "string") setConselho(r.conselho as Conselho);
@@ -156,7 +160,7 @@ export function CadastroProfissional({
 
   function entrarEPublicar() {
     try {
-      localStorage.setItem(CHAVE_RASCUNHO, JSON.stringify({ tipo, perfil, sobre, aCombinar, nome, zap, aceite, maiorIdade, assistenteMei, conselho, registro, uf, identModo, docNumero: identModo === "mei" ? docNumero : "", em: Date.now() }));
+      localStorage.setItem(CHAVE_RASCUNHO, JSON.stringify({ tipo, perfil, sobre, aCombinar, nome, zap, aceite, gpsConfirmado, maiorIdade, assistenteMei, conselho, registro, uf, identModo, docNumero: identModo === "mei" ? docNumero : "", em: Date.now() }));
     } catch {
       // Segue para o login mesmo assim.
     }
@@ -218,6 +222,7 @@ export function CadastroProfissional({
       identificacao,
       maiorIdade,
       habilitacao,
+      local: gpsConfirmado ? "gps" : "cidade",
     });
     setPublicando(false);
     if (!r.ok) return setErro(r.erro);
@@ -377,6 +382,12 @@ export function CadastroProfissional({
           <div className="mt-4 grid gap-6">
             <fieldset>
               <legend className="text-sm font-semibold">Cidades <span className="font-normal text-grafite/60">(pelo menos uma)</span></legend>
+              <UsarLocalizacao
+                aoAchar={(slug) => {
+                  setGpsConfirmado(true);
+                  setPerfil((p) => (p.regioes.includes(slug) || p.regioes.length >= 15 ? p : { ...p, regioes: [...p.regioes, slug] }));
+                }}
+              />
               <EscolherRegioes valor={perfil.regioes} mudar={(v) => atualizar({ regioes: v })} />
             </fieldset>
             <fieldset>

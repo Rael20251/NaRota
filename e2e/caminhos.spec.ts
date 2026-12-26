@@ -95,3 +95,28 @@ test("busca: entende cidade e erro de digitação", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Asa Sul" })).toBeVisible();
   await expect(page.locator("main a[href^='/profissional/']").first()).toBeVisible();
 });
+
+/** Abre a etapa "Onde" do cadastro como quem está no 4G com a internet mostrando São Paulo. */
+async function abrirOnde(page: import("@playwright/test").Page) {
+  await page.setExtraHTTPHeaders({ "x-vercel-ip-country": "BR", "x-vercel-ip-country-region": "SP" });
+  await page.goto("/ofereco?categoria=diarista");
+  await page.getByRole("button", { name: "Continuar" }).click();
+}
+
+test("profissional: a localização marca a cidade", async ({ page, context }) => {
+  await context.grantPermissions(["geolocation"]);
+  await context.setGeolocation({ latitude: -15.8351, longitude: -48.0386, accuracy: 20 });
+  await abrirOnde(page);
+  await page.getByRole("button", { name: "Usar minha localização" }).click();
+  await expect(page.getByText(/Marcamos Águas Claras/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Tirar Águas Claras" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Continuar" })).toBeEnabled();
+});
+
+test("profissional: sem permitir a localização, escolhe a cidade na lista", async ({ page }) => {
+  await abrirOnde(page);
+  await page.getByRole("button", { name: "Usar minha localização" }).click();
+  await expect(page.getByText(/escolha a sua cidade na lista/i)).toBeVisible();
+  await page.getByRole("button", { name: "Asa Sul" }).first().click();
+  await expect(page.getByRole("button", { name: "Continuar" })).toBeEnabled();
+});

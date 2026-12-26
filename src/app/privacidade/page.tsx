@@ -36,6 +36,7 @@ export default function Privacidade() {
         <ul>
           <li>Conta: e-mail (ou o nome e o e-mail que o Google informa, se você entrar com Google), nome público, telefone (WhatsApp) e cidade.</li>
           <li>Anúncio e vagas: categoria, descrição, cidades, dias e faixa de preço.</li>
+          <li>Localização (opcional): só se você tocar em “Usar minha localização” no cadastro e permitir. A conta é feita no seu aparelho: recebemos a cidade e se ela foi confirmada, nunca o ponto exato.</li>
           <li>Motorista parceiro: aplicativo em que dirige, carro e região.</li>
           <li>Identificação do profissional (opcional): o CNPJ do MEI, que é dado público da Receita Federal e aparece no perfil junto com a situação dele (ativo ou não), ou o CPF, que nunca aparece no site: só a equipe vê, para conferir com o documento do selo de identidade. O CPF é apagado quando você tira a identificação ou apaga a conta.</li>
           <li>Habilitação do anúncio: a declaração de ter 18 anos ou mais e, quando a profissão exige, o número do registro no conselho (que aparece no perfil depois de conferido, como os próprios conselhos publicam) e os códigos de validação das certidões de antecedentes (só para cuidador e babá; apagados assim que a equipe confere, fica só a data). Tudo é apagado junto com o anúncio.</li>

@@ -1,7 +1,7 @@
 import { after, NextResponse, type NextRequest } from "next/server";
 import { registrarAceite } from "@/lib/aceites";
 import { z } from "zod";
-import { barrarForaDaArea } from "@/lib/area";
+import { barrarForaDaArea, localPrecisaConferir } from "@/lib/area";
 import { COOKIE_ORIGEM } from "@/proxy";
 import { exigirConta, lerCorpo, responderErro } from "@/lib/api";
 import { caiuNaIsca, chaveIp, dentroDoLimite } from "@/lib/antispam";
@@ -12,7 +12,7 @@ import { categorias, dias, nomeCategoria, regioes, turnos } from "@/lib/dados";
 import { documentoEmOutraConta, gravarIdentificacao, prepararIdentificacao } from "@/lib/identificacao";
 import { gravarHabilitacao, trocaRegistro } from "@/lib/habilitacoes";
 import { normalizarTelefone, publicarPerfil } from "@/lib/repo";
-import { CODIGO_CERTIDAO, conferirTexto, conselhosExigidos, mensagemProibida, REGISTRO_VALIDO, servicosForaDoAssistente, type Conselho } from "@/lib/regras";
+import { AVISO_LOCAL, CODIGO_CERTIDAO, conferirTexto, conselhosExigidos, mensagemProibida, REGISTRO_VALIDO, servicosForaDoAssistente, type Conselho } from "@/lib/regras";
 import { telefoneConfirmado, whatsappAtivo } from "@/lib/whatsapp";
 
 const preco = z.number().int().min(0).max(100000).nullable();
@@ -35,6 +35,8 @@ const Esquema = z.object({
   geradoPorIa: z.boolean(),
   editarId: z.string().uuid().optional(),
   site: z.string().optional(),
+  /** "gps": o aparelho confirmou que a pessoa está no DF ou no Entorno. "cidade": só escolheu a cidade na lista. */
+  local: z.enum(["gps", "cidade"]).default("cidade"),
   /** Opcional: MEI (CNPJ, aparece no perfil) ou CPF (só a equipe vê). Sem o campo, não muda nada. */
   identificacao: z.object({ tipo: z.enum(["mei", "cpf", "nenhum"]), numero: z.string().max(20).optional() }).optional(),
   /** Declaração de ter 18 anos ou mais (obrigatória desde 08/12/2026). */
@@ -61,13 +63,14 @@ export async function POST(req: NextRequest) {
   if (c.erro) return c.erro;
   const fora = await barrarForaDaArea(req, "anuncio");
   if (fora) return fora;
+  const conferirLocal = await localPrecisaConferir(req, c.dados.local === "gps");
   if (caiuNaIsca(c.dados)) return NextResponse.json({ id: "demo" }, { status: 201 });
   const telefone = normalizarTelefone(c.dados.telefone);
   if (!telefone) return NextResponse.json({ erro: "Confira o número do WhatsApp com DDD." }, { status: 400 });
   if (whatsappAtivo() && !(await telefoneConfirmado(telefone))) {
     return NextResponse.json({ erro: "Confirme seu WhatsApp com o código antes de publicar." }, { status: 403 });
   }
-  const { aceite: _aceite, site: _site, maiorIdade: _maior, identificacao, habilitacao: h, ...resto } = c.dados;
+  const { aceite: _aceite, site: _site, maiorIdade: _maior, identificacao, habilitacao: h, local: _local, ...resto } = c.dados;
   // Regras por profissão: palavras proibidas, registro no conselho e quem só ajuda com MEI.
   const texto = conferirTexto(resto.titulo, resto.descricao, resto.servicos);
   if (texto.proibidas.length) return NextResponse.json({ erro: mensagemProibida(texto.proibidas) }, { status: 400 });
@@ -82,6 +85,7 @@ export async function POST(req: NextRequest) {
   if (exigidos && (!registro || !exigidos.includes(registro.conselho))) {
     return NextResponse.json({ erro: `Informe seu registro no ${exigidos.join(" ou ")} (número e estado).` }, { status: 400 });
   }
+  const atencao = [...texto.atencao, ...(conferirLocal ? [AVISO_LOCAL] : [])];
   const certidao = (v?: string) => (v && CODIGO_CERTIDAO.test(v) ? v : undefined);
   try {
     // Confere o MEI/CPF antes de salvar o anúncio, para não salvar pela metade.
@@ -110,7 +114,7 @@ export async function POST(req: NextRequest) {
         assistenteMei,
         certidaoPf: certidao(h.certidaoPf),
         certidaoEstadual: certidao(h.certidaoEstadual),
-        atencao: texto.atencao,
+        atencao,
       });
     // Só preço, dias ou turnos: já está no ar, não há o que revisar.
     if (r.id !== "demo" && r.situacao !== "no_ar") {
@@ -118,7 +122,7 @@ export async function POST(req: NextRequest) {
         avisarEquipe(resto.editarId ? "anúncio editado" : "novo anúncio", [
           `${resto.nome} · ${nomeCategoria(resto.categoria)}`,
           resto.titulo,
-          ...(texto.atencao.length ? [`Atenção: ${texto.atencao.join(", ")}`] : []),
+          ...(atencao.length ? [`Atenção: ${atencao.join(", ")}`] : []),
         ]),
       );
     }

@@ -14,6 +14,7 @@ const sentry = (() => {
  * Cabeçalhos de segurança em todas as páginas:
  * - CSP: só carrega scripts, estilos e imagens do próprio site (e fotos do Supabase). Script de outro site não roda.
  * - frame-ancestors/X-Frame-Options: ninguém coloca o NaRota dentro de outro site para enganar cliques.
+ * - Permissions-Policy: a localização só o próprio site pode pedir (botão "Usar minha localização" do cadastro).
  * - nosniff, Referrer-Policy, Permissions-Policy e HSTS (só HTTPS).
  * 'unsafe-inline' em script é necessário para os scripts de inicialização do Next sem nonce;
  * o texto dos usuários nunca vira HTML (o React escapa tudo).
@@ -37,7 +38,7 @@ const cabecalhos = [
   { key: "X-Frame-Options", value: "DENY" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(self), payment=(), usb=()" },
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
 ];
 

@@ -41,7 +41,8 @@ export function AreaAdmin({ bloqueios, liberadas, travaLigada, sugestoes }: { bl
       <Cartao>
         <h2 className="titulo-cartao">Fora da área</h2>
         <p className="text-sm text-grafite/60">
-          Quem acessa de fora do DF e de Goiás (ou de fora do Brasil) pode ver o site e entrar na conta, mas não publica, não pede orçamento e não vê o WhatsApp de ninguém.
+          Quem acessa de fora do DF e de Goiás (ou de fora do Brasil) pode ver o site e entrar na conta, mas não publica vaga, não pede orçamento e não vê o WhatsApp de ninguém.
+          Anunciar pode, de qualquer lugar do Brasil: sem o GPS confirmar, o anúncio chega marcado para você conferir.
           A localização vem do IP e às vezes erra (4G, VPN): se a pessoa estiver aqui, libere a conta dela.
         </p>
         {!travaLigada && <p className="mt-2 rounded-xl bg-limao-claro p-2 text-sm font-semibold">A trava está desligada (TRAVA_AREA=desligada na Vercel).</p>}
