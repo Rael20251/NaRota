@@ -178,3 +178,6 @@ export function mensagemProibida(proibidas: string[]) {
 export const REGISTRO_VALIDO = /^[A-Za-z0-9][A-Za-z0-9./ -]{2,19}$/;
 /** Código de validação de certidão. */
 export const CODIGO_CERTIDAO = /^[A-Za-z0-9][A-Za-z0-9./ -]{3,59}$/;
+
+/** Marca de atenção (no /admin e no e-mail) do anúncio de quem não teve a localização confirmada. */
+export const AVISO_LOCAL = "localização não confirmada";

@@ -30,7 +30,7 @@ function consulta(tabela: string) {
 }
 vi.mock("@/lib/repo", () => ({ db: () => ({ from: consulta }) }));
 
-const { barrarForaDaArea, paginaForaDaArea } = await import("@/lib/area");
+const { barrarForaDaArea, localPrecisaConferir, paginaForaDaArea } = await import("@/lib/area");
 
 const SP = { "x-vercel-ip-country": "BR", "x-vercel-ip-country-region": "SP" };
 const pedido = (local: Record<string, string>, codigo?: string) =>
@@ -46,8 +46,7 @@ describe("passageiro que leu o QR e o 4G mostra outro estado", () => {
     expect(await barrarForaDaArea(pedido(SP, "RAEL"), acao)).toBeNull();
   });
 
-  it("publicar anúncio e vaga continua barrado", async () => {
-    expect((await barrarForaDaArea(pedido(SP, "RAEL"), "anuncio"))?.status).toBe(403);
+  it("publicar vaga continua barrado", async () => {
     expect((await barrarForaDaArea(pedido(SP, "RAEL"), "vaga"))?.status).toBe(403);
   });
 
@@ -61,10 +60,31 @@ describe("passageiro que leu o QR e o 4G mostra outro estado", () => {
     expect((await barrarForaDaArea(pedido({ "x-vercel-ip-country": "PT" }, "RAEL"), "contato"))?.status).toBe(403);
   });
 
-  it("a página de orçamento abre; a de anunciar mostra o aviso", async () => {
+  it("a página de orçamento abre; a de vaga mostra o aviso", async () => {
     cabecalhos = SP;
     jar.set("narota_origem", "RAEL");
     expect(await paginaForaDaArea("orcamento")).toBe(false);
+    expect(await paginaForaDaArea("vaga")).toBe(true);
+  });
+});
+
+describe("quem anuncia e o 4G mostra outro estado", () => {
+  it("não é barrado, nem na página nem ao publicar", async () => {
+    cabecalhos = SP;
+    expect(await paginaForaDaArea("anuncio")).toBe(false);
+    expect(await barrarForaDaArea(pedido(SP), "anuncio")).toBeNull();
+  });
+
+  it("sem o GPS a equipe confere; com o GPS ou com a internet daqui, não precisa", async () => {
+    expect(await localPrecisaConferir(pedido(SP), false)).toBe(true);
+    expect(await localPrecisaConferir(pedido(SP), true)).toBe(false);
+    expect(await localPrecisaConferir(pedido({ "x-vercel-ip-country": "BR", "x-vercel-ip-country-region": "DF" }), false)).toBe(false);
+  });
+
+  it("de fora do Brasil continua barrado, mesmo dizendo que tem GPS", async () => {
+    const PT = { "x-vercel-ip-country": "PT" };
+    expect((await barrarForaDaArea(pedido(PT), "anuncio"))?.status).toBe(403);
+    cabecalhos = PT;
     expect(await paginaForaDaArea("anuncio")).toBe(true);
   });
 });
